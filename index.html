@@ -1011,21 +1011,42 @@ G.s165=[
 ];
 G.s167=[
 ()=>{const a=rint(-2,3),b=rint(-2,3),c=rint(-3,3),R=rint(1,2),down=Math.random()<0.3;let r=Rq(R**4*(a+b)+2*c*R*R,2);if(down)r=[-r[0],r[1]];
- const F='⟨'+[cz(a,'x'),cz(b,'y'),N(c)].join(', ')+'⟩';
- return{type:'num',ans:RvP(r),prompt:`Find the flux of ${m('F = '+F)} through the part of ${m('z = '+R*R+' − x² − y²')} above the xy-plane, oriented ${down?'downward':'upward'}.`,hint:'For z = g(x, y) facing up, the integrand is −P g_x − Q g_y + R over the shadow disk. Use polar coordinates.',
- sol:[`g<sub>x</sub> = −2x, g<sub>y</sub> = −2y, shadow: the disk r ≤ ${R}`,`−P g<sub>x</sub> − Q g<sub>y</sub> + R = ${polyS([PT(2*a,{x:2}),PT(2*b,{y:2}),PT(c,{})])}`,`∬ x² dA = ∬ y² dA = π(${R})⁴/4 over the disk, and ∬ 1 dA = π(${R})²`,`Upward flux: ${piR(Rq(R**4*(a+b)+2*c*R*R,2))}`+(down?'; downward flips the sign':''),`Flux = <b>${piR(r)}</b>`]}},
-()=>{const p=rint(-3,3),q=rint(-3,3),h=rint(0,3),u=rint(-3,3),v=rint(-3,3),w=rint(-3,3),L=rint(1,3),M=rint(1,3),ans=(-u*p-v*q+w)*L*M;
- return{type:'num',ans,prompt:`Find the flux of the constant field ${m('F = '+V([u,v,w]))} upward through the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(h,{})]))} above the rectangle ${m('0 ≤ x ≤ '+L+', 0 ≤ y ≤ '+M)}.`,hint:'The integrand −P g_x − Q g_y + R is a constant here, so multiply it by the rectangle’s area.',
- sol:[`g<sub>x</sub> = ${N(p)}, g<sub>y</sub> = ${N(q)}`,`−P g<sub>x</sub> − Q g<sub>y</sub> + R = ${N(-u*p)} + ${N(-v*q)} + ${N(w)} = ${N(-u*p-v*q+w)}`,`× area ${L*M} = <b>${N(ans)}</b>`]}},
+ const F='⟨'+[cz(a,'x'),cz(b,'y'),N(c)].join(', ')+'⟩',up=Rq(R**4*(a+b)+2*c*R*R,2);
+ return{type:'num',ans:RvP(r),prompt:`Find the flux of ${m('F = '+F)} through the part of ${m('z = '+R*R+' − x² − y²')} above the xy-plane, oriented ${down?'downward':'upward'}.`,hint:'It is a graph: N = ⟨−g_x, −g_y, 1⟩ points up. Replace z, dot, and integrate over the shadow disk in polar coordinates.',
+ sol:[`<b>Step 1, the surface:</b> a graph with g = ${R*R} − x² − y², so g<sub>x</sub> = −2x, g<sub>y</sub> = −2y`,
+  `<b>Step 2, the normal:</b> N = ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ⟨2x, 2y, 1⟩, which points up`+(down?'. The problem wants downward, so use −N at the end (flip the sign)':''),
+  `<b>Step 3, the dot product:</b> F · N = (${cz(a,'x')})(2x) + (${cz(b,'y')})(2y) + (${N(c)})(1) = ${polyS([PT(2*a,{x:2}),PT(2*b,{y:2}),PT(c,{})])||'0'}`,
+  `<b>Step 4, the shadow:</b> z = 0 when x² + y² = ${R*R}, so D is the disk r ≤ ${R}`,
+  `<b>Step 5, useful integrals over D:</b> ∬ x² dA = ∬ y² dA = ∫<sub>0</sub><sup>2π</sup> cos²θ dθ · ∫<sub>0</sub><sup>${R}</sup> r³ dr = π · ${fr(R**4,4)}, and ∬ 1 dA = ${piS(R*R)}`,
+  `<b>Step 6, add:</b> ${2*a} · ${piR(Rq(R**4,4))} + ${2*b} · ${piR(Rq(R**4,4))} + ${c} · ${piS(R*R)} = ${piR(up)} (upward)`,
+  `Flux = <b>${piR(r)}</b>`]}},
+()=>{const p=rint(-3,3),q=rint(-3,3),h=rint(0,3),u=rint(-3,3),v=rint(-3,3),w=rint(-3,3),L=rint(1,3),M=rint(1,3),k=-u*p-v*q+w,ans=k*L*M;
+ return{type:'num',ans,prompt:`Find the flux of the constant field ${m('F = '+V([u,v,w]))} upward through the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(h,{})]))} above the rectangle ${m('0 ≤ x ≤ '+L+', 0 ≤ y ≤ '+M)}.`,hint:'The plane is a graph. N = ⟨−g_x, −g_y, 1⟩ is constant, and so is F, so F · N is one number.',
+ sol:[`<b>Step 1:</b> g = ${polyS([PT(p,{x:1}),PT(q,{y:1}),PT(h,{})])}, so g<sub>x</sub> = ${N(p)}, g<sub>y</sub> = ${N(q)}`,
+  `<b>Step 2:</b> N = ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ${V([-p,-q,1])}, upward because its z-component is 1`,
+  `<b>Step 3:</b> F · N = (${u})(${-p}) + (${v})(${-q}) + (${w})(1) = ${N(k)}`,
+  `<b>Step 4:</b> F · N is the same everywhere, so the integral is ${N(k)} × (area of the rectangle) = ${N(k)} × ${L*M}`,
+  `Flux = <b>${N(ans)}</b>`]}},
 ()=>{const a=rnz(-3,3),b=rnz(-3,3),down=Math.random()<0.5,gx=cf(2*a,'x'),gy=N(b),up=`⟨${cf(-2*a,'x')}, ${N(-b)}, 1⟩`,dn=`⟨${gx}, ${gy}, −1⟩`,w1=`⟨${gx}, ${gy}, 1⟩`,w2=`⟨${cf(-2*a,'x')}, ${gy}, −1⟩`,right=down?dn:up;
  return{type:'mc',...mc([up,dn,w1,w2],right),prompt:`S is the surface ${m('z = '+polyS([PT(a,{x:2}),PT(b,{y:1})]))}, oriented <b>${down?'downward':'upward'}</b>. Which vector points in the direction of the normal used for the flux?`,hint:'Upward is ⟨−g_x, −g_y, 1⟩: its z-component is positive. Downward is the negative of that.',
- sol:[`g<sub>x</sub> = ${gx}, g<sub>y</sub> = ${gy}`,`Upward normal: ${up}`,down?`Downward is its negative: <b>${dn}</b>`:`Answer: <b>${up}</b>`]}},
+ sol:[`<b>Step 1:</b> g = ${polyS([PT(a,{x:2}),PT(b,{y:1})])}, so g<sub>x</sub> = ${gx}, g<sub>y</sub> = ${gy}`,
+  `<b>Step 2:</b> the upward normal is ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ${up}. Its z-component is +1, so it points up`,
+  down?`<b>Step 3:</b> downward is the opposite vector: multiply every component by −1 to get <b>${dn}</b>`:`<b>Step 3:</b> the problem wants upward, so the answer is <b>${up}</b>`,
+  'Quick check: the sign of the z-component tells you up (+) or down (−)']}},
 ()=>{const k=rint(1,4),R=rint(1,2),r=Rq(k*R**4,2);
- return{type:'num',ans:RvP(r),prompt:`Find the flux of ${m('F = ⟨0, 0, '+cf(k,'z')+'⟩')} upward through the part of ${m('z = '+R*R+' − x² − y²')} with ${m('z ≥ 0')}.`,hint:'Only R matters: the integrand is R = '+cf(k,'z')+' with z = '+R*R+' − r².',
- sol:[`−P g<sub>x</sub> − Q g<sub>y</sub> + R = ${cf(k,'z')} = ${N(k)}(${R*R} − r²)`,`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> ${N(k)}(${R*R} − r²) r dr dθ = 2π · ${N(k)} · (${R**4}/2 − ${R**4}/4)`,`= <b>${piR(r)}</b>`]}},
+ return{type:'num',ans:RvP(r),prompt:`Find the flux of ${m('F = ⟨0, 0, '+cf(k,'z')+'⟩')} upward through the part of ${m('z = '+R*R+' − x² − y²')} with ${m('z ≥ 0')}.`,hint:'N = ⟨2x, 2y, 1⟩. F has zeros in its first two components, so F · N is just the third component of F.',
+ sol:[`<b>Step 1:</b> g = ${R*R} − x² − y², N = ⟨2x, 2y, 1⟩ (upward)`,
+  `<b>Step 2:</b> F · N = 0 · 2x + 0 · 2y + ${cf(k,'z')} · 1 = ${cf(k,'z')}`,
+  `<b>Step 3:</b> replace z with g: F · N = ${N(k)}(${R*R} − x² − y²) = ${N(k)}(${R*R} − r²)`,
+  `<b>Step 4:</b> D is the disk r ≤ ${R}. ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> ${N(k)}(${R*R} − r²) r dr dθ`,
+  `<b>Step 5:</b> inner: ${N(k)}[${R*R}r²/2 − r⁴/4]<sub>0</sub><sup>${R}</sup> = ${N(k)} · ${fr(R**4,4)}; outer: × 2π`,
+  `Flux = <b>${piR(r)}</b>`]}},
 ()=>{const[p,q]=pick([[2,2],[2,-2],[-2,2],[-2,-2]]),R=rint(1,3);
- return{type:'num',ans:3*Math.PI*R*R,prompt:`Find the surface area of the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(1,{})]))} that lies above the disk ${m('x² + y² ≤ '+R*R)}.`,hint:'Area = ∬ √(g_x² + g_y² + 1) dA. For a plane the square root is a constant.',
- sol:[`√(g<sub>x</sub>² + g<sub>y</sub>² + 1) = √(${p*p} + ${q*q} + 1) = 3`,`Area = 3 × π(${R})² = <b>${piS(3*R*R)}</b>`]}}
+ return{type:'num',ans:3*Math.PI*R*R,prompt:`Find the surface area of the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(1,{})]))} that lies above the disk ${m('x² + y² ≤ '+R*R)}.`,hint:'Area = ∬ |N| dA with |N| = √(g_x² + g_y² + 1). For a plane the square root is a constant.',
+ sol:[`<b>Step 1:</b> g<sub>x</sub> = ${N(p)}, g<sub>y</sub> = ${N(q)}`,
+  `<b>Step 2:</b> |N| = √(g<sub>x</sub>² + g<sub>y</sub>² + 1) = √(${p*p} + ${q*q} + 1) = √9 = 3. This is how much the tilted plane is stretched compared with its shadow`,
+  `<b>Step 3:</b> Area = ∬<sub>D</sub> 3 dA = 3 × (area of the disk) = 3 × π(${R})²`,
+  `Area = <b>${piS(3*R*R)}</b>`]}}
 ];
 G.s168=[
 ()=>{const a=rint(1,3),R=rint(1,3),k=rint(1,4),F=`⟨z² − ${cR(a)}y, ${cR(a)}x + z, xy⟩`.replace('− 1y','− y');
@@ -2308,27 +2329,167 @@ blocks:[
 {h:'4. Reading curl and divergence from a picture'},
 {list:['Arrows circling a point: curl ≠ 0 there.','Arrows spreading out and getting longer away from a point: div &gt; 0.','Parallel arrows whose length changes as you move sideways (a shear): curl ≠ 0, even with no circling.','Parallel arrows that are all the same: curl = 0 and div = 0.']}
 ]};
+/* ---------- 16.7 rebuild: figures ---------- */
+FIGS.fluxnet=el=>{const id=fid();const R=2.2;
+ const ui=figShell(el,{controls:slider(id+'-a','Tilt of the net',0,3.14,0.01,1.15)+slider(id+'-b','Direction of the flow',0,6.28,0.01,0)+slider(id+'-s','Speed of the flow |F|',0,1.5,0.05,1)+slider(id+'-L','Length of the net',0.4,2.4,0.05,1.6)});ui.cv.classList.add('flat');
+ function redraw(){const a=+$(id+'-a').value,b=+$(id+'-b').value,sp=+$(id+'-s').value,L=+$(id+'-L').value;['a','b','s','L'].forEach(k=>$(id+'-'+k+'-o').textContent=Nd(+$(id+'-'+k).value,2));
+  const pl=plane(ui.cv,330,R),{c,P}=pl,F=[sp*Math.cos(b),sp*Math.sin(b)],d=[Math.cos(a),Math.sin(a)],n=[Math.sin(a),-Math.cos(a)],A=[-d[0]*L/2,-d[1]*L/2],B=[d[0]*L/2,d[1]*L/2];
+  drawField(c,P,()=>F,R,11,tok('--accent'));
+  const fn=F[0]*n[0]+F[1]*n[1],col=fn>1e-6?tok('--hl'):fn<-1e-6?tok('--bad'):tok('--muted');
+  polyf(c,[P(...A),P(...B),P(B[0]+F[0],B[1]+F[1]),P(A[0]+F[0],A[1]+F[1])],col,0.22);
+  ln(c,P(...B),P(B[0]+F[0],B[1]+F[1]),col,1,0.7,[4,4]);ln(c,P(...A),P(A[0]+F[0],A[1]+F[1]),col,1,0.7,[4,4]);
+  ln(c,P(...A),P(...B),tok('--hl'),4);arrS(c,P(0,0),P(n[0]*0.8,n[1]*0.8),tok('--sky'),1,2.4,10);txt(c,'n',P(n[0]*0.95,n[1]*0.95),tok('--sky'),BFONT);
+  const ang=Math.acos(Math.max(-1,Math.min(1,sp?fn/sp:0)))*180/Math.PI;
+  ui.read.innerHTML=`<span>angle between F and n: ${sp?Math.round(ang)+'°':'—'}</span><span>F · n = |F| cos(angle) = ${Nd(fn,3)}</span><span>flux = (F · n) × length = ${Nd(fn,3)} × ${Nd(L,2)} = <b>${Nd(fn*L,3)}</b></span><span>${Math.abs(fn)<0.02?'the flow slides along the net: nothing crosses':fn>0?'shaded: the water that crosses in one second, going the way n points':'red: water crosses against n, so the flux is negative'}</span>`}
+ ['a','b','s','L'].forEach(k=>$(id+'-'+k).oninput=redraw);redraw();return{redraw}};
+
+const PS=[
+ {n:'Graph z = 2 − x² − y²',r:(u,v)=>[u,v,2-u*u-v*v],u:[-1,1],v:[-1,1],un:'x',vn:'y',dir:'upward (z-component +1)'},
+ {n:'Cylinder, radius 1',r:(u,v)=>[Math.cos(u),Math.sin(u),v],u:[0,2*Math.PI],v:[0,1.6],un:'θ',vn:'z',dir:'outward, away from the z-axis'},
+ {n:'Sphere, radius 1',r:(u,v)=>[Math.sin(u)*Math.cos(v),Math.sin(u)*Math.sin(v),Math.cos(u)],u:[0.001,Math.PI-0.001],v:[0,2*Math.PI],un:'φ',vn:'θ',dir:'outward, away from the center'},
+ {n:'Cone z = r',r:(u,v)=>[u*Math.cos(v),u*Math.sin(v),u],u:[0.001,1.3],v:[0,2*Math.PI],un:'r',vn:'θ',dir:'inward and up, toward the z-axis'}];
+FIGS.patch3d=el=>{const id=fid();let si=0,fl=0;const v={az:0.6,el:0.38};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-s',PS.map(p=>p.n))+segs(id+'-f',['r_u × r_v','r_v × r_u (flipped)'])+slider(id+'-u','Patch: u position',0.05,0.9,0.01,0.55)+slider(id+'-w','Patch: v position',0.05,0.9,0.01,0.2)+slider(id+'-d','Patch size',0.02,0.3,0.005,0.18)});
+ function redraw(){const S=PS[si],u0=+$(id+'-u').value,w0=+$(id+'-w').value,ds=+$(id+'-d').value;['u','w','d'].forEach(k=>$(id+'-'+k+'-o').textContent=Nd(+$(id+'-'+k).value,2));
+  const U=f=>S.u[0]+(S.u[1]-S.u[0])*f,Vv=f=>S.v[0]+(S.v[1]-S.v[0])*f,uu=U(u0),vv=Vv(w0),du=(S.u[1]-S.u[0])*ds,dv=(S.v[1]-S.v[0])*ds,h=1e-5;
+  const ru=S.r(uu+h,vv).map((q,i)=>(q-S.r(uu-h,vv)[i])/(2*h)),rv=S.r(uu,vv+h).map((q,i)=>(q-S.r(uu,vv-h)[i])/(2*h));
+  let N=[ru[1]*rv[2]-ru[2]*rv[1],ru[2]*rv[0]-ru[0]*rv[2],ru[0]*rv[1]-ru[1]*rv[0]];if(fl)N=N.map(q=>-q);const Nl=Math.hypot(...N);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/3.6,[0,0,0.8],v),ac=tok('--accent');axes3(c,P,[1.6,1.6,2.3],tok('--muted'));
+  for(let i=0;i<=12;i++){const p1=[],p2=[];for(let k=0;k<=40;k++){p1.push(P(S.r(U(i/12),Vv(k/40))));p2.push(P(S.r(U(k/40),Vv(i/12))))}pline(c,p1,ac,1,0.4);pline(c,p2,ac,1,0.4)}
+  const edge=[];for(let k=0;k<=10;k++)edge.push(P(S.r(uu+du*k/10,vv)));for(let k=0;k<=10;k++)edge.push(P(S.r(uu+du,vv+dv*k/10)));for(let k=10;k>=0;k--)edge.push(P(S.r(uu+du*k/10,vv+dv)));for(let k=10;k>=0;k--)edge.push(P(S.r(uu,vv+dv*k/10)));
+  polyf(c,edge,tok('--hl'),0.35);pline(c,edge,tok('--hl'),1.6);
+  const p0=S.r(uu,vv);arrS(c,P(p0),P(p0.map((q,i)=>q+ru[i]*du)),tok('--lav'),1,2.4,9);arrS(c,P(p0),P(p0.map((q,i)=>q+rv[i]*dv)),tok('--lav'),1,2.4,9);
+  txt(c,'rᵤ du',P(p0.map((q,i)=>q+ru[i]*du*1.15)),tok('--lav'),BFONT);txt(c,'rᵥ dv',P(p0.map((q,i)=>q+rv[i]*dv*1.15)),tok('--lav'),BFONT);
+  if(Nl>1e-9){arrS(c,P(p0),P(p0.map((q,i)=>q+N[i]/Nl*0.55)),tok('--sky'),1,2.6,10);txt(c,'N',P(p0.map((q,i)=>q+N[i]/Nl*0.65)),tok('--sky'),BFONT)}
+  let tri=0;const n=12;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=S.r(uu+du*i/n,vv+dv*j/n),b=S.r(uu+du*(i+1)/n,vv+dv*j/n),cc=S.r(uu+du*(i+1)/n,vv+dv*(j+1)/n),d=S.r(uu+du*i/n,vv+dv*(j+1)/n);
+   const ar=(p,q,r)=>{const e=q.map((x,k)=>x-p[k]),f=r.map((x,k)=>x-p[k]);return Math.hypot(e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0])/2};tri+=ar(a,b,cc)+ar(a,cc,d)}
+  const V3=q=>'⟨'+q.map(x=>Nd(x,2)).join(', ')+'⟩';
+  ui.read.innerHTML=`<span>at (${S.un}, ${S.vn}) = (${Nd(uu,2)}, ${Nd(vv,2)}): r<sub>${S.un}</sub> = ${V3(ru)}, r<sub>${S.vn}</sub> = ${V3(rv)}</span><span>N = ${fl?'r<sub>'+S.vn+'</sub> × r<sub>'+S.un+'</sub>':'r<sub>'+S.un+'</sub> × r<sub>'+S.vn+'</sub>'} = ${V3(N)}, pointing ${fl?'the opposite way':S.dir}</span><span>|N| d${S.un} d${S.vn} = ${Nd(Nl*du*dv,4)}</span><span>true area of the white patch = ${Nd(tri,4)}</span>`}
+ segBind(id+'-s',k=>{si=k;redraw()});segBind(id+'-f',k=>{fl=k;redraw()});['u','w','d'].forEach(k=>$(id+'-'+k).oninput=redraw);drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- 16.7 rebuild: lesson ---------- */
 LESSON2['16.7']={
-lead:'Flux measures how much of a vector field flows through a surface. It is a double integral over the surface, and most of the work is setting up the normal vector. For a closed surface the divergence theorem (16.9) is usually faster. For an open surface, like part of a cone or a paraboloid, you parametrize.',
-watch:['Forgetting the orientation. Downward or inward flips the sign of the whole answer.','Using |r<sub>u</sub> × r<sub>v</sub>| (a length) for flux. Flux needs the vector r<sub>u</sub> × r<sub>v</sub>; the length is for ∬ f dS and surface area.','Integrating over the surface’s height instead of its shadow region D in the xy-plane.','Dropping the r in r dr dθ.'],
+lead:'This section answers one question: how much of a vector field flows through a surface? We build it in small steps. First what flux means on a flat net, then how a curved surface is cut into tiny patches, then the normal vector for each patch, and finally one recipe that handles every exam problem. Every example is worked line by line, with the reason for each line.',
+watch:['Forgetting to check the orientation. The problem says upward, downward, outward or inward. A wrong direction gives the right number with the wrong sign.','Using |r<sub>u</sub> × r<sub>v</sub>| (a length) for flux. Flux uses the vector r<sub>u</sub> × r<sub>v</sub> and a dot product. The length is only for ∬ f dS and surface area.','Leaving z in the integrand. On the surface z = g(x, y), replace every z with g(x, y) before integrating.','Integrating over the surface itself instead of its shadow D. The limits always describe the flat region D underneath.','Dropping the r in r dr dθ when D is a disk.'],
 blocks:[
-{h:'1. What flux measures'},
-{p:'Think of F as the velocity of flowing water and the surface as a net. Flux is the amount of water passing through the net per second. Water flowing along the net doesn’t go through it, so only the part of F perpendicular to the surface counts. That is why the integrand is F · n, the normal component of F.'},
-{h:'2. The formulas'},
-{fx:{n:'Flux through a parametric surface',f:'∬<sub>S</sub> F · dS = ∬<sub>D</sub> F(r(u, v)) · (r<sub>u</sub> × r<sub>v</sub>) dA',terms:[['r(u, v)','a parametrization of S over a region D of (u, v)'],['r<sub>u</sub> × r<sub>v</sub>','a normal vector; its length already includes the area stretching'],['orientation','if r<sub>u</sub> × r<sub>v</sub> points the wrong way, use r<sub>v</sub> × r<sub>u</sub> instead (flip the sign)']]}},
-{fx:{n:'Flux through a graph z = g(x, y)',f:'Upward: ∬<sub>S</sub> F · dS = ∬<sub>D</sub> (−P g<sub>x</sub> − Q g<sub>y</sub> + R) dA',terms:[['⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩','the upward normal: its z-component is positive'],['D','the shadow of S in the xy-plane'],['downward','flip the sign of the whole integral']],note:'This is the parametric formula with r(x, y) = ⟨x, y, g(x, y)⟩.'}},
-{fx:{n:'Surface integral of a function',f:'∬<sub>S</sub> f dS = ∬<sub>D</sub> f(r(u, v)) |r<sub>u</sub> × r<sub>v</sub>| dA      graph: dS = √(g<sub>x</sub>² + g<sub>y</sub>² + 1) dA',terms:[['f = 1','gives the surface area']]}},
-{fig:'flux3d',cap:'The mesh is the surface over its shadow disk (dashed). Light-blue arrows are the normals, and the other arrows are F: white where F crosses in the direction of the normal, red where it crosses against it. Switch the orientation and watch every normal and the sign of the flux flip. With F = ⟨0, 0, 1⟩ and the surface facing up, the flux is the area of the shadow disk whatever the shape. With ⟨−y, x, 0⟩ on the paraboloid, F runs along the surface and the flux is 0.'},
-{h:'3. Orientation'},
-{list:['<b>Upward</b>: the normal’s z-component is positive. For a graph, ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩.','<b>Downward</b>: the negative of that, ⟨g<sub>x</sub>, g<sub>y</sub>, −1⟩.','<b>Outward</b> on a closed surface: pointing away from the inside.','The problem always states the orientation. Check the sign of your normal against it before integrating.']},
-{h:'4. Examples'},
-{ex:{q:'Find the flux of F = ⟨x, y, z⟩ upward through the part of z = 4 − x² − y² above the xy-plane.',steps:[['g<sub>x</sub> = −2x, g<sub>y</sub> = −2y, D: the disk r ≤ 2','The paraboloid meets z = 0 at x² + y² = 4.'],['−P g<sub>x</sub> − Q g<sub>y</sub> + R = 2x² + 2y² + (4 − x² − y²) = x² + y² + 4','Substitute z = g(x, y).'],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> (r² + 4) r dr dθ = 2π(4 + 8)','Polar coordinates.'],['= 24π','']]}},
-{ex:{q:'Find the flux of F = ⟨−x, −y, z³⟩ through the part of the cone z = √(x² + y²) between z = 1 and z = 2, oriented downward. (Same type as practice final Set 1 #5.)',steps:[['g<sub>x</sub> = x/r, g<sub>y</sub> = y/r, and z = r on the cone','r = √(x² + y²).'],['Upward integrand: −(−x)(x/r) − (−y)(y/r) + r³ = r + r³','x²/r + y²/r = r.'],['Downward flips it: −(r + r³)','The problem asks for downward.'],['−∫<sub>0</sub><sup>2π</sup>∫<sub>1</sub><sup>2</sup> (r + r³) r dr dθ = −2π[r³/3 + r⁵/5]<sub>1</sub><sup>2</sup>','The shadow is the ring 1 ≤ r ≤ 2.'],['= −2π(7/3 + 31/5) = −256π/15','']]}},
-{ex:{q:'Find the flux of F = ⟨0, 0, z⟩ outward through the sphere of radius a.',steps:[['r(φ, θ) = ⟨a sin φ cos θ, a sin φ sin θ, a cos φ⟩','0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π.'],['r<sub>φ</sub> × r<sub>θ</sub> = a² sin φ ⟨sin φ cos θ, sin φ sin θ, cos φ⟩','This points outward.'],['F · (r<sub>φ</sub> × r<sub>θ</sub>) = a cos φ · a² sin φ cos φ = a³ sin φ cos²φ','F = ⟨0, 0, a cos φ⟩ on the sphere.'],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup> a³ sin φ cos²φ dφ dθ = 2π a³ · 2/3 = 4πa³/3','That is the volume of the ball. 16.9 explains why: div F = 1.']]}},
-{try:{q:'Find the flux of F = ⟨0, 0, 3⟩ upward through the disk x² + y² ≤ 4 in the plane z = 1.',type:'num',ans:12*Math.PI,sol:['The normal is ⟨0, 0, 1⟩, so F · n = 3','Flux = 3 × area = 3 × 4π = <b>12π</b>']}},
-{try:{q:'Find the flux of F = ⟨x, y, 0⟩ upward through the part of z = 1 − x² − y² with z ≥ 0.',type:'num',ans:Math.PI,sol:['−P g<sub>x</sub> − Q g<sub>y</sub> + R = −x(−2x) − y(−2y) + 0 = 2r²','∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>1</sup> 2r² · r dr dθ = 2π · 2 · ¼ = <b>π</b>']}},
-{try:{q:'A flux through an open surface is 7 with the upward orientation. What is it with the downward orientation?',type:'num',ans:-7,sol:['Reversing the orientation flips every normal','The flux is <b>−7</b>']}}
+{h:'1. Flux through a flat net'},
+{p:'Picture water flowing with velocity F, and a net held in the water. Flux is the amount of water that passes through the net each second.'},
+{p:'Only one thing matters: how much of the flow goes <b>straight through</b> the net. Water moving along the net never crosses it. So we use a unit vector n perpendicular to the net (its <b>normal</b>) and keep only the part of F in that direction. That part is F · n.'},
+{fx:{n:'Flux through a flat piece',f:'flux = (F · n) × area',terms:[['n','a unit vector perpendicular to the net; it decides which side counts as positive'],['F · n','= |F| cos(angle between F and n): the part of the flow that goes straight through'],['area','the size of the net']],note:'F · n &gt; 0: the flow crosses the way n points. F · n &lt; 0: it crosses the other way. F · n = 0: it slides along the net.'}},
+{fig:'fluxnet',cap:'A side view: the white segment is the net and the blue arrows are the flow. The shaded band is the water that crosses in one second, and its area equals the flux. Tilt the net until it lines up with the flow and the band collapses to nothing: flux 0. Turn it face-on and the band is as wide as possible. Reverse the flow and the flux goes negative (red).'},
+{p:'Everything in 16.7 is this one idea, F · n × area, repeated over a curved surface. A curved surface isn’t flat, so we cut it into tiny patches that are almost flat, use F · n × area on each one, and add them up. Adding up infinitely many tiny pieces is a double integral.'},
+{h:'2. Tiny patches and the vector N = r<sub>u</sub> × r<sub>v</sub>'},
+{p:'To cut a surface into patches we need a parametrization: a formula r(u, v) that gives a point on the surface for each pair (u, v) in a flat region D. The grid lines u = constant and v = constant on the surface cut it into small curved rectangles.'},
+{p:'Take one small patch, from (u, v) to (u + du, v + dv). Its two edges are almost straight arrows:'},
+{list:['moving u by du moves the point by about r<sub>u</sub> du, where r<sub>u</sub> = ∂r/∂u','moving v by dv moves the point by about r<sub>v</sub> dv, where r<sub>v</sub> = ∂r/∂v']},
+{p:'So the patch is almost a parallelogram with sides r<sub>u</sub> du and r<sub>v</sub> dv. From 12.4, the cross product of the two sides is perpendicular to the parallelogram and its length is the parallelogram’s area. That gives two facts at once:'},
+{fx:{n:'The patch vector',f:'N = r<sub>u</sub> × r<sub>v</sub>      dS = N du dv      area of patch ≈ |N| du dv',terms:[['N','perpendicular to the surface: the direction we need for F · n'],['|N|','how much the patch is stretched compared with the flat du dv rectangle in D'],['dS','N du dv, the vector version of a patch: its direction is the normal and its length is the area']]}},
+{fig:'patch3d',cap:'The white patch is one small piece of the surface. The purple arrows are its sides r<sub>u</sub> du and r<sub>v</sub> dv, and the light-blue arrow is N = r<sub>u</sub> × r<sub>v</sub>. Shrink the patch and |N| du dv gets closer to its true area. Try every surface and note which way N points. "Flipped" reverses the order of the cross product, and N turns around: that is how you switch orientation.'},
+{h:'3. The flux formula'},
+{p:'On one patch, flux ≈ (F · n) × area. The unit normal is n = N/|N|, and the area is |N| du dv. Multiplying them, the two |N| cancel:'},
+{disp:'(F · n) × area = F · (N/|N|) × |N| du dv = F · N du dv'},
+{p:'Adding over all patches gives the formula used in every problem:'},
+{fx:{n:'Flux through a parametric surface',f:'∬<sub>S</sub> F · dS = ∬<sub>D</sub> F(r(u, v)) · (r<sub>u</sub> × r<sub>v</sub>) du dv',terms:[['F(r(u, v))','F evaluated on the surface: substitute the parametrization for x, y and z'],['r<sub>u</sub> × r<sub>v</sub>','N, not divided by its length (the cancellation already happened)'],['D','the flat region of (u, v) values']],note:'If N points the opposite way from the orientation in the problem, use −N (or r<sub>v</sub> × r<sub>u</sub>). That flips the sign of the answer.'}},
+{h:'4. The recipe'},
+{ol:['<b>Parametrize S.</b> Write r(u, v) and the region D. (Use the table in section 5.)','<b>Find N.</b> Compute r<sub>u</sub>, r<sub>v</sub> and N = r<sub>u</sub> × r<sub>v</sub>.','<b>Check the direction.</b> Plug in one easy point: does N point the way the problem says (up, down, out, in)? If not, use −N.','<b>Put F on the surface.</b> Substitute r(u, v) into F so that everything is in u and v.','<b>Dot.</b> Compute F · N and simplify.','<b>Integrate</b> over D, in polar coordinates if D is a disk or a ring.']},
+{h:'5. The normals you will use'},
+{tbl:{head:['Surface','Parametrization','N','Direction of N'],rows:[
+ ['Graph z = g(x, y)','r = ⟨x, y, g(x, y)⟩, D = the shadow','⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩','upward'],
+ ['Plane ax + by + cz = d','solve for z, then use the graph row','⟨a/c, b/c, 1⟩ (a multiple of ⟨a, b, c⟩)','upward if c &gt; 0'],
+ ['Sphere ρ = a','r = ⟨a sin φ cos θ, a sin φ sin θ, a cos φ⟩','a² sin φ ⟨sin φ cos θ, sin φ sin θ, cos φ⟩','outward'],
+ ['Cylinder x² + y² = a²','r = ⟨a cos θ, a sin θ, z⟩','⟨a cos θ, a sin θ, 0⟩ (using r<sub>θ</sub> × r<sub>z</sub>)','outward'],
+ ['Cone z = √(x² + y²)','graph with g = r','⟨−x/r, −y/r, 1⟩','upward (into the cone)']]}},
+{p:'The graph row covers most exam problems, so here is where it comes from:'},
+{ex:{q:'Show that the graph z = g(x, y) has N = ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩.',steps:[
+ ['r(x, y) = ⟨x, y, g(x, y)⟩','Use x and y themselves as the parameters. The height of the point is g(x, y).'],
+ ['r<sub>x</sub> = ⟨1, 0, g<sub>x</sub>⟩, r<sub>y</sub> = ⟨0, 1, g<sub>y</sub>⟩','Differentiate each component. x differentiates to 1 and y to 0 (and the other way for r<sub>y</sub>).'],
+ ['r<sub>x</sub> × r<sub>y</sub> = ⟨0·g<sub>y</sub> − g<sub>x</sub>·1, g<sub>x</sub>·0 − 1·g<sub>y</sub>, 1·1 − 0·0⟩','The cross product formula: ⟨a₂b₃ − a₃b₂, a₃b₁ − a₁b₃, a₁b₂ − a₂b₁⟩.'],
+ ['= ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩','Its z-component is +1, which is positive, so this N points up.'],
+ ['F · N = −P g<sub>x</sub> − Q g<sub>y</sub> + R','With F = ⟨P, Q, R⟩. This is the integrand for any graph, oriented upward.']]}},
+{fx:{n:'Shortcut for a graph z = g(x, y)',f:'Upward: ∬<sub>S</sub> F · dS = ∬<sub>D</sub> (−P g<sub>x</sub> − Q g<sub>y</sub> + R) dA      Downward: put a minus sign in front',terms:[['P, Q, R','the components of F, with z replaced by g(x, y)'],['D','the shadow of S in the xy-plane']]}},
+{h:'6. Worked examples, every step'},
+{ex:{q:'Warm-up. Find the flux of F = ⟨1, 2, 3⟩ upward through the disk x² + y² ≤ 4 in the plane z = 5.',steps:[
+ ['The surface is flat, so n = ⟨0, 0, 1⟩','The disk lies in a horizontal plane. Upward means n points in the +z direction.'],
+ ['F · n = 1·0 + 2·0 + 3·1 = 3','Only the z-component of F goes through a horizontal surface. The 1 and the 2 slide along it.'],
+ ['area = π(2)² = 4π','A disk of radius 2.'],
+ ['flux = 3 × 4π = 12π','F · n is the same everywhere, so flux = (F · n) × area, exactly as in section 1.']]}},
+{ex:{q:'Find the flux of F = ⟨x, y, z⟩ upward through the part of the paraboloid z = 4 − x² − y² above the xy-plane.',steps:[
+ ['S is a graph: g(x, y) = 4 − x² − y²','The surface is written as z = (something in x and y), so the graph shortcut applies.'],
+ ['g<sub>x</sub> = −2x, g<sub>y</sub> = −2y','Partial derivatives of g.'],
+ ['N = ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ⟨2x, 2y, 1⟩','Its z-component is 1 &gt; 0, so it points up. That matches "upward", so no sign change.'],
+ ['On S: F = ⟨x, y, 4 − x² − y²⟩','Replace z with g(x, y). After this step there is no z anywhere.'],
+ ['F · N = x(2x) + y(2y) + (4 − x² − y²)(1)','Multiply matching components and add.'],
+ ['= 2x² + 2y² + 4 − x² − y² = x² + y² + 4','Combine like terms.'],
+ ['D: x² + y² ≤ 4','The paraboloid meets the xy-plane where z = 0: 4 − x² − y² = 0. So the shadow is a disk of radius 2.'],
+ ['In polar: x² + y² = r², dA = r dr dθ','D is a disk, so polar coordinates make the limits constant: 0 ≤ r ≤ 2, 0 ≤ θ ≤ 2π.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> (r² + 4) r dr dθ','Don’t forget the extra r from dA.'],
+ ['Inner: ∫<sub>0</sub><sup>2</sup> (r³ + 4r) dr = [r⁴/4 + 2r²]<sub>0</sub><sup>2</sup> = 4 + 8 = 12','Multiply out, then integrate term by term.'],
+ ['Outer: ∫<sub>0</sub><sup>2π</sup> 12 dθ = 24π','Nothing depends on θ, so this is 12 × 2π.']]}},
+{ex:{q:'Find the flux of F = ⟨−x, −y, z³⟩ through the part of the cone z = √(x² + y²) between z = 1 and z = 2, oriented downward. (Same type as practice final Set 1 #5.)',steps:[
+ ['S is a graph: g(x, y) = √(x² + y²)','The cone is written as z = (something in x and y).'],
+ ['g<sub>x</sub> = x/√(x² + y²) = x/r, g<sub>y</sub> = y/r','Chain rule: the derivative of √u is u′/(2√u), and u′ = 2x. Write r for √(x² + y²) to keep it short.'],
+ ['Upward N = ⟨−x/r, −y/r, 1⟩','The graph formula.'],
+ ['Downward N = ⟨x/r, y/r, −1⟩','The problem says downward, so flip every sign. Check: the z-component is −1 &lt; 0, so it points down. ✓'],
+ ['On S: z = r, so F = ⟨−x, −y, r³⟩','Replace z with g = r.'],
+ ['F · N = (−x)(x/r) + (−y)(y/r) + (r³)(−1)','Multiply matching components.'],
+ ['= −(x² + y²)/r − r³ = −r²/r − r³ = −r − r³','x² + y² = r², and r²/r = r.'],
+ ['D: the ring 1 ≤ r ≤ 2','On the cone z = r, so z between 1 and 2 means r between 1 and 2. The shadow is a ring (annulus).'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>1</sub><sup>2</sup> (−r − r³) r dr dθ','Polar, with the extra r from dA.'],
+ ['Inner: −∫<sub>1</sub><sup>2</sup> (r² + r⁴) dr = −[r³/3 + r⁵/5]<sub>1</sub><sup>2</sup>','Multiply by r first: (r + r³)r = r² + r⁴.'],
+ ['= −[(8/3 + 32/5) − (1/3 + 1/5)] = −(7/3 + 31/5) = −128/15','Top limit minus bottom limit. 7/3 + 31/5 = 35/15 + 93/15 = 128/15.'],
+ ['Outer: × 2π = −256π/15','Sign check: F · N = −r − r³ is negative at every point of S, so a negative answer is expected. ✓']]}},
+{ex:{q:'Find the outward flux of F = ⟨0, 0, z⟩ through the sphere x² + y² + z² = 9.',steps:[
+ ['r(φ, θ) = ⟨3 sin φ cos θ, 3 sin φ sin θ, 3 cos φ⟩, 0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π','The sphere isn’t a graph (each (x, y) has two z’s), so use spherical coordinates with ρ = 3 fixed.'],
+ ['r<sub>φ</sub> = ⟨3 cos φ cos θ, 3 cos φ sin θ, −3 sin φ⟩','Differentiate each component with respect to φ.'],
+ ['r<sub>θ</sub> = ⟨−3 sin φ sin θ, 3 sin φ cos θ, 0⟩','Differentiate with respect to θ.'],
+ ['N = r<sub>φ</sub> × r<sub>θ</sub> = 9 sin φ ⟨sin φ cos θ, sin φ sin θ, cos φ⟩','The table row for a sphere with a = 3. (Working the determinant out gives the same thing.)'],
+ ['Check at φ = π/2, θ = 0 (the point (3, 0, 0)): N = 9⟨1, 0, 0⟩','It points in the +x direction, away from the center. Outward. ✓'],
+ ['On S: z = 3 cos φ, so F = ⟨0, 0, 3 cos φ⟩','Substitute the parametrization.'],
+ ['F · N = 3 cos φ · 9 sin φ cos φ = 27 sin φ cos²φ','Only the third components multiply, because F has zeros in the first two.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup> 27 sin φ cos²φ dφ dθ','D is the rectangle of (φ, θ). No extra factor: N already has the stretch built in.'],
+ ['Inner: u = cos φ, du = −sin φ dφ: ∫<sub>0</sub><sup>π</sup> sin φ cos²φ dφ = ∫<sub>−1</sub><sup>1</sup> u² du = 2/3','When φ goes from 0 to π, u goes from 1 to −1, and the minus sign flips the limits back.'],
+ ['27 × 2/3 × 2π = 36π','This equals the volume of the ball, (4/3)π(27) = 36π. 16.9 explains why: div F = 1.']]}},
+{ex:{q:'Find the outward flux of F = ⟨x, y, z⟩ through the side of the cylinder x² + y² = 4, 0 ≤ z ≤ 3 (no top or bottom).',steps:[
+ ['r(θ, z) = ⟨2 cos θ, 2 sin θ, z⟩, 0 ≤ θ ≤ 2π, 0 ≤ z ≤ 3','On the cylinder r = 2 always. The parameters are the angle around and the height.'],
+ ['r<sub>θ</sub> = ⟨−2 sin θ, 2 cos θ, 0⟩, r<sub>z</sub> = ⟨0, 0, 1⟩','Differentiate each component.'],
+ ['N = r<sub>θ</sub> × r<sub>z</sub> = ⟨2 cos θ·1 − 0·0, 0·0 − (−2 sin θ)·1, 0⟩ = ⟨2 cos θ, 2 sin θ, 0⟩','Cross product, component by component.'],
+ ['At θ = 0: N = ⟨2, 0, 0⟩, at the point (2, 0, z)','It points in the +x direction, away from the axis. Outward. ✓'],
+ ['On S: F = ⟨2 cos θ, 2 sin θ, z⟩','Substitute x = 2 cos θ, y = 2 sin θ.'],
+ ['F · N = 4 cos²θ + 4 sin²θ + 0 = 4','sin² + cos² = 1. The z-part drops out because N has no z-component.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>3</sup> 4 dz dθ = 4 × 3 × 2π = 24π','A constant integrand times the size of D.']]}},
+{ex:{q:'Find the flux of F = ⟨y, x, z⟩ upward through the part of the plane 2x + 3y + z = 6 in the first octant.',steps:[
+ ['z = 6 − 2x − 3y, so g<sub>x</sub> = −2, g<sub>y</sub> = −3','Solve the plane for z to make it a graph.'],
+ ['N = ⟨2, 3, 1⟩','⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩. It is also the plane’s normal ⟨2, 3, 1⟩ from 12.5. z-component 1 &gt; 0: upward. ✓'],
+ ['F · N = 2y + 3x + z = 2y + 3x + (6 − 2x − 3y) = x − y + 6','Dot, then replace z.'],
+ ['D: x ≥ 0, y ≥ 0, 2x + 3y ≤ 6','First octant means z ≥ 0 too, which is 6 − 2x − 3y ≥ 0. The shadow is the triangle with corners (0, 0), (3, 0), (0, 2).'],
+ ['∫<sub>0</sub><sup>3</sup>∫<sub>0</sub><sup>2 − 2x/3</sup> (x − y + 6) dy dx','Type I: x from 0 to 3, and y from 0 up to the line y = (6 − 2x)/3.'],
+ ['Inner: (x + 6)(2 − 2x/3) − (2 − 2x/3)²/2 = 10 − 2x/3 − 8x²/9','Integrate in y: (x + 6)y − y²/2, then plug in the top limit and expand.'],
+ ['Outer: ∫<sub>0</sub><sup>3</sup> (10 − 2x/3 − 8x²/9) dx = 30 − 3 − 8 = 19','30, then (2/3)(9/2) = 3, then (8/9)(27/3) = 8.']]}},
+{try:{q:'Find the flux of F = ⟨0, 0, 5⟩ upward through the disk x² + y² ≤ 1 in the plane z = 2.',type:'num',ans:5*Math.PI,sol:['Flat and horizontal: n = ⟨0, 0, 1⟩','F · n = 5','Flux = 5 × π(1)² = <b>5π</b>']}},
+{try:{q:'Find the flux of F = ⟨x, y, 0⟩ upward through the part of z = 1 − x² − y² with z ≥ 0.',type:'num',ans:Math.PI,sol:['g<sub>x</sub> = −2x, g<sub>y</sub> = −2y, so N = ⟨2x, 2y, 1⟩ (upward)','F · N = 2x² + 2y² + 0 = 2r²','D: the disk r ≤ 1 (where 1 − r² = 0)','∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>1</sup> 2r² · r dr dθ = 2π · 2 · ¼ = <b>π</b>']}},
+{try:{q:'Find the outward flux of F = ⟨x, y, 0⟩ through the side of the cylinder x² + y² = 9, 0 ≤ z ≤ 2.',type:'num',ans:36*Math.PI,sol:['r = ⟨3 cos θ, 3 sin θ, z⟩, N = ⟨3 cos θ, 3 sin θ, 0⟩ (outward)','F · N = 9 cos²θ + 9 sin²θ = 9','∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> 9 dz dθ = 9 · 2 · 2π = <b>36π</b>']}},
+{try:{q:'Same paraboloid and field as Example 2 (answer 24π), but oriented <b>downward</b>. What is the flux?',type:'num',ans:-24*Math.PI,sol:['Downward uses −N, which flips the sign of F · N everywhere','Flux = <b>−24π</b>']}},
+{h:'7. Seeing it in 3D'},
+{fig:'flux3d',cap:'Here is the whole surface. Light-blue arrows are the normals and the other arrows are F: white where F goes through with the normal, red where it goes against it. Switch the orientation and every normal turns around, and so does the sign of the flux. With F = ⟨0, 0, 1⟩ facing up, the flux equals the area of the shadow disk, whatever the shape above it. With ⟨−y, x, 0⟩ the field runs along the paraboloid, so the flux is 0.'},
+{h:'8. Surface integrals of a function and surface area'},
+{p:'Sometimes the problem gives a function f instead of a vector field: ∬<sub>S</sub> f dS. Then there is no direction and no dot product. You weight each patch by f, so you only need the patch’s area, |N| du dv.'},
+{fx:{n:'Surface integral of a function',f:'∬<sub>S</sub> f dS = ∬<sub>D</sub> f(r(u, v)) |r<sub>u</sub> × r<sub>v</sub>| du dv      graph: dS = √(g<sub>x</sub>² + g<sub>y</sub>² + 1) dA',terms:[['|r<sub>u</sub> × r<sub>v</sub>|','the length of N, a positive number'],['f = 1','gives the surface area']],note:'Flux: F · N with no length. Function: f |N|. Don’t mix them up.'}},
+{ex:{q:'Evaluate ∬<sub>S</sub> z dS, where S is the part of the plane z = 1 + 2x + 2y above the square 0 ≤ x ≤ 1, 0 ≤ y ≤ 1.',steps:[
+ ['g<sub>x</sub> = 2, g<sub>y</sub> = 2','Partial derivatives of g = 1 + 2x + 2y.'],
+ ['dS = √(4 + 4 + 1) dA = 3 dA','|N| = √(g<sub>x</sub>² + g<sub>y</sub>² + 1). For a plane it is a constant.'],
+ ['∬ (1 + 2x + 2y) · 3 dA','Replace z with g, multiply by 3.'],
+ ['= 3(1 + 1 + 1) = 9','Over the unit square: ∬1 = 1, ∬2x = 1, ∬2y = 1.']]}},
+{ex:{q:'Find the surface area of the part of z = x² + y² below z = 4.',steps:[
+ ['g<sub>x</sub> = 2x, g<sub>y</sub> = 2y, so |N| = √(4x² + 4y² + 1) = √(4r² + 1)','Surface area is ∬ 1 dS.'],
+ ['D: r ≤ 2','The paraboloid reaches z = 4 when r² = 4.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> √(4r² + 1) r dr dθ','Polar, with the extra r.'],
+ ['u = 4r² + 1, du = 8r dr: ∫ √u du/8 = u<sup>3/2</sup>/12','The r in r dr makes this substitution work.'],
+ ['= 2π · (17<sup>3/2</sup> − 1)/12 = π(17√17 − 1)/6 ≈ 36.18','u runs from 1 to 17.']]}},
+{try:{q:'Find the surface area of the part of the plane z = 2x + 2y + 1 above the disk x² + y² ≤ 1.',type:'num',ans:3*Math.PI,sol:['√(4 + 4 + 1) = 3','Area = 3 × π(1)² = <b>3π</b>']}},
+{h:'9. Checklist for the exam'},
+{list:['Is it F (a vector field, use F · N) or f (a function, use f |N|)?','Graph z = g? Then N = ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ is upward. Sphere or cylinder? Use the table.','Does N match the orientation? Check one point. If not, flip the sign.','Every z replaced, so the integrand is only in the parameters?','Limits describe the flat region D, with r dr dθ if it is a disk?','Is the surface closed (a sphere, a box, a closed cylinder)? Then the divergence theorem in 16.9 is usually faster.']}
 ]};
+
 LESSON2['16.8']={
 lead:'Stokes’ theorem is Green’s theorem tilted into space. The circulation of F around a closed curve equals the flux of curl F through any surface that curve bounds. On the exam it turns a hard line integral around a curve in space into an easy flux integral, or the other way around.',
 watch:['Mismatched orientation. Counterclockwise from above goes with the upward normal.','Integrating over the given surface when a flat disk with the same boundary is much easier.','Forgetting that the normal of a tilted plane, like ⟨1, 1, 1⟩, is used as is with dA over the shadow. Don’t make it a unit vector.','Applying Stokes to a curve that isn’t closed.'],
