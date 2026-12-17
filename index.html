@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070A">
 <title>MATH 233 Study Loop</title>
-<meta name="claude:search" content="An interactive study site for the MATH 233 multivariable calculus final. Each section opens with formula cards, then graphs and 3D models with sliders you change to watch the formula respond, worked examples, and practice questions with instant checking. Covers vector fields, line integrals, conservative fields, chapter 12 to 14 review, and a formula kit with a which-tool quiz.">
+<meta name="claude:search" content="An interactive study site for the MATH 233 multivariable calculus final: vector fields, line integrals, Green’s theorem, curl and divergence, flux, Stokes’ theorem and the divergence theorem. Each section opens with formula cards, then graphs and 3D models with sliders you change to watch the formula respond, worked examples, and practice questions with instant checking. Covers vector fields, line integrals, conservative fields, chapter 12 to 14 review, and a formula kit with a which-tool quiz.">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
@@ -967,6 +967,115 @@ const NEWSECS=[
  ideas:['If F = ∇f, then ∫ F · dr = f(end) − f(start) for every path.','Around a closed curve, a conservative field gives 0.','Test in 2D: ∂P/∂y = ∂Q/∂x. Test in 3D: curl F = 0.','Find f by integrating P in x and fixing the leftover function of y (and z).'],
  fx:[['Fundamental theorem','∫ ∇f · dr = f(end) − f(start)'],['2D test','∂P/∂y = ∂Q/∂x'],['3D test','curl F = 0'],['Closed curve','∮ ∇f · dr = 0']]}}
 ];
+
+/* ---------- 16.4 to 16.9 generators ---------- */
+const piR=r=>r[0]===0?'0':r[1]===1?piS(r[0]):`${N(r[0])}π/${r[1]}`;
+const RvP=r=>r[0]*Math.PI/r[1];
+const cz=(c,v)=>c===0?'0':cf(c,v);
+const randTerms=(vars)=>{const out=[];const n=rint(1,2);for(let i=0;i<n;i++){const p={x:0,y:0,z:0};vars.forEach(v=>{p[v]=rint(0,2)});if(p.x+p.y+p.z===0)p[pick(vars)]=1;out.push(PT(rnz(-3,3),p))}return out};
+G.s164=[
+()=>{const a=rint(1,3),b=rint(1,3),R=rint(1,3),cA=rint(-3,3),cB=rint(-3,3),k=(a+b)*R*R,Ps=polyS([PT(cA,{x:2}),PT(-a,{y:1})]),Qs=polyS([PT(b,{x:1}),PT(cB,{y:2})]);
+ return{type:'num',ans:k*Math.PI,prompt:`Use Green’s theorem to evaluate ${m('∮<sub>C</sub> ('+Ps+') dx + ('+Qs+') dy')}, where C is the circle ${m('x² + y² = '+R*R)}, counterclockwise.`,hint:'Compute ∂Q/∂x − ∂P/∂y. When it is a constant, the double integral is that constant times the area.',
+ sol:[`∂Q/∂x = ${b}, ∂P/∂y = ${-a}`,`∂Q/∂x − ∂P/∂y = ${a+b}`,`∬<sub>D</sub> ${a+b} dA = ${a+b} × π(${R})² = <b>${piS(k)}</b>`]}},
+()=>{const a=rint(1,3),b=rint(1,4),p=rint(1,3),q=rint(1,3),ans=Rq((b-2*a)*p*q*q,2);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∮<sub>C</sub> '+cf(a,'y²')+' dx + '+cf(b,'xy')+' dy')}, where C is the boundary of the rectangle ${m('0 ≤ x ≤ '+p+', 0 ≤ y ≤ '+q)}, counterclockwise.`,hint:'Four sides would need four parametrizations. Green’s theorem needs one double integral.',
+ sol:[`∂Q/∂x = ${cf(b,'y')}, ∂P/∂y = ${cf(2*a,'y')}`,`∂Q/∂x − ∂P/∂y = ${cf(b-2*a,'y')}`,`∫<sub>0</sub><sup>${p}</sup>∫<sub>0</sub><sup>${q}</sup> ${cf(b-2*a,'y')} dy dx = ${N(b-2*a)} · ${p} · ${q*q}/2`,`= <b>${Rs(ans)}</b>`]}},
+()=>{const a=rint(1,5),b=rint(1,5);
+ return{type:'num',ans:Math.PI*a*b,prompt:`Use the line integral ${m('A = ½ ∮ (x dy − y dx)')} to find the area inside the ellipse ${m('x = '+cR(a)+' cos t, y = '+cR(b)+' sin t')}, ${m('0 ≤ t ≤ 2π')}.`,hint:'Substitute x, y, dx = x′ dt and dy = y′ dt, then simplify with sin² + cos² = 1.',
+ sol:[`dx = −${cR(a)} sin t dt, dy = ${cR(b)} cos t dt`,`x dy − y dx = ${a*b} cos²t dt + ${a*b} sin²t dt = ${a*b} dt`,`A = ½ ∫₀^{2π} ${a*b} dt = <b>${piS(a*b)}</b>`]}},
+()=>{const k=rnz(-3,3),p=rint(1,3),q=rint(1,3),ans=Rq(k*p*p*q,6);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∮<sub>C</sub> '+cf(k,'xy')+' dx + '+cf(k,'x²')+' dy')}, where C is the triangle with vertices ${m('(0, 0), ('+p+', 0), (0, '+q+')')}, counterclockwise.`,hint:'Green’s theorem, then integrate over the triangle: for each x from 0 to '+p+', y runs from 0 up to the slanted side.',
+ sol:[`∂Q/∂x − ∂P/∂y = ${cf(2*k,'x')} − ${cf(k,'x')} = ${cf(k,'x')}`,`Slanted side: y = ${q} − ${fr(q,p)}x`,`∫<sub>0</sub><sup>${p}</sup> ${cf(k,'x')}(${q} − ${fr(q,p)}x) dx = ${N(k)} · ${p*p*q}/6`,`= <b>${Rs(ans)}</b>`]}},
+()=>{const c=rint(1,4),R=rint(1,3),k=-2*c*R*R;
+ return{type:'num',ans:k*Math.PI,prompt:`Evaluate ${m('∮<sub>C</sub> '+cf(-c,'y')+' dx + '+cf(c,'x')+' dy')}, where C is the circle ${m('x² + y² = '+R*R)} traveled <b>clockwise</b>.`,hint:'Green’s theorem assumes counterclockwise. Compute it that way, then flip the sign.',
+ sol:[`∂Q/∂x − ∂P/∂y = ${c} − (${-c}) = ${2*c}`,`Counterclockwise: ${2*c} × ${piS(R*R)} = ${piS(2*c*R*R)}`,`Clockwise flips the sign: <b>${piS(k)}</b>`]}}
+];
+G.s165=[
+()=>{const P=randTerms(['y','z']),Q=randTerms(['x','z']),R=randTerms(['x','y']),pt=[rint(-2,2),rint(-2,2),rint(-2,2)],e={x:pt[0],y:pt[1],z:pt[2]};
+ const c1=[...dT(R,'y'),...dT(Q,'z').map(t=>PT(-t.c,t.p))],c2=[...dT(P,'z'),...dT(R,'x').map(t=>PT(-t.c,t.p))],c3=[...dT(Q,'x'),...dT(P,'y').map(t=>PT(-t.c,t.p))],ans=[evalT(c1,e),evalT(c2,e),evalT(c3,e)];
+ return{type:'vec',ans,prompt:`Find ${m('curl F')} at ${m(Pt(pt))} for ${m('F = ⟨'+polyS(P)+', '+polyS(Q)+', '+polyS(R)+'⟩')}.`,hint:'curl F = ⟨R_y − Q_z, P_z − R_x, Q_x − P_y⟩. Compute each component, then plug in the point.',
+ sol:[`R<sub>y</sub> − Q<sub>z</sub> = ${polyS(c1)}`,`P<sub>z</sub> − R<sub>x</sub> = ${polyS(c2)}`,`Q<sub>x</sub> − P<sub>y</sub> = ${polyS(c3)}`,`At ${Pt(pt)}: <b>${V(ans)}</b>`]}},
+()=>{const P=randTerms(['x','y','z']),Q=randTerms(['x','y','z']),R=randTerms(['x','y','z']),pt=[rint(-2,2),rint(-2,2),rint(-2,2)],e={x:pt[0],y:pt[1],z:pt[2]},d=[...dT(P,'x'),...dT(Q,'y'),...dT(R,'z')],ans=evalT(d,e);
+ return{type:'num',ans,prompt:`Find ${m('div F')} at ${m(Pt(pt))} for ${m('F = ⟨'+polyS(P)+', '+polyS(Q)+', '+polyS(R)+'⟩')}.`,hint:'div F = P_x + Q_y + R_z: differentiate each component with respect to its own variable and add.',
+ sol:[`P<sub>x</sub> = ${polyS(dT(P,'x'))}, Q<sub>y</sub> = ${polyS(dT(Q,'y'))}, R<sub>z</sub> = ${polyS(dT(R,'z'))}`,`div F = ${polyS(d)}`,`At ${Pt(pt)}: <b>${N(ans)}</b>`]}},
+()=>{const O=['div(curl F)','curl(div F)','div(∇f) for f = x² + y²','curl F for F = ⟨−y, x, 0⟩'];
+ return{type:'mc',...mc(O,O[0]),prompt:'Which of these is equal to 0 for every smooth vector field F (or is 0 as given)?',hint:'One option is not even defined. Compute the others.',
+ sol:['div(curl F) = 0 is an identity: the mixed partials cancel in pairs','curl(div F) is not defined, because div F is a number, not a vector field','div(∇f) = 2 + 2 = 4, and curl⟨−y, x, 0⟩ = ⟨0, 0, 2⟩','Answer: <b>div(curl F)</b>']}},
+()=>{const it=pick([{f:'⟨−y, x⟩',c:'2',d:'0',r:'curl ≠ 0, div = 0'},{f:'⟨x, y⟩',c:'0',d:'2',r:'curl = 0, div ≠ 0'},{f:'⟨y, 0⟩',c:'−1',d:'0',r:'curl ≠ 0, div = 0'},{f:'⟨x, −y⟩',c:'0',d:'0',r:'curl = 0, div = 0'},{f:'⟨x − y, x + y⟩',c:'2',d:'2',r:'curl ≠ 0, div ≠ 0'}]),O=['curl ≠ 0, div = 0','curl = 0, div ≠ 0','curl = 0, div = 0','curl ≠ 0, div ≠ 0'];
+ return{type:'mc',opts:O,ans:O.indexOf(it.r),prompt:`For the plane field ${m('F = '+it.f)}, which is true? (Here curl means the k-component Q<sub>x</sub> − P<sub>y</sub>.)`,hint:'Curl: Q_x − P_y. Divergence: P_x + Q_y.',
+ sol:[`Q<sub>x</sub> − P<sub>y</sub> = ${it.c}`,`P<sub>x</sub> + Q<sub>y</sub> = ${it.d}`,`Answer: <b>${it.r}</b>`]}},
+()=>{const O=['f div F + F · ∇f','f curl F + F × ∇f','f div F + curl F · ∇f','div F · ∇f'];
+ return{type:'mc',...mc(O,O[0]),prompt:`Which formula equals ${m('div(fF)')}, where f is a function and F a vector field?`,hint:'Apply the product rule to each of ∂(fP)/∂x, ∂(fQ)/∂y, ∂(fR)/∂z.',
+ sol:['∂(fP)/∂x = f P<sub>x</sub> + P f<sub>x</sub>, and the same for Q and R','Adding: f(P<sub>x</sub> + Q<sub>y</sub> + R<sub>z</sub>) + (P f<sub>x</sub> + Q f<sub>y</sub> + R f<sub>z</sub>)','= <b>f div F + F · ∇f</b>']}}
+];
+G.s167=[
+()=>{const a=rint(-2,3),b=rint(-2,3),c=rint(-3,3),R=rint(1,2),down=Math.random()<0.3;let r=Rq(R**4*(a+b)+2*c*R*R,2);if(down)r=[-r[0],r[1]];
+ const F='⟨'+[cz(a,'x'),cz(b,'y'),N(c)].join(', ')+'⟩';
+ return{type:'num',ans:RvP(r),prompt:`Find the flux of ${m('F = '+F)} through the part of ${m('z = '+R*R+' − x² − y²')} above the xy-plane, oriented ${down?'downward':'upward'}.`,hint:'For z = g(x, y) facing up, the integrand is −P g_x − Q g_y + R over the shadow disk. Use polar coordinates.',
+ sol:[`g<sub>x</sub> = −2x, g<sub>y</sub> = −2y, shadow: the disk r ≤ ${R}`,`−P g<sub>x</sub> − Q g<sub>y</sub> + R = ${polyS([PT(2*a,{x:2}),PT(2*b,{y:2}),PT(c,{})])}`,`∬ x² dA = ∬ y² dA = π(${R})⁴/4 over the disk, and ∬ 1 dA = π(${R})²`,`Upward flux: ${piR(Rq(R**4*(a+b)+2*c*R*R,2))}`+(down?'; downward flips the sign':''),`Flux = <b>${piR(r)}</b>`]}},
+()=>{const p=rint(-3,3),q=rint(-3,3),h=rint(0,3),u=rint(-3,3),v=rint(-3,3),w=rint(-3,3),L=rint(1,3),M=rint(1,3),ans=(-u*p-v*q+w)*L*M;
+ return{type:'num',ans,prompt:`Find the flux of the constant field ${m('F = '+V([u,v,w]))} upward through the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(h,{})]))} above the rectangle ${m('0 ≤ x ≤ '+L+', 0 ≤ y ≤ '+M)}.`,hint:'The integrand −P g_x − Q g_y + R is a constant here, so multiply it by the rectangle’s area.',
+ sol:[`g<sub>x</sub> = ${N(p)}, g<sub>y</sub> = ${N(q)}`,`−P g<sub>x</sub> − Q g<sub>y</sub> + R = ${N(-u*p)} + ${N(-v*q)} + ${N(w)} = ${N(-u*p-v*q+w)}`,`× area ${L*M} = <b>${N(ans)}</b>`]}},
+()=>{const a=rnz(-3,3),b=rnz(-3,3),down=Math.random()<0.5,gx=cf(2*a,'x'),gy=N(b),up=`⟨${cf(-2*a,'x')}, ${N(-b)}, 1⟩`,dn=`⟨${gx}, ${gy}, −1⟩`,w1=`⟨${gx}, ${gy}, 1⟩`,w2=`⟨${cf(-2*a,'x')}, ${gy}, −1⟩`,right=down?dn:up;
+ return{type:'mc',...mc([up,dn,w1,w2],right),prompt:`S is the surface ${m('z = '+polyS([PT(a,{x:2}),PT(b,{y:1})]))}, oriented <b>${down?'downward':'upward'}</b>. Which vector points in the direction of the normal used for the flux?`,hint:'Upward is ⟨−g_x, −g_y, 1⟩: its z-component is positive. Downward is the negative of that.',
+ sol:[`g<sub>x</sub> = ${gx}, g<sub>y</sub> = ${gy}`,`Upward normal: ${up}`,down?`Downward is its negative: <b>${dn}</b>`:`Answer: <b>${up}</b>`]}},
+()=>{const k=rint(1,4),R=rint(1,2),r=Rq(k*R**4,2);
+ return{type:'num',ans:RvP(r),prompt:`Find the flux of ${m('F = ⟨0, 0, '+cf(k,'z')+'⟩')} upward through the part of ${m('z = '+R*R+' − x² − y²')} with ${m('z ≥ 0')}.`,hint:'Only R matters: the integrand is R = '+cf(k,'z')+' with z = '+R*R+' − r².',
+ sol:[`−P g<sub>x</sub> − Q g<sub>y</sub> + R = ${cf(k,'z')} = ${N(k)}(${R*R} − r²)`,`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> ${N(k)}(${R*R} − r²) r dr dθ = 2π · ${N(k)} · (${R**4}/2 − ${R**4}/4)`,`= <b>${piR(r)}</b>`]}},
+()=>{const[p,q]=pick([[2,2],[2,-2],[-2,2],[-2,-2]]),R=rint(1,3);
+ return{type:'num',ans:3*Math.PI*R*R,prompt:`Find the surface area of the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(1,{})]))} that lies above the disk ${m('x² + y² ≤ '+R*R)}.`,hint:'Area = ∬ √(g_x² + g_y² + 1) dA. For a plane the square root is a constant.',
+ sol:[`√(g<sub>x</sub>² + g<sub>y</sub>² + 1) = √(${p*p} + ${q*q} + 1) = 3`,`Area = 3 × π(${R})² = <b>${piS(3*R*R)}</b>`]}}
+];
+G.s168=[
+()=>{const a=rint(1,3),R=rint(1,3),k=rint(1,4),F=`⟨z² − ${cR(a)}y, ${cR(a)}x + z, xy⟩`.replace('− 1y','− y');
+ return{type:'num',ans:2*a*R*R*Math.PI,prompt:`Use Stokes’ theorem to evaluate ${m('∮<sub>C</sub> F · dr')} for ${m('F = '+F)}, where C is the circle ${m('x² + y² = '+R*R+', z = '+k)}, counterclockwise as seen from above.`,hint:'Use the flat disk inside the circle. Its normal is k = ⟨0, 0, 1⟩, so only the z-component of curl F matters.',
+ sol:[`curl F = ⟨x − 1, 2z − y, ${2*a}⟩`,`S: the disk x² + y² ≤ ${R*R} at z = ${k}, normal ⟨0, 0, 1⟩ (upward matches counterclockwise)`,`curl F · ⟨0, 0, 1⟩ = ${2*a}`,`∬ ${2*a} dA = ${2*a} × ${piS(R*R)} = <b>${piS(2*a*R*R)}</b>`]}},
+()=>{const a=rint(1,3),b=rint(1,3),R=rint(1,3),d=rint(1,5),r=Rq((a+b)*R**4,4);
+ return{type:'num',ans:RvP(r),prompt:`Evaluate ${m('∮<sub>C</sub> F · dr')} for ${m('F = ⟨'+cf(a,'x²z')+', '+cf(b,'xy²')+', z²⟩')}, where C is where the plane ${m('x + y + z = '+d)} meets the cylinder ${m('x² + y² = '+R*R)}, counterclockwise as seen from above.`,hint:'Stokes over the piece of the plane inside the cylinder: z = '+d+' − x − y, upward normal ⟨1, 1, 1⟩.',
+ sol:[`curl F = ⟨0, ${cf(a,'x²')}, ${cf(b,'y²')}⟩`,`S: z = ${d} − x − y over the disk r ≤ ${R}, upward normal ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ⟨1, 1, 1⟩`,`curl F · ⟨1, 1, 1⟩ = ${polyS([PT(a,{x:2}),PT(b,{y:2})])}`,`∬ x² dA = ∬ y² dA = π(${R})⁴/4, so the total is ${a+b} · ${piR(Rq(R**4,4))}`,`= <b>${piR(r)}</b>`]}},
+()=>{const a=rint(1,3),R=rint(1,3);
+ return{type:'num',ans:2*a*R*R*Math.PI,prompt:`Evaluate ${m('∬<sub>S</sub> curl F · dS')} for ${m('F = ⟨'+cf(-a,'y')+', '+cf(a,'x')+', z³⟩')}, where S is the upper half of the sphere ${m('x² + y² + z² = '+R*R)}, oriented upward.`,hint:'Stokes backwards: the answer is ∮ F · dr around the boundary circle x² + y² = '+R*R+' in the plane z = 0, counterclockwise.',
+ sol:[`Boundary: r(t) = ⟨${cR(R)} cos t, ${cR(R)} sin t, 0⟩, counterclockwise (matches upward)`,`On it F = ⟨${cf(-a,'y')}, ${cf(a,'x')}, 0⟩ and F · r′ = ${a*R*R}(sin²t + cos²t) = ${a*R*R}`,`∫₀^{2π} ${a*R*R} dt = <b>${piS(2*a*R*R)}</b>`]}},
+()=>{const down=Math.random()<0.5,O=['Counterclockwise, as seen from above','Clockwise, as seen from above','Either direction gives the same answer','It depends on F'],right=down?O[1]:O[0];
+ return{type:'mc',opts:O,ans:O.indexOf(right),prompt:`S is the part of the paraboloid ${m('z = 4 − x² − y²')} above the xy-plane, oriented <b>${down?'downward':'upward'}</b>. For Stokes’ theorem, which way must its boundary circle be traveled?`,hint:'Right-hand rule: thumb along the normal, fingers show the direction of C.',
+ sol:[`Thumb ${down?'down':'up'}, and your fingers curl ${down?'clockwise':'counterclockwise'} as seen from above`,`Answer: <b>${right}</b>`]}},
+()=>{const k=rint(2,9),flip=Math.random()<0.4;
+ return{type:'num',ans:(flip?-1:1)*k*Math.PI,prompt:`For some field F, ${m('∬ curl F · dS = '+piS(k))} through the upper half of the unit sphere, oriented upward. What is ${m('∬ curl F · dS')} through the flat disk ${m('x² + y² ≤ 1, z = 0')}, oriented ${flip?'downward':'upward'}?`,hint:'Both surfaces have the same boundary circle. Compare their orientations.',
+ sol:['Both fluxes equal ∮ F · dr around the same circle, if the orientations match',flip?'The disk faces down, the opposite orientation, so the sign flips':'The disk faces up, the same orientation',`Answer: <b>${piS((flip?-1:1)*k)}</b>`]}}
+];
+G.s169=[
+()=>{let aa,b,c;do{aa=rint(-2,3);b=rint(-2,3);c=rint(-2,3)}while(aa+b+c===0);const R=rint(1,3),r=Rq(4*(aa+b+c)*R**3,3);
+ return{type:'num',ans:RvP(r),prompt:`Use the divergence theorem to find the outward flux of ${m('F = ⟨'+[cz(aa,'x'),cz(b,'y'),cz(c,'z')].join(', ')+'⟩')} through the sphere ${m('x² + y² + z² = '+R*R)}.`,hint:'div F is a constant here, so the triple integral is that constant times the volume of the ball, (4/3)πR³.',
+ sol:[`div F = ${N(aa)} + ${N(b)} + ${N(c)} = ${N(aa+b+c)}`,`Volume of the ball: (4/3)π(${R})³ = ${piR(Rq(4*R**3,3))}`,`Flux = ${N(aa+b+c)} × ${piR(Rq(4*R**3,3))} = <b>${piR(r)}</b>`]}},
+()=>{const k=rint(1,3),p=rint(1,3),q=rint(1,3),r=rint(1,3),ans=k*p*q*r*(p+q+r);
+ return{type:'num',ans,prompt:`Find the outward flux of ${m('F = ⟨'+cf(k,'x²')+', '+cf(k,'y²')+', '+cf(k,'z²')+'⟩')} through the surface of the box ${m('0 ≤ x ≤ '+p+', 0 ≤ y ≤ '+q+', 0 ≤ z ≤ '+r)}.`,hint:'Six faces would be six integrals. Use the divergence theorem: one triple integral over the box.',
+ sol:[`div F = ${cf(2*k,'x')} + ${cf(2*k,'y')} + ${cf(2*k,'z')}`,`∭ ${cf(2*k,'x')} dV = ${2*k} · (${p}²/2) · ${q} · ${r} = ${k*p*p*q*r}, and likewise ${k*q*q*p*r} and ${k*r*r*p*q}`,`Total = <b>${ans}</b>`]}},
+()=>{const R=rint(1,3),Hh=rint(1,4),r=Rq(R*R*(2*Hh+Hh*Hh),1);
+ return{type:'num',ans:RvP(r),prompt:`Find the outward flux of ${m('F = ⟨x, y, z²⟩')} through the closed cylinder ${m('x² + y² = '+R*R+', 0 ≤ z ≤ '+Hh)}, including its top and bottom.`,hint:'div F = 2 + 2z. Each horizontal slice of the cylinder has area π'+(R*R===1?'':R*R)+'.',
+ sol:['div F = 1 + 1 + 2z = 2 + 2z',`∭ (2 + 2z) dV = ∫<sub>0</sub><sup>${Hh}</sup> (2 + 2z) · ${piS(R*R)} dz`,`= ${piS(R*R)} · (${2*Hh} + ${Hh*Hh}) = <b>${piR(r)}</b>`]}},
+()=>{const R=rint(1,2),r=Rq(12*R**5,5);
+ return{type:'num',ans:RvP(r),prompt:`Find the outward flux of ${m('F = ⟨x³, y³, z³⟩')} through the sphere ${m('x² + y² + z² = '+R*R)}.`,hint:'div F = 3(x² + y² + z²) = 3ρ². Use spherical coordinates with dV = ρ² sin φ dρ dφ dθ.',
+ sol:['div F = 3x² + 3y² + 3z² = 3ρ²',`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>${R}</sup> 3ρ² · ρ² sin φ dρ dφ dθ = 3 · (${R**5}/5) · 2 · 2π`,`= <b>${piR(r)}</b>`]}},
+()=>{const it=pick([{f:'the constant field ⟨2, −1, 5⟩',s:'the surface of the cube [−1, 1]³'},{f:'⟨−y, x, 0⟩',s:'the sphere x² + y² + z² = 9'},{f:'⟨y², z², x²⟩',s:'the surface of the box [0, 2] × [0, 3] × [0, 1]'}]);
+ return{type:'num',ans:0,tol:0.001,prompt:`Find the outward flux of ${m('F = '+it.f)} through ${it.s}.`,hint:'Compute div F before anything else.',
+ sol:['Each component of F does not depend on its own variable, so div F = 0','By the divergence theorem the flux is ∭ 0 dV','Answer: <b>0</b>']}}
+];
+NEWSECS.push(
+{id:'16.4',title:'Green’s theorem',blurb:'Closed curve in the plane → double integral',gens:G.s164,L:{
+ ideas:['Green: ∮ P dx + Q dy = ∬ (Q_x − P_y) dA for a closed, counterclockwise curve.','Use it when the curve is closed and in the plane, especially with several sides.','Clockwise puts a minus sign in front.','Area = ½ ∮ (x dy − y dx).'],
+ fx:[['Green','∮_C P dx + Q dy = ∬_D (Q_x − P_y) dA'],['Area','A = ½ ∮ (x dy − y dx)'],['Clockwise','flip the sign']]}},
+{id:'16.5',title:'Curl and divergence',blurb:'Spin and spread, computed from partials',gens:G.s165,L:{
+ ideas:['curl F = ⟨R_y − Q_z, P_z − R_x, Q_x − P_y⟩ is a vector: the axis and amount of spin.','div F = P_x + Q_y + R_z is a number: positive means the field spreads out.','curl F = 0 means conservative. div(curl F) = 0 and curl(∇f) = 0 always.','div(fF) = f div F + F · ∇f.'],
+ fx:[['Curl','⟨R_y − Q_z, P_z − R_x, Q_x − P_y⟩'],['Divergence','P_x + Q_y + R_z'],['Identities','div(curl F) = 0, curl(∇f) = 0']]}},
+{id:'16.7',title:'Flux through surfaces',blurb:'Surface integrals, normals, orientation',gens:G.s167,L:{
+ ideas:['Flux ∬ F · dS adds up the part of F crossing the surface.','Parametric: ∬ F(r(u, v)) · (r_u × r_v) dA.','Graph z = g, upward: ∬ (−P g_x − Q g_y + R) dA over the shadow region.','Downward or inward orientation flips the sign.'],
+ fx:[['Parametric flux','∬ F · (r_u × r_v) dA'],['Graph, upward','∬ (−P g_x − Q g_y + R) dA'],['Surface integral of f','∬ f |r_u × r_v| dA']]}},
+{id:'16.8',title:'Stokes’ theorem',blurb:'Circulation in space = flux of the curl',gens:G.s168,L:{
+ ideas:['Stokes: ∮_C F · dr = ∬_S curl F · dS for any surface S bounded by C.','Pick the easiest surface, usually a flat one.','Right-hand rule: counterclockwise from above ⇔ upward normal.','Works backwards too: a flux of a curl equals a line integral around the boundary.'],
+ fx:[['Stokes','∮_C F · dr = ∬_S curl F · dS'],['Plane z = g, upward normal','⟨−g_x, −g_y, 1⟩'],['Orientation','right-hand rule']]}},
+{id:'16.9',title:'Divergence theorem',blurb:'Flux out of a closed surface = ∭ div F',gens:G.s169,L:{
+ ideas:['Divergence theorem: ∯_S F · dS = ∭_E div F dV for a closed surface, outward.','Use spherical coordinates for spheres, cylindrical for cylinders, rectangular for boxes.','div F = 0 means zero flux through every closed surface.','For an open surface, close it with a lid and subtract the lid’s flux.'],
+ fx:[['Divergence theorem','∯_S F · dS = ∭_E div F dV'],['Spherical dV','ρ² sin φ dρ dφ dθ'],['Cylindrical dV','r dz dr dθ']]}});
 
 SECS.unshift(...NEWSECS);CH['16']='Vector calculus';CH['15']='Multiple integrals';
 const SEC=Object.fromEntries(SECS.map(s=>[s.id,s]));
@@ -1950,6 +2059,216 @@ const PLAN=[
  {when:'Fri afternoon',what:'Practice final Set 2, Part I, then weak spots. Stop by 4, eat, and get to Totman by 5:40.',ids:[]}];
 function countdownText(){const h=(EXAM_AT-Date.now())/36e5;if(h<=0)return'Exam time has passed';const d=Math.floor(h/24);return`${d>0?d+' d ':''}${Math.floor(h%24)} h ${Math.floor((h*60)%60)} min left`}
 setInterval(()=>{const e=document.getElementById('cdown');if(e)e.textContent=countdownText()},30000);
+
+/* ---------- 16.4 Green figures ---------- */
+const GF=[{n:'⟨−y, x⟩',F:(x,y)=>[-y,x],c:()=>2,cs:'1 − (−1) = 2'},{n:'⟨y², 3xy⟩',F:(x,y)=>[y*y,3*x*y],c:(x,y)=>y,cs:'3y − 2y = y'},{n:'⟨−x²y, xy²⟩',F:(x,y)=>[-x*x*y,x*y*y],c:(x,y)=>x*x+y*y,cs:'y² − (−x²) = x² + y²'},{n:'⟨y, x⟩',F:(x,y)=>[y,x],c:()=>0,cs:'1 − 1 = 0'}];
+FIGS.green=el=>{const id=fid();let fi=0,sh=0,cw=0,ctr=[0.3,0.2],pl=null;const R=3;
+ const ui=figShell(el,{controls:segs(id+'-f',GF.map(g=>'F = '+g.n))+segs(id+'-s',['Circle','Rectangle'])+slider(id+'-z','Size',0.5,2,0.05,1.3)+segs(id+'-o',['Counterclockwise','Clockwise'])});ui.cv.classList.add('flat');ui.cv.style.cursor='move';
+ function redraw(){const g=GF[fi],s=+$(id+'-z').value;$(id+'-z-o').textContent=Nd(s,2);const w=1.5*s,h=s;
+  const inside=sh===0?(x,y)=>(x-ctr[0])**2+(y-ctr[1])**2<=s*s:(x,y)=>Math.abs(x-ctr[0])<=w/2&&Math.abs(y-ctr[1])<=h/2;
+  pl=plane(ui.cv,350,R);const{c,P,S,W,H}=pl;let cm=1e-9;const st=5,samp=[];
+  for(let px=0;px<W;px+=st)for(let py=0;py<H;py+=st){const q=S(px+st/2,py+st/2);if(inside(q[0],q[1])){const val=g.c(q[0],q[1]);samp.push([px,py,val]);cm=Math.max(cm,Math.abs(val))}}
+  const pos=tok('--hl'),neg=tok('--bad');samp.forEach(([px,py,val])=>{c.save();c.globalAlpha=Math.abs(val)<1e-9?0.06:0.1+0.35*Math.abs(val)/cm;c.fillStyle=val>=0?pos:neg;c.fillRect(px,py,st,st);c.restore()});
+  drawField(c,P,g.F,R,13,tok('--accent'));
+  const cs=[[ctr[0]-w/2,ctr[1]-h/2],[ctr[0]+w/2,ctr[1]-h/2],[ctr[0]+w/2,ctr[1]+h/2],[ctr[0]-w/2,ctr[1]+h/2]];
+  const r0=sh===0?(t=>[ctr[0]+s*Math.cos(2*Math.PI*t),ctr[1]+s*Math.sin(2*Math.PI*t)]):(t=>{const u=((t%1)+1)%1*4,k=Math.min(3,Math.floor(u)),f=u-k,a=cs[k],b=cs[(k+1)%4];return[a[0]+f*(b[0]-a[0]),a[1]+f*(b[1]-a[1])]});
+  const r=cw?(t=>r0(1-t)):r0,pts=[];for(let i=0;i<=200;i++)pts.push(P(...r(i/200)));pline(c,pts,tok('--hl'),2.6);
+  [0.1,0.35,0.6,0.85].forEach(t=>arrS(c,P(...r(t-0.01)),P(...r(t+0.01)),tok('--hl'),1,2,11));
+  let li;if(sh===0)li=lineIntN(g.F,r,0,1,800);else{li=0;for(let k=0;k<4;k++){const a=cs[k],b=cs[(k+1)%4];li+=lineIntN(g.F,t=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],0,1,100)}if(cw)li=-li}
+  const di=sh===0?simp(rr=>simp(th=>g.c(ctr[0]+rr*Math.cos(th),ctr[1]+rr*Math.sin(th))*rr,0,2*Math.PI,60),0,s,40):simp(x=>simp(y=>g.c(x,y),ctr[1]-h/2,ctr[1]+h/2,40),ctr[0]-w/2,ctr[0]+w/2,40);
+  ui.read.innerHTML=`<span>Q<sub>x</sub> − P<sub>y</sub> = ${g.cs}</span><span>∮<sub>C</sub> F · dr = <b>${Nd(li,3)}</b></span><span>∬<sub>D</sub> (Q<sub>x</sub> − P<sub>y</sub>) dA = <b>${Nd(di,3)}</b></span>`+(cw?'<span>clockwise: the line integral is −∬</span>':'')}
+ segBind(id+'-f',k=>{fi=k;redraw()});segBind(id+'-s',k=>{sh=k;redraw()});segBind(id+'-o',k=>{cw=k;redraw()});$(id+'-z').oninput=redraw;
+ drag2(ui.cv,()=>pl,()=>[ctr],(k,p)=>{ctr=clampR(p,1.4);redraw()},true);redraw();return{redraw}};
+
+FIGS.greencells=el=>{const id=fid();const ui=figShell(el,{controls:slider(id+'-n','Pieces per side',1,6,1,3)});ui.cv.classList.add('flat');
+ function redraw(){const n=+$(id+'-n').value;$(id+'-n-o').textContent=n;const{c,W,H}=cvs(ui.cv,300),Lw=Math.min(W*0.8,300),Lh=Math.min(Lw*0.75,240),x0=(W-Lw)/2,y0=(H-Lh)/2,cw=Lw/n,chh=Lh/n,ins=Math.min(cw,chh)*0.14;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=x0+i*cw,b=y0+j*chh,bl=[a+ins,b+chh-ins],br=[a+cw-ins,b+chh-ins],tr=[a+cw-ins,b+ins],tl=[a+ins,b+ins];
+   [[bl,br,j===n-1],[br,tr,i===n-1],[tr,tl,j===0],[tl,bl,i===0]].forEach(([p,q,outer])=>arrS(c,p,q,outer?tok('--hl'):tok('--muted'),outer?1:0.5,outer?2.4:1.2,7))}
+  ui.read.innerHTML=`<span>${n*n} small loop${n>1?'s':''}, each counterclockwise</span><span>${2*n*(n-1)} inner edges, each traveled once in each direction: they cancel</span><span>only the ${4*n} outer edges are left, and together they are C</span>`}
+ $(id+'-n').oninput=redraw;redraw();return{redraw}};
+
+/* ---------- 16.5 curl and divergence ---------- */
+const CD=[{n:'⟨−y, x⟩',F:(x,y)=>[-y,x],cu:()=>2,dv:()=>0},{n:'⟨x, y⟩',F:(x,y)=>[x,y],cu:()=>0,dv:()=>2},{n:'⟨y, 0⟩',F:(x,y)=>[y,0],cu:()=>-1,dv:()=>0},{n:'⟨x, −y⟩',F:(x,y)=>[x,-y],cu:()=>0,dv:()=>0},{n:'⟨x − y, x + y⟩',F:(x,y)=>[x-y,x+y],cu:()=>2,dv:()=>2},{n:'⟨sin y, sin x⟩',F:(x,y)=>[Math.sin(y),Math.sin(x)],cu:(x,y)=>Math.cos(x)-Math.cos(y),dv:()=>0}];
+FIGS.curldiv=el=>{const id=fid();let fi=0,probe=[0.8,0.5],pl=null,ring=[],tsim=0,ang=0,last=0;const R=2.5,NR=18,r0=0.45;
+ const ui=figShell(el,{controls:segs(id+'-f',CD.map(g=>'F = '+g.n))});ui.cv.classList.add('flat');ui.cv.style.cursor='crosshair';
+ const area=pts=>{let s=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
+ const circ=()=>[...Array(NR)].map((_,i)=>[probe[0]+r0*Math.cos(2*Math.PI*i/NR),probe[1]+r0*Math.sin(2*Math.PI*i/NR)]),A0=Math.abs(area(circ()));
+ const reset=()=>{ring=circ();tsim=0};
+ function draw(){const g=CD[fi];pl=plane(ui.cv,350,R);const{c,P}=pl;drawField(c,P,g.F,R,13,tok('--accent'));
+  const pr=ring.map(p=>P(...p));polyf(c,pr,tok('--sky'),0.18);pline(c,[...pr,pr[0]],tok('--sky'),2);ring.forEach(p=>dotp(c,P(...p),tok('--sky'),2.4));
+  const pc=P(...probe),Lp=pl.s*0.3;for(let k=0;k<4;k++){const a=ang+k*Math.PI/2,e=[pc[0]+Lp*Math.cos(a),pc[1]-Lp*Math.sin(a)];ln(c,pc,e,tok('--hl'),2.6);dotp(c,e,tok('--hl'),3.4)}dotp(c,pc,tok('--hl'),4);
+  const cu=g.cu(...probe),dv=g.dv(...probe);
+  ui.read.innerHTML=`<span>at (${Nd(probe[0],1)}, ${Nd(probe[1],1)}): curl = Q<sub>x</sub> − P<sub>y</sub> = <b>${Nd(cu,2)}</b></span><span>div = P<sub>x</sub> + Q<sub>y</sub> = <b>${Nd(dv,2)}</b></span><span>dye ring area: ${Math.round(100*Math.abs(area(ring))/A0)}% of the start</span><span>paddle wheel: ${Math.abs(cu)<0.02?'not turning':cu>0?'turning counterclockwise':'turning clockwise'}</span>`}
+ function step(now){if(!el.isConnected)return;const dt=Math.min(0.05,(now-(last||now))/1000);last=now;const g=CD[fi],h=dt*0.8;
+  ring=ring.map(p=>{const v=g.F(...p);return[p[0]+v[0]*h,p[1]+v[1]*h]});tsim+=h;ang+=g.cu(...probe)/2*h;
+  if(tsim>0.9||ring.some(p=>Math.abs(p[0])>R+0.5||Math.abs(p[1])>R+0.5))reset();draw();requestAnimationFrame(step)}
+ segBind(id+'-f',k=>{fi=k;reset();draw()});drag2(ui.cv,()=>pl,()=>[probe],(k,p)=>{probe=clampR(p,R-0.5);reset();draw()},true);
+ reset();draw();if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))requestAnimationFrame(step);return{redraw:draw}};
+
+/* ---------- 16.7 flux ---------- */
+const FSURF=[{n:'Paraboloid z = 2 − x² − y²',g:(x,y)=>2-x*x-y*y,gx:x=>-2*x,gy:(x,y)=>-2*y},{n:'Plane z = 1 + x/2',g:(x,y)=>1+x/2,gx:()=>0.5,gy:()=>0},{n:'Cone z = √(x² + y²)',g:(x,y)=>Math.hypot(x,y),gx:(x,y)=>{const r=Math.hypot(x,y);return r?x/r:0},gy:(x,y)=>{const r=Math.hypot(x,y);return r?y/r:0}}];
+const FFLD=[{n:'⟨0, 0, 1⟩',F:()=>[0,0,1]},{n:'⟨x, y, 0⟩',F:(x,y)=>[x,y,0]},{n:'⟨x, y, z⟩',F:(x,y,z)=>[x,y,z]},{n:'⟨−y, x, 0⟩',F:(x,y)=>[-y,x,0]}];
+function polarMesh3(c,P,g,a,col){for(let i=1;i<=6;i++){const rr=a*i/6,pts=[];for(let k=0;k<=96;k++){const t=2*Math.PI*k/96,x=rr*Math.cos(t),y=rr*Math.sin(t);pts.push(P([x,y,g(x,y)]))}pline(c,pts,col,1,0.5)}
+ for(let j=0;j<16;j++){const t=2*Math.PI*j/16,pts=[];for(let k=0;k<=20;k++){const rr=a*k/20,x=rr*Math.cos(t),y=rr*Math.sin(t);pts.push(P([x,y,g(x,y)]))}pline(c,pts,col,1,0.5)}}
+FIGS.flux3d=el=>{const id=fid();let si=0,fi=0,dn=0;const v={az:0.6,el:0.42};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-s',FSURF.map(s=>s.n))+segs(id+'-f',FFLD.map(f=>'F = '+f.n))+segs(id+'-o',['Upward','Downward'])+slider(id+'-a','Radius of the shadow disk',0.4,1.4,0.05,1)});
+ function redraw(){const S=FSURF[si],F=FFLD[fi].F,a=+$(id+'-a').value,sg=dn?-1:1;$(id+'-a-o').textContent=Nd(a,2);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/3.4,[0,0,0.9],v);axes3(c,P,[1.7,1.7,2.4],tok('--muted'));
+  const cir=[];for(let k=0;k<=96;k++){const t=2*Math.PI*k/96;cir.push(P([a*Math.cos(t),a*Math.sin(t),0]))}polyf(c,cir,tok('--accent'),0.1);pline(c,cir,tok('--accent'),1,0.6,[4,4]);
+  polarMesh3(c,P,S.g,a,tok('--accent'));
+  [0.4,0.8].forEach(f2=>{for(let j=0;j<8;j++){const t=2*Math.PI*(j+(f2>0.5?0.5:0))/8,x=a*f2*Math.cos(t),y=a*f2*Math.sin(t),z=S.g(x,y),nv=[-S.gx(x,y)*sg,-S.gy(x,y)*sg,sg],nl=Math.hypot(...nv),f=F(x,y,z),fn=f[0]*nv[0]+f[1]*nv[1]+f[2]*nv[2];
+   arrS(c,P([x,y,z]),P([x+nv[0]/nl*0.32,y+nv[1]/nl*0.32,z+nv[2]/nl*0.32]),tok('--sky'),0.9,1.6,6);
+   const fl=Math.hypot(...f);if(fl>1e-9){const k=0.45/Math.max(1,fl);arrS(c,P([x,y,z]),P([x+f[0]*k,y+f[1]*k,z+f[2]*k]),fn>1e-6?tok('--hl'):fn<-1e-6?tok('--bad'):tok('--muted'),1,2,7)}}});
+  const itg=(x,y)=>{const f=F(x,y,S.g(x,y));return(-f[0]*S.gx(x,y)-f[1]*S.gy(x,y)+f[2])*sg};
+  const flux=simp(rr=>simp(t=>itg(rr*Math.cos(t),rr*Math.sin(t))*rr,0,2*Math.PI,60),1e-4,a,40);
+  ui.read.innerHTML=`<span>light blue: the normal ${dn?'⟨g<sub>x</sub>, g<sub>y</sub>, −1⟩, facing down':'⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩, facing up'}</span><span>white arrows cross with the normal, red against it</span><span>flux = <b>${Nd(flux,3)}</b></span>`}
+ segBind(id+'-s',k=>{si=k;redraw()});segBind(id+'-f',k=>{fi=k;redraw()});segBind(id+'-o',k=>{dn=k;redraw()});$(id+'-a').oninput=redraw;drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- 16.8 Stokes ---------- */
+const SF=[{n:'⟨−y, x, 0⟩',F:(x,y,z)=>[-y,x,0],cu:()=>[0,0,2]},{n:'⟨z − y, x, xy⟩',F:(x,y,z)=>[z-y,x,x*y],cu:(x,y)=>[x,1-y,2]},{n:'⟨y, z, x⟩',F:(x,y,z)=>[y,z,x],cu:()=>[-1,-1,-1]}];
+FIGS.stokes3d=el=>{const id=fid();let fi=0,cw=0;const v={az:0.6,el:0.4};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-f',SF.map(f=>'F = '+f.n))+slider(id+'-h','Surface height h',-1.5,1.5,0.05,0.8)+segs(id+'-o',['Counterclockwise, normal up','Clockwise, normal down'])});
+ function redraw(){const g=SF[fi],h=+$(id+'-h').value,sg=cw?-1:1;$(id+'-h-o').textContent=Nd(h,2);const gz=(x,y)=>h*(1-x*x-y*y);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/2.7,[0,0,0.35],v);axes3(c,P,[1.6,1.6,1.7],tok('--muted'));
+  polarMesh3(c,P,gz,1,tok('--accent'));
+  [[0,0]].concat([...Array(8)].map((_,j)=>[0.6*Math.cos(j*Math.PI/4),0.6*Math.sin(j*Math.PI/4)])).forEach(([x,y])=>{const z=gz(x,y),cu=g.cu(x,y,z).map(q=>q*sg),L=Math.hypot(...cu);if(L>1e-9){const k=0.35/L;arrS(c,P([x,y,z]),P([x+cu[0]*k,y+cu[1]*k,z+cu[2]*k]),tok('--sky'),1,2,7)}});
+  const bd=t=>[Math.cos(2*Math.PI*t),sg*Math.sin(2*Math.PI*t),0],pts=[];for(let i=0;i<=120;i++)pts.push(P(bd(i/120)));pline(c,pts,tok('--hl'),3);[0.12,0.37,0.62,0.87].forEach(t=>arrS(c,P(bd(t-0.01)),P(bd(t+0.01)),tok('--hl'),1,2.2,11));
+  const circ=lineIntN(g.F,bd,0,1,600),fl=sg*simp(rr=>simp(t=>{const x=rr*Math.cos(t),y=rr*Math.sin(t),cu=g.cu(x,y,gz(x,y));return(cu[0]*2*h*x+cu[1]*2*h*y+cu[2])*rr},0,2*Math.PI,48),0,1,32);
+  ui.read.innerHTML=`<span>surface: z = ${Nd(h,2)}(1 − x² − y²)</span><span>light blue: curl F${cw?' (drawn against the downward side)':''}</span><span>∮<sub>C</sub> F · dr = <b>${Nd(circ,3)}</b></span><span>∬<sub>S</sub> curl F · dS = <b>${Nd(fl,3)}</b></span>`}
+ segBind(id+'-f',k=>{fi=k;redraw()});segBind(id+'-o',k=>{cw=k;redraw()});$(id+'-h').oninput=redraw;drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- 16.9 divergence theorem ---------- */
+const DFL=[{n:'⟨x, y, z⟩',F:(x,y,z)=>[x,y,z],dv:()=>3},{n:'⟨0, 0, z⟩',F:(x,y,z)=>[0,0,z],dv:()=>1},{n:'⟨x², 0, 0⟩',F:x=>[x*x,0,0],dv:x=>2*x},{n:'⟨1, 0.5, 0⟩',F:()=>[1,0.5,0],dv:()=>0},{n:'⟨−y, x, 0⟩',F:(x,y)=>[-y,x,0],dv:()=>0}];
+FIGS.div3d=el=>{const id=fid();let si=0,fi=0;const v={az:0.6,el:0.38};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-s',['Sphere','Closed cylinder','Cube'])+segs(id+'-f',DFL.map(f=>'F = '+f.n))+slider(id+'-a','Size a',0.5,1.3,0.05,1)});
+ function redraw(){const F=DFL[fi].F,dv=DFL[fi].dv,a=+$(id+'-a').value;$(id+'-a-o').textContent=Nd(a,2);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/3.6,[0,0,0],v),ac=tok('--accent');axes3(c,P,[1.8,1.8,1.7],tok('--muted'));const smp=[];
+  if(si===0){for(let i=1;i<6;i++){const ph=Math.PI*i/6,pts=[];for(let k=0;k<=72;k++){const t=2*Math.PI*k/72;pts.push(P([a*Math.sin(ph)*Math.cos(t),a*Math.sin(ph)*Math.sin(t),a*Math.cos(ph)]))}pline(c,pts,ac,1,0.45)}
+   for(let j=0;j<12;j++){const t=2*Math.PI*j/12,pts=[];for(let k=0;k<=36;k++){const ph=Math.PI*k/36;pts.push(P([a*Math.sin(ph)*Math.cos(t),a*Math.sin(ph)*Math.sin(t),a*Math.cos(ph)]))}pline(c,pts,ac,1,0.45)}
+   [Math.PI/4,Math.PI/2,3*Math.PI/4].forEach(ph=>{for(let j=0;j<8;j++){const t=2*Math.PI*j/8,n=[Math.sin(ph)*Math.cos(t),Math.sin(ph)*Math.sin(t),Math.cos(ph)];smp.push([n.map(q=>q*a),n])}});smp.push([[0,0,a],[0,0,1]],[[0,0,-a],[0,0,-1]])}
+  else if(si===1){const h=a;[-h,0,h].forEach(z=>{const pts=[];for(let k=0;k<=72;k++){const t=2*Math.PI*k/72;pts.push(P([a*Math.cos(t),a*Math.sin(t),z]))}pline(c,pts,ac,1,z===0?0.3:0.6)});for(let j=0;j<12;j++){const t=2*Math.PI*j/12;ln(c,P([a*Math.cos(t),a*Math.sin(t),-h]),P([a*Math.cos(t),a*Math.sin(t),h]),ac,1,0.45)}
+   [-h/2,h/2].forEach(z=>{for(let j=0;j<8;j++){const t=2*Math.PI*j/8;smp.push([[a*Math.cos(t),a*Math.sin(t),z],[Math.cos(t),Math.sin(t),0]])}});[[0,0],[a/2,0],[-a/2,0],[0,a/2],[0,-a/2]].forEach(([x,y])=>{smp.push([[x,y,h],[0,0,1]],[[x,y,-h],[0,0,-1]])})}
+  else{const V8=[];for(const x of[-a,a])for(const y of[-a,a])for(const z of[-a,a])V8.push([x,y,z]);for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){if(V8[i].filter((q,k)=>q!==V8[j][k]).length===1)ln(c,P(V8[i]),P(V8[j]),ac,1.2,0.6)}
+   [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(n=>{[[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5],[0,0]].forEach(([u,w])=>{const k=n.findIndex(q=>q!==0),p=[0,0,0],o=[0,1,2].filter(q=>q!==k);p[k]=n[k]*a;p[o[0]]=u*a;p[o[1]]=w*a;smp.push([p,n])})})}
+  let mx=1e-9;smp.forEach(([p])=>{mx=Math.max(mx,Math.hypot(...F(...p)))});
+  smp.forEach(([p,n])=>{const f=F(...p),L=Math.hypot(...f),fn=f[0]*n[0]+f[1]*n[1]+f[2]*n[2];if(L<1e-9)return;const k=0.4/mx;arrS(c,P(p),P([p[0]+f[0]*k,p[1]+f[1]*k,p[2]+f[2]*k]),fn>1e-6?tok('--hl'):fn<-1e-6?tok('--bad'):tok('--muted'),1,1.8,6)});
+  let flux,vol;
+  if(si===0){flux=simp(ph=>simp(t=>{const n=[Math.sin(ph)*Math.cos(t),Math.sin(ph)*Math.sin(t),Math.cos(ph)],f=F(n[0]*a,n[1]*a,n[2]*a);return(f[0]*n[0]+f[1]*n[1]+f[2]*n[2])*a*a*Math.sin(ph)},0,2*Math.PI,40),0,Math.PI,40);
+   vol=simp(rh=>simp(ph=>simp(t=>dv(rh*Math.sin(ph)*Math.cos(t),rh*Math.sin(ph)*Math.sin(t),rh*Math.cos(ph))*rh*rh*Math.sin(ph),0,2*Math.PI,24),0,Math.PI,24),0,a,16)}
+  else if(si===1){const h=a;flux=simp(t=>simp(z=>{const f=F(a*Math.cos(t),a*Math.sin(t),z);return(f[0]*Math.cos(t)+f[1]*Math.sin(t))*a},-h,h,24),0,2*Math.PI,40)+simp(rr=>simp(t=>{const x=rr*Math.cos(t),y=rr*Math.sin(t);return(F(x,y,h)[2]-F(x,y,-h)[2])*rr},0,2*Math.PI,40),0,a,24);
+   vol=simp(rr=>simp(t=>simp(z=>dv(rr*Math.cos(t),rr*Math.sin(t),z)*rr,-h,h,16),0,2*Math.PI,24),0,a,16)}
+  else{flux=0;for(let k=0;k<3;k++){const o=[0,1,2].filter(q=>q!==k);flux+=simp(u=>simp(w=>{const p1=[0,0,0],p2=[0,0,0];p1[k]=a;p2[k]=-a;p1[o[0]]=p2[o[0]]=u;p1[o[1]]=p2[o[1]]=w;return F(...p1)[k]-F(...p2)[k]},-a,a,24),-a,a,24)}
+   vol=simp(x=>simp(y=>simp(z=>dv(x,y,z),-a,a,12),-a,a,12),-a,a,12)}
+  ui.read.innerHTML=`<span>white arrows leave the surface, red arrows enter it</span><span>flux out = <b>${Nd(flux,3)}</b></span><span>∭<sub>E</sub> div F dV = <b>${Nd(vol,3)}</b></span>`}
+ segBind(id+'-s',k=>{si=k;redraw()});segBind(id+'-f',k=>{fi=k;redraw()});$(id+'-a').oninput=redraw;drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- lessons 16.4 to 16.9 ---------- */
+LESSON2['16.4']={
+lead:'Green’s theorem trades a line integral around a closed curve for a double integral over the region inside. Use it when the curve is closed and lies in the plane, especially when the boundary has several pieces, like a rectangle or a triangle, that would each need their own parametrization.',
+watch:['Forgetting the minus sign when C is clockwise.','Getting the order backwards. It is ∂Q/∂x − ∂P/∂y: the second component differentiated by x, minus the first differentiated by y.','Using Green on a curve that isn’t closed. Then you parametrize, or close the curve and subtract the extra piece.','Forgetting the r in r dr dθ when the region is a disk.'],
+blocks:[
+{h:'1. The formula'},
+{fx:{n:'Green’s theorem',f:'∮<sub>C</sub> P dx + Q dy = ∬<sub>D</sub> (∂Q/∂x − ∂P/∂y) dA',terms:[['C','a closed curve traveled counterclockwise, so the region stays on your left'],['D','the region inside C'],['∂Q/∂x − ∂P/∂y','how much F spins at each point (the 2D curl)']],note:'If C goes clockwise, put a minus sign in front of the double integral.'}},
+{p:'The left side adds up how much F pushes along the boundary, called the circulation. The right side adds up how much F spins at every point inside. Green’s theorem says the two totals are equal.'},
+{fig:'green',cap:'The heat map shows ∂Q/∂x − ∂P/∂y inside the region: white where F spins counterclockwise, red where it spins clockwise. Drag the region, change its size and shape, or pick another field. The two readouts are computed separately, one around the boundary and one over the inside, and they always match. Switch to clockwise and only the line integral changes sign.'},
+{h:'2. Why it works'},
+{p:'Chop D into small squares. Each square’s circulation is about its spin times its area. Two squares that share an edge travel it in opposite directions, so those two contributions cancel. After all the cancelling, only the outer edges are left, and they make up C. So the sum of all the spins inside equals the circulation around the outside.'},
+{fig:'greencells',cap:'Increase the number of pieces. Gray inner edges come in opposite pairs and cancel, while the white outer edges survive.'},
+{h:'3. How to use it'},
+{ol:['Check that C is closed. Note its direction (counterclockwise is the default).','Read off P (the dx part) and Q (the dy part).','Compute ∂Q/∂x − ∂P/∂y.','Set up the double integral over D: rectangular limits for a rectangle or triangle, polar for a disk.','Evaluate. Put a minus sign in front if C is clockwise.']},
+{ex:{q:'Evaluate ∮<sub>C</sub> y² dx + 3xy dy, where C is the boundary of the rectangle 0 ≤ x ≤ 2, 0 ≤ y ≤ 1, counterclockwise.',steps:[['P = y², Q = 3xy','The dx part and the dy part.'],['∂Q/∂x − ∂P/∂y = 3y − 2y = y','Without Green this would be four separate line integrals.'],['∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>1</sup> y dy dx = 2 · ½ = 1','Rectangular limits.']]}},
+{ex:{q:'Evaluate ∮<sub>C</sub> (x² − y) dx + (x + y²) dy, where C is the circle x² + y² = 4, counterclockwise.',steps:[['∂Q/∂x − ∂P/∂y = 1 − (−1) = 2','The x² and y² terms drop out.'],['∬<sub>D</sub> 2 dA = 2 × area','A constant integrand is that constant times the area.'],['= 2 × 4π = 8π','The disk has radius 2.']]}},
+{ex:{q:'Evaluate ∮<sub>C</sub> xy dx + x² dy, where C is the triangle with vertices (0, 0), (1, 0), (0, 2), counterclockwise.',steps:[['∂Q/∂x − ∂P/∂y = 2x − x = x','P = xy, Q = x².'],['The slanted side is y = 2 − 2x','For each x from 0 to 1, y runs from 0 to 2 − 2x.'],['∫<sub>0</sub><sup>1</sup> x(2 − 2x) dx = 1 − 2/3 = 1/3','']]}},
+{try:{q:'Evaluate ∮<sub>C</sub> −3y dx + 2x dy, where C is the circle x² + y² = 1, counterclockwise.',type:'num',ans:5*Math.PI,sol:['∂Q/∂x − ∂P/∂y = 2 − (−3) = 5','∬ 5 dA = 5 × π(1)² = <b>5π</b>']}},
+{try:{q:'Same integral as the second example, ∮ (x² − y) dx + (x + y²) dy, but around the circle x² + y² = 1 traveled <b>clockwise</b>.',type:'num',ans:-2*Math.PI,sol:['Counterclockwise it would be 2 × π(1)² = 2π','Clockwise flips the sign: <b>−2π</b>']}},
+{h:'4. Area as a line integral'},
+{fx:{n:'Area by Green’s theorem',f:'A = ∮<sub>C</sub> x dy = −∮<sub>C</sub> y dx = ½ ∮<sub>C</sub> (x dy − y dx)',terms:[['A','the area of the region inside C'],['why','each choice has ∂Q/∂x − ∂P/∂y = 1, so Green gives ∬ 1 dA']],note:'Useful when C is given as a parametric curve, like an ellipse.'}},
+{ex:{q:'Find the area inside the ellipse x = a cos t, y = b sin t.',steps:[['dx = −a sin t dt, dy = b cos t dt','Differentiate the parametrization.'],['x dy − y dx = ab cos²t dt + ab sin²t dt = ab dt','sin² + cos² = 1.'],['A = ½ ∫₀^{2π} ab dt = πab','When a = b = r this is πr².']]}},
+{try:{q:'Find the area inside x = 3 cos t, y = 2 sin t using the formula above.',type:'num',ans:6*Math.PI,sol:['x dy − y dx = 6 cos²t dt + 6 sin²t dt = 6 dt','A = ½ ∫₀^{2π} 6 dt = <b>6π</b>']}}
+]};
+LESSON2['16.5']={
+lead:'Curl measures how much a field spins at a point. Divergence measures how much it spreads out. Both are computed from partial derivatives, and both feed directly into the last two theorems: curl goes with Stokes, divergence with the divergence theorem.',
+watch:['Curl is a vector, divergence is a number. "curl of a number" and "div of a number" are not defined.','Mixing up the order inside curl. Use the determinant layout every time.','Thinking straight arrows always mean zero curl. A shear like ⟨y, 0⟩ has curl −1.','Forgetting that curl F = 0 is the 3D conservative test.'],
+blocks:[
+{h:'1. The formulas'},
+{fx:{n:'Curl',f:'curl F = ∇ × F = ⟨R<sub>y</sub> − Q<sub>z</sub>, P<sub>z</sub> − R<sub>x</sub>, Q<sub>x</sub> − P<sub>y</sub>⟩',terms:[['∇ × F','computed like a cross product, with rows i j k, then ∂/∂x ∂/∂y ∂/∂z, then P Q R'],['direction','the axis F spins around (right-hand rule)'],['length','how fast it spins (twice the angular speed of a tiny paddle wheel)'],['in 2D','only the k-component Q<sub>x</sub> − P<sub>y</sub> is left: the integrand of Green’s theorem']],note:'curl F = 0 everywhere means F is conservative.'}},
+{fx:{n:'Divergence',f:'div F = ∇ · F = P<sub>x</sub> + Q<sub>y</sub> + R<sub>z</sub>',terms:[['positive','a source: more flows out of a tiny box than flows in'],['negative','a sink'],['zero','incompressible: whatever flows in flows out']],note:'Each component is differentiated by its own variable only.'}},
+{fig:'curldiv',cap:'A paddle wheel (white) and a ring of dye (light blue) sit at the probe and get carried by the field. The wheel turns at a speed set by the curl, and the ring’s area grows or shrinks with the divergence. Drag the probe and try every field. ⟨y, 0⟩ has straight arrows but still turns the wheel, because the arrows are longer on one side. ⟨x, −y⟩ stretches the ring into an ellipse without changing its area: curl 0 and divergence 0.'},
+{h:'2. Computing curl step by step'},
+{disp:'curl F = det [ i  j  k ;  ∂/∂x  ∂/∂y  ∂/∂z ;  P  Q  R ]'},
+{p:'Expand it exactly like a cross product from 12.4: the i-component covers the i column, the j-component covers the j column and flips its sign, and the k-component covers the k column. Writing the result as ⟨R<sub>y</sub> − Q<sub>z</sub>, P<sub>z</sub> − R<sub>x</sub>, Q<sub>x</sub> − P<sub>y</sub>⟩ already includes that sign flip.'},
+{ex:{q:'Find curl F and div F for F = ⟨xz, xyz, −y²⟩.',steps:[['R<sub>y</sub> − Q<sub>z</sub> = −2y − xy','R = −y², Q = xyz.'],['P<sub>z</sub> − R<sub>x</sub> = x − 0 = x','P = xz.'],['Q<sub>x</sub> − P<sub>y</sub> = yz − 0 = yz','So curl F = ⟨−2y − xy, x, yz⟩.'],['div F = z + xz + 0','P<sub>x</sub> + Q<sub>y</sub> + R<sub>z</sub>.']]}},
+{ex:{q:'Is F = ⟨2xy, x² + 2yz, y²⟩ conservative? (One of the options in practice final Set 2 #1.)',steps:[['R<sub>y</sub> − Q<sub>z</sub> = 2y − 2y = 0','R = y², Q = x² + 2yz.'],['P<sub>z</sub> − R<sub>x</sub> = 0 − 0 = 0',''],['Q<sub>x</sub> − P<sub>y</sub> = 2x − 2x = 0','curl F = 0, so yes, it is conservative.']]}},
+{try:{q:'Find curl F at (1, 2, 3) for F = ⟨yz, xz, xy⟩. Enter three components.',type:'vec',ans:[0,0,0],sol:['R<sub>y</sub> − Q<sub>z</sub> = x − x = 0','P<sub>z</sub> − R<sub>x</sub> = y − y = 0','Q<sub>x</sub> − P<sub>y</sub> = z − z = 0','curl F = <b>⟨0, 0, 0⟩</b> everywhere (F = ∇(xyz))']}},
+{try:{q:'Find div F at (1, 1, 1) for F = ⟨x²y, yz, xz²⟩.',type:'num',ans:5,sol:['P<sub>x</sub> = 2xy, Q<sub>y</sub> = z, R<sub>z</sub> = 2xz','At (1, 1, 1): 2 + 1 + 2 = <b>5</b>']}},
+{h:'3. Identities the exam likes'},
+{fx:{n:'Identities',f:'curl(∇f) = 0      div(curl F) = 0      div(fF) = f div F + F · ∇f',terms:[['curl(∇f) = 0','gradient fields never spin (that is why conservative fields pass the curl test)'],['div(curl F) = 0','the mixed partial derivatives cancel in pairs'],['div(fF)','the product rule, one component at a time']],note:'"curl(div F)" is a trap: div F is a number, so its curl is not defined.'}},
+{ex:{q:'Show that div(fF) = f div F + F · ∇f. (Practice final Set 1 #5 asks you to pick this from a list.)',steps:[['div(fF) = ∂(fP)/∂x + ∂(fQ)/∂y + ∂(fR)/∂z','By definition.'],['∂(fP)/∂x = f P<sub>x</sub> + P f<sub>x</sub>, and the same for Q and R','Product rule.'],['= f(P<sub>x</sub> + Q<sub>y</sub> + R<sub>z</sub>) + (P f<sub>x</sub> + Q f<sub>y</sub> + R f<sub>z</sub>)','Group the terms.'],['= f div F + F · ∇f','']]}},
+{try:{q:'Which of these is always 0?',type:'mc',opts:['div(curl F)','curl(div F)','div(∇f)','curl F'],ans:0,sol:['div(curl F) = 0 is an identity','curl(div F) is not defined, and div(∇f) = f<sub>xx</sub> + f<sub>yy</sub> + f<sub>zz</sub> is usually not 0','Answer: <b>div(curl F)</b>']}},
+{h:'4. Reading curl and divergence from a picture'},
+{list:['Arrows circling a point: curl ≠ 0 there.','Arrows spreading out and getting longer away from a point: div &gt; 0.','Parallel arrows whose length changes as you move sideways (a shear): curl ≠ 0, even with no circling.','Parallel arrows that are all the same: curl = 0 and div = 0.']}
+]};
+LESSON2['16.7']={
+lead:'Flux measures how much of a vector field flows through a surface. It is a double integral over the surface, and most of the work is setting up the normal vector. For a closed surface the divergence theorem (16.9) is usually faster. For an open surface, like part of a cone or a paraboloid, you parametrize.',
+watch:['Forgetting the orientation. Downward or inward flips the sign of the whole answer.','Using |r<sub>u</sub> × r<sub>v</sub>| (a length) for flux. Flux needs the vector r<sub>u</sub> × r<sub>v</sub>; the length is for ∬ f dS and surface area.','Integrating over the surface’s height instead of its shadow region D in the xy-plane.','Dropping the r in r dr dθ.'],
+blocks:[
+{h:'1. What flux measures'},
+{p:'Think of F as the velocity of flowing water and the surface as a net. Flux is the amount of water passing through the net per second. Water flowing along the net doesn’t go through it, so only the part of F perpendicular to the surface counts. That is why the integrand is F · n, the normal component of F.'},
+{h:'2. The formulas'},
+{fx:{n:'Flux through a parametric surface',f:'∬<sub>S</sub> F · dS = ∬<sub>D</sub> F(r(u, v)) · (r<sub>u</sub> × r<sub>v</sub>) dA',terms:[['r(u, v)','a parametrization of S over a region D of (u, v)'],['r<sub>u</sub> × r<sub>v</sub>','a normal vector; its length already includes the area stretching'],['orientation','if r<sub>u</sub> × r<sub>v</sub> points the wrong way, use r<sub>v</sub> × r<sub>u</sub> instead (flip the sign)']]}},
+{fx:{n:'Flux through a graph z = g(x, y)',f:'Upward: ∬<sub>S</sub> F · dS = ∬<sub>D</sub> (−P g<sub>x</sub> − Q g<sub>y</sub> + R) dA',terms:[['⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩','the upward normal: its z-component is positive'],['D','the shadow of S in the xy-plane'],['downward','flip the sign of the whole integral']],note:'This is the parametric formula with r(x, y) = ⟨x, y, g(x, y)⟩.'}},
+{fx:{n:'Surface integral of a function',f:'∬<sub>S</sub> f dS = ∬<sub>D</sub> f(r(u, v)) |r<sub>u</sub> × r<sub>v</sub>| dA      graph: dS = √(g<sub>x</sub>² + g<sub>y</sub>² + 1) dA',terms:[['f = 1','gives the surface area']]}},
+{fig:'flux3d',cap:'The mesh is the surface over its shadow disk (dashed). Light-blue arrows are the normals, and the other arrows are F: white where F crosses in the direction of the normal, red where it crosses against it. Switch the orientation and watch every normal and the sign of the flux flip. With F = ⟨0, 0, 1⟩ and the surface facing up, the flux is the area of the shadow disk whatever the shape. With ⟨−y, x, 0⟩ on the paraboloid, F runs along the surface and the flux is 0.'},
+{h:'3. Orientation'},
+{list:['<b>Upward</b>: the normal’s z-component is positive. For a graph, ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩.','<b>Downward</b>: the negative of that, ⟨g<sub>x</sub>, g<sub>y</sub>, −1⟩.','<b>Outward</b> on a closed surface: pointing away from the inside.','The problem always states the orientation. Check the sign of your normal against it before integrating.']},
+{h:'4. Examples'},
+{ex:{q:'Find the flux of F = ⟨x, y, z⟩ upward through the part of z = 4 − x² − y² above the xy-plane.',steps:[['g<sub>x</sub> = −2x, g<sub>y</sub> = −2y, D: the disk r ≤ 2','The paraboloid meets z = 0 at x² + y² = 4.'],['−P g<sub>x</sub> − Q g<sub>y</sub> + R = 2x² + 2y² + (4 − x² − y²) = x² + y² + 4','Substitute z = g(x, y).'],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> (r² + 4) r dr dθ = 2π(4 + 8)','Polar coordinates.'],['= 24π','']]}},
+{ex:{q:'Find the flux of F = ⟨−x, −y, z³⟩ through the part of the cone z = √(x² + y²) between z = 1 and z = 2, oriented downward. (Same type as practice final Set 1 #5.)',steps:[['g<sub>x</sub> = x/r, g<sub>y</sub> = y/r, and z = r on the cone','r = √(x² + y²).'],['Upward integrand: −(−x)(x/r) − (−y)(y/r) + r³ = r + r³','x²/r + y²/r = r.'],['Downward flips it: −(r + r³)','The problem asks for downward.'],['−∫<sub>0</sub><sup>2π</sup>∫<sub>1</sub><sup>2</sup> (r + r³) r dr dθ = −2π[r³/3 + r⁵/5]<sub>1</sub><sup>2</sup>','The shadow is the ring 1 ≤ r ≤ 2.'],['= −2π(7/3 + 31/5) = −256π/15','']]}},
+{ex:{q:'Find the flux of F = ⟨0, 0, z⟩ outward through the sphere of radius a.',steps:[['r(φ, θ) = ⟨a sin φ cos θ, a sin φ sin θ, a cos φ⟩','0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π.'],['r<sub>φ</sub> × r<sub>θ</sub> = a² sin φ ⟨sin φ cos θ, sin φ sin θ, cos φ⟩','This points outward.'],['F · (r<sub>φ</sub> × r<sub>θ</sub>) = a cos φ · a² sin φ cos φ = a³ sin φ cos²φ','F = ⟨0, 0, a cos φ⟩ on the sphere.'],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup> a³ sin φ cos²φ dφ dθ = 2π a³ · 2/3 = 4πa³/3','That is the volume of the ball. 16.9 explains why: div F = 1.']]}},
+{try:{q:'Find the flux of F = ⟨0, 0, 3⟩ upward through the disk x² + y² ≤ 4 in the plane z = 1.',type:'num',ans:12*Math.PI,sol:['The normal is ⟨0, 0, 1⟩, so F · n = 3','Flux = 3 × area = 3 × 4π = <b>12π</b>']}},
+{try:{q:'Find the flux of F = ⟨x, y, 0⟩ upward through the part of z = 1 − x² − y² with z ≥ 0.',type:'num',ans:Math.PI,sol:['−P g<sub>x</sub> − Q g<sub>y</sub> + R = −x(−2x) − y(−2y) + 0 = 2r²','∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>1</sup> 2r² · r dr dθ = 2π · 2 · ¼ = <b>π</b>']}},
+{try:{q:'A flux through an open surface is 7 with the upward orientation. What is it with the downward orientation?',type:'num',ans:-7,sol:['Reversing the orientation flips every normal','The flux is <b>−7</b>']}}
+]};
+LESSON2['16.8']={
+lead:'Stokes’ theorem is Green’s theorem tilted into space. The circulation of F around a closed curve equals the flux of curl F through any surface that curve bounds. On the exam it turns a hard line integral around a curve in space into an easy flux integral, or the other way around.',
+watch:['Mismatched orientation. Counterclockwise from above goes with the upward normal.','Integrating over the given surface when a flat disk with the same boundary is much easier.','Forgetting that the normal of a tilted plane, like ⟨1, 1, 1⟩, is used as is with dA over the shadow. Don’t make it a unit vector.','Applying Stokes to a curve that isn’t closed.'],
+blocks:[
+{h:'1. The formula'},
+{fx:{n:'Stokes’ theorem',f:'∮<sub>C</sub> F · dr = ∬<sub>S</sub> curl F · dS',terms:[['C','a closed curve in space'],['S','any surface whose boundary is C'],['curl F','from 16.5'],['orientation','right-hand rule: thumb along the normal of S, fingers curl the way C goes']],note:'For a flat region in the xy-plane, this is exactly Green’s theorem.'}},
+{p:'The surprising part is "any surface". A dome, a flat disk, or a deep bowl: if they share the boundary curve and the orientation, the flux of curl F is the same through all of them. So you pick the easiest one, which is usually flat.'},
+{fig:'stokes3d',cap:'The white circle is C, and the mesh is a surface stretched across it like a soap film. Move the height slider from a deep bowl through a flat disk to a tall dome: the surface changes, the light-blue curl arrows hit it at different angles, and yet ∬ curl F · dS never changes and always equals ∮ F · dr. Switch the orientation and both change sign together.'},
+{h:'2. Orientation'},
+{list:['Counterclockwise as seen from above goes with the upward normal.','Clockwise as seen from above goes with the downward normal.','Check by curling your right hand along C: your thumb shows the normal.']},
+{h:'3. How to use it'},
+{ol:['Compute curl F.','Choose the simplest surface with boundary C. Usually that is the flat piece of the plane the curve lies in.','Write its normal vector with the right orientation. For z = g(x, y) facing up, ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩.','Dot curl F with the normal and integrate over the shadow region D, often a disk in polar coordinates.']},
+{ex:{q:'Evaluate ∮<sub>C</sub> F · dr for F = ⟨x²z, xy², z²⟩, where C is where the plane x + y + z = 2 meets the cylinder x² + y² = 4, counterclockwise from above. (Same type as practice final Set 2 #5.)',steps:[['curl F = ⟨0, x², y²⟩','R<sub>y</sub> − Q<sub>z</sub> = 0, P<sub>z</sub> − R<sub>x</sub> = x², Q<sub>x</sub> − P<sub>y</sub> = y².'],['S: z = 2 − x − y inside the cylinder, upward normal ⟨1, 1, 1⟩','−g<sub>x</sub> = 1, −g<sub>y</sub> = 1. Upward matches counterclockwise.'],['curl F · ⟨1, 1, 1⟩ = x² + y²',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> r² · r dr dθ = 2π · 4 = 8π','The shadow is the disk of radius 2.']]}},
+{ex:{q:'Evaluate ∮<sub>C</sub> F · dr for F = ⟨z² − 2y, 2x + z, xy⟩, where C is the circle x² + y² = 4 at height z = 3, counterclockwise from above.',steps:[['curl F = ⟨x − 1, 2z − y, 4⟩','Compute all three components.'],['S: the flat disk x² + y² ≤ 4 at z = 3, normal ⟨0, 0, 1⟩','The flattest surface possible.'],['curl F · ⟨0, 0, 1⟩ = 4','The messy x − 1 and 2z − y never matter.'],['∬ 4 dA = 4 × 4π = 16π','']]}},
+{ex:{q:'Evaluate ∬<sub>S</sub> curl F · dS for F = ⟨−y, x, z e<sup>z</sup>⟩, where S is the upper half of x² + y² + z² = 4, oriented upward.',steps:[['Boundary of S: the circle x² + y² = 4 in the plane z = 0','Upward goes with counterclockwise.'],['On it, F = ⟨−y, x, 0⟩ and dz = 0','z = 0 on the circle.'],['∮ F · dr = ∫₀^{2π} 4(sin²t + cos²t) dt = 8π','Stokes backwards: no surface integral needed.']]}},
+{try:{q:'Evaluate ∮<sub>C</sub> ⟨−3y, 3x, z⟩ · dr, where C is the circle x² + y² = 1 at z = 5, counterclockwise from above.',type:'num',ans:6*Math.PI,sol:['curl F = ⟨0, 0, 6⟩','Flat disk, normal ⟨0, 0, 1⟩: ∬ 6 dA = 6π','Answer: <b>6π</b>']}},
+{try:{q:'Evaluate ∮<sub>C</sub> ⟨x²z, xy², z²⟩ · dr, where C is where x + y + z = 5 meets x² + y² = 9, counterclockwise from above.',type:'num',ans:81*Math.PI/2,sol:['curl F · ⟨1, 1, 1⟩ = x² + y², as in the first example','∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>3</sup> r³ dr dθ = 2π · 81/4 = <b>81π/2</b>']}},
+{try:{q:'S faces downward. Which way does its boundary go for Stokes’ theorem?',type:'mc',opts:['Counterclockwise as seen from above','Clockwise as seen from above'],ans:1,sol:['Thumb pointing down','Fingers curl <b>clockwise</b> as seen from above']}}
+]};
+LESSON2['16.9']={
+lead:'The divergence theorem turns the flux out of a closed surface into a triple integral of div F over the solid inside. It is the main tool for flux through spheres, boxes and closed cylinders, because you never parametrize the surface.',
+watch:['Using it on an open surface. Close it first, then subtract the lid.','Forgetting outward. An inward orientation flips the sign.','Forgetting ρ² sin φ in spherical coordinates or r in cylindrical.','Missing a quick zero: check div F and symmetry before setting up limits.'],
+blocks:[
+{h:'1. The formula'},
+{fx:{n:'Divergence theorem',f:'∯<sub>S</sub> F · dS = ∭<sub>E</sub> div F dV',terms:[['S','a closed surface, oriented outward'],['E','the solid region inside S'],['div F','P<sub>x</sub> + Q<sub>y</sub> + R<sub>z</sub>, from 16.5']],note:'For an inward orientation, put a minus sign in front.'}},
+{p:'What flows out through the skin equals what is created inside. div F measures how much is created at each point, so adding it over the whole solid gives the net flow out.'},
+{fig:'div3d',cap:'Pick a closed surface and a field. White arrows leave the surface, red ones enter it. The flux is computed over the surface, and ∭ div F dV over the solid, separately. They agree for every shape and size. ⟨x², 0, 0⟩ flows in on the left and out on the right, and the two cancel. The constant field and ⟨−y, x, 0⟩ have div F = 0, so their flux is 0 through every closed surface.'},
+{h:'2. How to use it'},
+{ol:['Check that S is closed and note the orientation.','Compute div F. If it is 0, the answer is 0.','Describe the solid E in the best coordinates: spherical for a ball, cylindrical for a cylinder, rectangular for a box.','Integrate div F over E.']},
+{ex:{q:'Find the flux of F = ⟨y e<sup>z</sup>, y², e<sup>xy</sup>⟩ through the closed cylinder x² + y² = 4, 0 ≤ z ≤ 5, outward. (Same type as practice final Set 2 #4.)',steps:[['div F = 0 + 2y + 0 = 2y','The messy components don’t depend on their own variable.'],['∭ 2y dV = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>5</sup> 2r sin θ · r dz dr dθ','Cylindrical coordinates.'],['∫<sub>0</sub><sup>2π</sup> sin θ dθ = 0, so the flux is 0','Symmetry: the solid is centered on the z-axis.']]}},
+{ex:{q:'Find the outward flux of F = ⟨x³, y³, z³⟩ through the sphere x² + y² + z² = 4.',steps:[['div F = 3x² + 3y² + 3z² = 3ρ²',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>2</sup> 3ρ² · ρ² sin φ dρ dφ dθ','Spherical coordinates.'],['= 3 · (32/5) · 2 · 2π = 384π/5','∫ρ⁴ dρ = 32/5, ∫ sin φ dφ = 2, ∫ dθ = 2π.']]}},
+{ex:{q:'Find the outward flux of F = ⟨x², y², z²⟩ through the box 0 ≤ x ≤ 1, 0 ≤ y ≤ 2, 0 ≤ z ≤ 3.',steps:[['div F = 2x + 2y + 2z','Six faces become one triple integral.'],['∭ 2x dV = 1 · 2 · 3 = 6, ∭ 2y dV = 4 · 1 · 3 = 12, ∭ 2z dV = 9 · 1 · 2 = 18','∫2x dx from 0 to 1 is 1, and so on.'],['Total = 36','']]}},
+{ex:{q:'∬<sub>S</sub> 3v · n dS, where v is a constant vector and S is the sphere of radius 2, normals pointing inward. (Same type as practice final Set 1 #6.)',steps:[['div(3v) = 0','A constant field has divergence 0.'],['Flux = ∭ 0 dV = 0','Inward or outward, it is 0.']]}},
+{try:{q:'Find the outward flux of F = ⟨x, y, z⟩ through the sphere of radius 3.',type:'num',ans:108*Math.PI,sol:['div F = 3','3 × (4/3)π(27) = <b>108π</b>']}},
+{try:{q:'Find the outward flux of F = ⟨x, y, z²⟩ through the closed cylinder x² + y² = 4, 0 ≤ z ≤ 3.',type:'num',ans:60*Math.PI,sol:['div F = 2 + 2z','∫<sub>0</sub><sup>3</sup> (2 + 2z) · 4π dz = 4π(6 + 9) = <b>60π</b>']}},
+{try:{q:'Find the outward flux of F = ⟨−y, x, 0⟩ through the sphere of radius 5.',type:'num',ans:0,sol:['div F = 0 + 0 + 0 = 0','Flux = <b>0</b>']}},
+{h:'3. Open surfaces: close them off'},
+{p:'If the surface is open, add a lid to make it closed, use the divergence theorem, then subtract the flux through the lid. The lid is usually a flat disk, where the flux is easy.'},
+{ex:{q:'Find the flux of F = ⟨x, y, z⟩ upward through the paraboloid z = 4 − x² − y², z ≥ 0, by closing it with the disk at z = 0.',steps:[['Closed surface: paraboloid + disk, outward','The disk’s outward normal points down.'],['∭ 3 dV = 3 × ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> (4 − r²) r dr dθ = 3 × 8π = 24π','div F = 3 times the volume under the paraboloid.'],['Disk: F · ⟨0, 0, −1⟩ = −z = 0 on z = 0','The lid contributes nothing.'],['Paraboloid flux = 24π − 0 = 24π','The same answer as the direct computation in 16.7.']]}}
+]};
 
 window.addEventListener('resize',()=>{if(curModel)curModel.redraw();curFigs.forEach(f=>{try{f.redraw()}catch(e){}})});
 
