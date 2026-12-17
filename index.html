@@ -1,11 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Interactive lessons, rotatable 3D models and practice challenges for multivariable calculus.">
 <meta name="theme-color" content="#05070A">
 <title>MATH 233 Study Loop</title>
+<meta name="claude:search" content="An interactive study site for the MATH 233 multivariable calculus final. Each section opens with formula cards, then graphs and 3D models with sliders you change to watch the formula respond, worked examples, and practice questions with instant checking. Covers vector fields, line integrals, conservative fields, chapter 12 to 14 review, and a formula kit with a which-tool quiz.">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
@@ -198,6 +198,28 @@ sup{font-size:.72em;line-height:0}
   .fx{grid-template-columns:1fr;gap:2px}
 }
 @media (prefers-reduced-motion:reduce){.meter .fill{transition:none}}
+.fxcard{border:1px solid var(--accent);border-radius:10px;padding:14px 18px;margin-top:16px;background:var(--surface)}
+.fxcard .fxn{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky)}
+.fxcard .fxf{font-family:var(--f-mono);font-size:18px;margin:8px 0 10px;overflow-x:auto;white-space:nowrap;color:var(--ink);padding-bottom:2px}
+.fxcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:0;font-size:15px}
+.fxcard dt{font-family:var(--f-mono);color:var(--sky)}.fxcard dd{margin:0;color:var(--muted)}
+.fxcard .fxnote{font-size:15px;color:var(--ink);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.exambar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;color:var(--muted);font-size:14.5px}
+.row.prow{grid-template-columns:118px minmax(0,1fr)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pchip{font:inherit;font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--tint);color:var(--ink);cursor:pointer}
+.pchip.done{border-color:var(--good);color:var(--good)}.pchip.tried{border-color:var(--warn)}
+.pchip.soon{opacity:.55;cursor:default}
+.pchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
+.toolcol{border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.toolh{font-family:var(--f-display);font-weight:600;font-size:17px;margin-bottom:8px}
+ol.toolsteps{margin:0;padding-left:22px;display:grid;gap:10px}
+ol.toolsteps li{line-height:1.5}ol.toolsteps li>div{font-size:15px;color:var(--muted)}ol.toolsteps li b{color:var(--ink)}
+ol.toolsteps .pchip{margin-top:5px}
+.tq-q{font-size:17px;line-height:1.6;padding:10px 14px;border-left:3px solid var(--accent);background:var(--tint);border-radius:0}
+@media (max-width:600px){.row.prow{grid-template-columns:minmax(0,1fr)}.fxcard dl{grid-template-columns:minmax(0,1fr)}.fxcard dt{margin-top:4px}}
+
 </style>
 </head>
 <body>
@@ -205,7 +227,7 @@ sup{font-size:.72em;line-height:0}
   <aside class="side">
     <div class="brand">
       <h1>MATH 233 Study Loop</h1>
-      <p>Multivariable calculus, chapters 12 to 14</p>
+      <p>Multivariable calculus, final exam edition</p>
     </div>
     <div class="meter" id="meter"></div>
     <nav id="nav" aria-label="Sections"></nav>
@@ -855,6 +877,98 @@ const SECS=[
  watch:['λ itself is usually not the answer. Use it to relate x and y, then find the points.','Check that every point you test satisfies the constraint.'],
  ex:{q:'Maximize f = x + 2y on x² + y² = 5.',steps:['⟨1, 2⟩ = λ⟨2x, 2y⟩, so y = 2x','x² + 4x² = 5 gives x = ±1','Points (1, 2) and (−1, −2)','f = 5 and −5, so the max is 5']}}}
 ];
+/* ---------- chapter 16 generators ---------- */
+const Rq=(n,d=1)=>{if(d<0){n=-n;d=-d}if(n===0)return[0,1];const g=gcd(n,d);return[n/g,d/g]};
+const Radd=(a,b)=>Rq(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const Rs=r=>r[1]===1?N(r[0]):N(r[0])+'/'+r[1];
+const Rv=r=>r[0]/r[1];
+const pm=r=>r[0]<0?' − '+Rs([-r[0],r[1]]):' + '+Rs(r);
+const mono=(c,i,j,k=0)=>polyS([PT(c,{x:i,y:j,z:k})]);
+const tpoly=ts=>polyS(ts).replace(/x/g,'t');
+const vec2s=(a,b)=>`⟨${a}, ${b}⟩`;
+const piS=k=>k===0?'0':k===1?'π':k===-1?'−π':N(k)+'π';
+const cR=R=>R===1?'':String(R);
+const FIELDS_DESC=[
+ {f:'⟨−y, x⟩',fn:(x,y)=>[-y,x],d:'circle the origin counterclockwise, getting longer farther out'},
+ {f:'⟨y, −x⟩',fn:(x,y)=>[y,-x],d:'circle the origin clockwise, getting longer farther out'},
+ {f:'⟨x, y⟩',fn:(x,y)=>[x,y],d:'point straight away from the origin, getting longer farther out'},
+ {f:'⟨−x, −y⟩',fn:(x,y)=>[-x,-y],d:'point straight toward the origin'},
+ {f:'⟨1, 0⟩',fn:()=>[1,0],d:'all point to the right and all have the same length'},
+ {f:'⟨0, x⟩',fn:(x,y)=>[0,x],d:'point up on the right half of the plane and down on the left half'}];
+G.s161=[
+()=>{const a=rnz(-3,3),b=rnz(-3,3),c=rnz(-3,3),x0=rint(-2,2),y0=rnz(-2,2),ans=[a*x0+b*y0*y0,c*x0*y0],Ps=polyS([PT(a,{x:1}),PT(b,{y:2})]);
+ return{type:'vec',ans,prompt:`Find the arrow ${m('F'+Pt([x0,y0]))} of the field ${m('F(x, y) = ⟨'+Ps+', '+mono(c,1,1)+'⟩')}.`,hint:'Plug the point into each component separately.',
+ sol:[`P = ${Ps} = ${N(a)}(${N(x0)}) + ${N(b)}(${N(y0)})² = ${N(ans[0])}`,`Q = ${mono(c,1,1)} = ${N(c)}(${N(x0)})(${N(y0)}) = ${N(ans[1])}`,`F${Pt([x0,y0])} = <b>${V(ans)}</b>`]}},
+()=>{const A=rnz(-3,3),B=rnz(-2,2),C=rnz(-4,4),x0=rint(-2,2),y0=rint(-2,2),ts=[PT(A,{x:2,y:1}),PT(B,{y:3}),PT(C,{x:1})],fx=dT(ts,'x'),fy=dT(ts,'y'),ans=[evalT(fx,{x:x0,y:y0}),evalT(fy,{x:x0,y:y0})];
+ return{type:'vec',ans,prompt:`Find ${m('∇f'+Pt([x0,y0]))} for ${m('f(x, y) = '+polyS(ts))}.`,hint:'∇f = ⟨f_x, f_y⟩. Find both partial derivatives, then plug in the point.',
+ sol:[`f<sub>x</sub> = ${polyS(fx)}, f<sub>y</sub> = ${polyS(fy)}`,`∇f${Pt([x0,y0])} = <b>${V(ans)}</b>`]}},
+()=>{const it=pick(FIELDS_DESC),others=shuffle(FIELDS_DESC.filter(x=>x!==it)).slice(0,3).map(x=>x.f);
+ return{type:'mc',...mc([it.f,...others],it.f),prompt:`Which vector field has arrows that ${it.d}?`,hint:'Test the points (1, 0) and (0, 1) in each option.',
+ sol:[`For ${it.f}: at (1, 0) the arrow is ${V(it.fn(1,0))}, at (0, 1) it is ${V(it.fn(0,1))}`,`Answer: <b>${it.f}</b>`]}},
+()=>{const A=rnz(-3,3),B=rnz(-3,3),ts=[PT(A,{x:2,y:1}),PT(B,{y:3})],P=polyS([PT(2*A,{x:1,y:1})]),Q=polyS([PT(A,{x:2}),PT(3*B,{y:2})]);
+ const right=vec2s(P,Q),w1=vec2s(Q,P),w2=vec2s(P,polyS([PT(3*B,{y:2})])),w3=vec2s(polyS([PT(2*A,{x:1})]),Q);
+ return{type:'mc',...mc([right,w1,w2,w3],right),prompt:`Which vector field is the gradient field of ${m('f(x, y) = '+polyS(ts))}?`,hint:'The first component is ∂f/∂x and the second is ∂f/∂y.',
+ sol:[`∂f/∂x = ${P}`,`∂f/∂y = ${Q}`,`∇f = <b>${right}</b>`]}},
+()=>{let x0,y0;do{x0=rint(-3,3);y0=rint(-3,3)}while(x0===0&&y0===0);const p=x0-y0,q=x0+y0,s=p*p+q*q;
+ return{type:'num',ans:Math.sqrt(s),prompt:`How long is the arrow of ${m('F(x, y) = ⟨x − y, x + y⟩')} at ${m(Pt([x0,y0]))}? Find ${m('|F'+Pt([x0,y0])+'|')}.`,hint:'Find the vector first, then its length √(P² + Q²).',
+ sol:[`F${Pt([x0,y0])} = ${V([p,q])}`,`|F| = √(${p*p} + ${q*q}) = <b>${rt(s)}</b>`]}}
+];
+const MONS=[[0,1],[1,0],[1,1],[2,0],[0,2]];
+G.s162=[
+()=>{const c1=rnz(-3,3),c2=rnz(-3,3),[i,j]=pick(MONS),[k,l]=pick(MONS),a=rint(1,3),b=rint(1,3);
+ const g1=c1*a**(i+1)*b**j,g2=c2*a**k*b**(l+1),t1=Rq(g1,i+j+1),t2=Rq(g2,k+l+1),ans=Radd(t1,t2);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>C</sub> F · dr')} for ${m('F = ⟨'+mono(c1,i,j)+', '+mono(c2,k,l)+'⟩')}, where C is the line segment from ${m('(0, 0)')} to ${m(Pt([a,b]))}.`,hint:`Parametrize the segment as r(t) = ⟨${cf(a,'t')}, ${cf(b,'t')}⟩ for 0 ≤ t ≤ 1, then integrate F(r(t)) · r′(t).`,
+ sol:[`r(t) = ⟨${cf(a,'t')}, ${cf(b,'t')}⟩, r′(t) = ⟨${a}, ${b}⟩, 0 ≤ t ≤ 1`,`F(r(t)) · r′(t) = ${tpoly([PT(g1,{x:i+j}),PT(g2,{x:k+l})])}`,`∫₀¹ … dt = ${Rs(t1)}${pm(t2)} = <b>${Rs(ans)}</b>`]}},
+()=>{const a=rint(1,3),b=rint(1,3),R=rint(1,3),cw=Math.random()<0.35,k=(a+b)*R*R*(cw?-1:1);
+ return{type:'num',ans:k*Math.PI,prompt:`Find the work done by ${m('F = ⟨'+cf(-a,'y')+', '+cf(b,'x')+'⟩')} on a particle moving once ${cw?'clockwise':'counterclockwise'} around the circle ${m('x² + y² = '+R*R)}.`,hint:`Parametrize r(t) = ⟨${cR(R)} cos t, ${cR(R)} sin t⟩, 0 ≤ t ≤ 2π. That goes counterclockwise, so flip the sign for clockwise.`,
+ sol:[`r(t) = ⟨${cR(R)} cos t, ${cR(R)} sin t⟩, r′(t) = ⟨−${cR(R)} sin t, ${cR(R)} cos t⟩`,`F(r(t)) = ⟨−${cR(a*R)} sin t, ${cR(b*R)} cos t⟩`,`F · r′ = ${cR(a*R*R)} sin²t + ${cR(b*R*R)} cos²t`,`∫₀^{2π}: ${piS(a*R*R)} + ${piS(b*R*R)} = ${piS((a+b)*R*R)}`,cw?'Clockwise is the opposite direction, so the sign flips':'Counterclockwise is the direction we parametrized',`W = <b>${piS(k)}</b>`]}},
+()=>{const k=rint(1,2),p=rint(1,3),q=rint(0,3),ans=Rq(5*k*k*(3*p+4*q),2);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>C</sub> ('+lin([p,q],['x','y'])+') ds')}, where C is the line segment from ${m('(0, 0)')} to ${m(Pt([3*k,4*k]))}.`,hint:'ds = |r′(t)| dt. For a segment, |r′(t)| is constant.',
+ sol:[`r(t) = ⟨${3*k}t, ${4*k}t⟩, 0 ≤ t ≤ 1, |r′(t)| = √(${9*k*k} + ${16*k*k}) = ${5*k}`,`f(r(t)) = ${(3*p+4*q)*k}t`,`∫₀¹ ${(3*p+4*q)*k}t · ${5*k} dt = ${5*k*k*(3*p+4*q)}/2`,`= <b>${Rs(ans)}</b>`]}},
+()=>{let p,q,A,B,s;do{p=rint(-2,2);q=rint(-2,2);A=[rint(-3,3),rint(-3,3)];B=[rint(-3,3),rint(-3,3)];s=p*(B[0]-A[0])+q*(B[1]-A[1])}while((p===0&&q===0)||(A[0]===B[0]&&A[1]===B[1]));
+ const O=['Positive','Negative','Zero'],right=s>0?O[0]:s<0?O[1]:O[2];
+ return{type:'mc',opts:O,ans:O.indexOf(right),prompt:`Every arrow of ${m('F = '+V([p,q]))} is the same. Is ${m('∫<sub>C</sub> F · dr')} positive, negative or zero along the straight path from ${m(Pt(A))} to ${m(Pt(B))}?`,hint:'For a constant field, the line integral along a segment is F · (B − A).',
+ sol:[`B − A = ${V([B[0]-A[0],B[1]-A[1]])}`,`F · (B − A) = ${N(s)}`,`So it is <b>${right.toLowerCase()}</b>`]}},
+()=>{const a=rint(-3,3),b=rnz(-4,4),c=rnz(-4,4),ans=Rq(2*a+b+c,2);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>C</sub> F · dr')} for ${m('F = ⟨'+N(a)+', '+cf(b,'y')+', '+cf(c,'z')+'⟩')}, where ${m('r(t) = ⟨t, t², t³⟩')}, ${m('0 ≤ t ≤ 1')}.`,hint:'Substitute x = t, y = t², z = t³ into F, then dot with r′(t) = ⟨1, 2t, 3t²⟩.',
+ sol:[`F(r(t)) = ⟨${N(a)}, ${cf(b,'t²')}, ${cf(c,'t³')}⟩, r′(t) = ⟨1, 2t, 3t²⟩`,`F · r′ = ${tpoly([PT(a,{}),PT(2*b,{x:3}),PT(3*c,{x:5})])}`,`∫₀¹ = ${Rs(Rq(a))}${pm(Rq(b,2))}${pm(Rq(c,2))} = <b>${Rs(ans)}</b>`]}}
+];
+G.s163=[
+()=>{const A=rnz(-3,3),B=rnz(-4,4),C=rnz(-3,3),P=polyS([PT(2*A,{x:1,y:1}),PT(B,{})]),Q=polyS([PT(A,{x:2}),PT(2*C,{y:1})]);
+ const right=vec2s(P,Q),w1=vec2s(P,polyS([PT(A+1,{x:2}),PT(2*C,{y:1})])),w2=vec2s(P,polyS([PT(A-1,{x:2}),PT(2*C,{y:1})])),w3=vec2s(Q,P);
+ return{type:'mc',...mc([right,w1,w2,w3],right),prompt:'Which vector field is conservative?',hint:'Check ∂P/∂y = ∂Q/∂x for each option.',
+ sol:[`For ${right}: ∂P/∂y = ${cf(2*A,'x')} and ∂Q/∂x = ${cf(2*A,'x')}, equal`,'Each of the other options fails ∂P/∂y = ∂Q/∂x',`Answer: <b>${right}</b>`]}},
+()=>{const co=[rint(-2,2),rint(-3,3),rint(-2,2),rint(-3,3),rint(-3,3)];if(co[0]===0&&co[1]===0&&co[2]===0)co[1]=1;
+ const ts=[PT(co[0],{x:2}),PT(co[1],{x:1,y:1}),PT(co[2],{y:2}),PT(co[3],{x:1}),PT(co[4],{y:1})],P=dT(ts,'x'),Q=dT(ts,'y');
+ const A=[rint(-2,2),rint(-2,2)];let B;do B=[rint(-2,3),rint(-2,3)];while(B[0]===A[0]&&B[1]===A[1]);
+ const fA=evalT(ts,{x:A[0],y:A[1]}),fB=evalT(ts,{x:B[0],y:B[1]});
+ return{type:'num',ans:fB-fA,prompt:`${m('F = ⟨'+polyS(P)+', '+polyS(Q)+'⟩')} is conservative. Evaluate ${m('∫<sub>C</sub> F · dr')} along any curve C from ${m(Pt(A))} to ${m(Pt(B))}.`,hint:'Find a potential f with ∇f = F: integrate P with respect to x, then fix the y-part using Q. The answer is f(end) − f(start).',
+ sol:[`Potential: f = ${polyS(ts)}`,`Check: f<sub>x</sub> = ${polyS(P)}, f<sub>y</sub> = ${polyS(Q)}`,`f${Pt(B)} = ${N(fB)}, f${Pt(A)} = ${N(fA)}`,`∫ = f(end) − f(start) = <b>${N(fB-fA)}</b>`]}},
+()=>{const R=rint(1,3);if(Math.random()<0.5){const A=rnz(-3,3),B=rnz(-3,3),ts=[PT(A,{x:2,y:1}),PT(B,{y:3})];
+  return{type:'num',ans:0,tol:0.001,prompt:`Evaluate ${m('∮<sub>C</sub> F · dr')} for ${m('F = ⟨'+polyS(dT(ts,'x'))+', '+polyS(dT(ts,'y'))+'⟩')}, where C is the circle ${m('x² + y² = '+R*R)}, counterclockwise.`,hint:'Check whether F is conservative first.',
+  sol:[`∂P/∂y = ${polyS(dT(dT(ts,'x'),'y'))} = ∂Q/∂x, so F is conservative (F = ∇f with f = ${polyS(ts)})`,'A conservative field gives 0 around any closed curve','Answer: <b>0</b>']}}
+ const a=rint(1,3);return{type:'num',ans:2*a*Math.PI*R*R,prompt:`Evaluate ${m('∮<sub>C</sub> F · dr')} for ${m('F = ⟨'+cf(-a,'y')+', '+cf(a,'x')+'⟩')}, where C is the circle ${m('x² + y² = '+R*R)}, counterclockwise.`,hint:'Check whether F is conservative. If it is not, parametrize the circle.',
+ sol:[`∂P/∂y = ${-a}, ∂Q/∂x = ${a}: not conservative`,`r(t) = ⟨${cR(R)} cos t, ${cR(R)} sin t⟩, F · r′ = ${cR(a*R*R)}(sin²t + cos²t) = ${a*R*R}`,`∫₀^{2π} ${a*R*R} dt = <b>${piS(2*a*R*R)}</b>`]}},
+()=>{const A=rnz(-3,3),B=rint(-2,2),C=rint(-3,3),p=rint(1,3),q=rint(1,3),r=rint(1,3),ts=[PT(A,{x:1,y:1,z:1}),PT(B,{x:2}),PT(C,{z:1})],ans=evalT(ts,{x:p,y:q,z:r});
+ return{type:'num',ans,prompt:`${m('F = ⟨'+polyS(dT(ts,'x'))+', '+polyS(dT(ts,'y'))+', '+polyS(dT(ts,'z'))+'⟩')} is conservative. Evaluate ${m('∫<sub>C</sub> F · dr')} along any path from ${m('(0, 0, 0)')} to ${m(Pt([p,q,r]))}.`,hint:'Integrate P in x, Q in y and R in z, and merge the results into one f.',
+ sol:[`∫P dx = ${polyS([PT(A,{x:1,y:1,z:1}),PT(B,{x:2})])} + g(y, z)`,`Comparing with Q and R gives f = ${polyS(ts)}`,`f${Pt([p,q,r])} − f(0, 0, 0) = <b>${N(ans)}</b>`]}},
+()=>{const A=rnz(-3,3),B=rnz(-4,4),C=rnz(-3,3),ts=[PT(A,{x:2,y:1}),PT(B,{x:1}),PT(C,{y:2})];
+ return{type:'expr',f:e=>evalT(ts,e),ansStr:polyA(ts),prompt:`Find the potential function f of ${m('F = ⟨'+polyS(dT(ts,'x'))+', '+polyS(dT(ts,'y'))+'⟩')} with ${m('f(0, 0) = 0')}.`,hint:'Integrate P with respect to x, add g(y), then differentiate with respect to y and compare with Q.',
+ sol:[`∫P dx = ${polyS([PT(A,{x:2,y:1}),PT(B,{x:1})])} + g(y)`,`f<sub>y</sub> = ${polyS([PT(A,{x:2})])} + g′(y) must equal ${polyS(dT(ts,'y'))}, so g′(y) = ${cf(2*C,'y')} and g = ${cf(C,'y²')}`,`f = <b>${polyS(ts)}</b> (the constant is 0 because f(0, 0) = 0)`]}}
+];
+const NEWSECS=[
+{id:'16.1',title:'Vector fields',blurb:'Arrows at every point, gradient fields',gens:G.s161,L:{
+ ideas:['A vector field F = ⟨P, Q⟩ puts an arrow at every point.','To identify a field, check the arrows at (1, 0), (0, 1) and farther out.','A gradient field ∇f points uphill, perpendicular to the level curves of f.','A field that equals ∇f for some f is called conservative.'],
+ fx:[['Vector field','F = ⟨P, Q, R⟩'],['Gradient field','∇f = ⟨f_x, f_y, f_z⟩'],['Length','|F| = √(P² + Q² + R²)']]}},
+{id:'16.2',title:'Line integrals',blurb:'∫ f ds and the work ∫ F · dr',gens:G.s162,L:{
+ ideas:['Parametrize the curve first: segment A + t(B − A), circle ⟨a cos t, a sin t⟩.','∫ f ds = ∫ f(r(t)) |r′(t)| dt is the area of a fence standing on the curve.','∫ F · dr = ∫ F(r(t)) · r′(t) dt is the work done by F.','The sign of F · r′ tells you whether the field helps or fights the motion.','Reversing the path flips the sign of ∫ F · dr, not of ∫ f ds.'],
+ fx:[['Arc length form','∫ f ds = ∫ f(r(t)) |r′(t)| dt'],['Work','∫ F · dr = ∫ F(r(t)) · r′(t) dt'],['Differential form','∫ P dx + Q dy = ∫ (P x′ + Q y′) dt'],['Segment','r(t) = A + t(B − A), 0 ≤ t ≤ 1']]}},
+{id:'16.3',title:'Conservative fields',blurb:'Curl test, potentials, f(end) − f(start)',gens:G.s163,L:{
+ ideas:['If F = ∇f, then ∫ F · dr = f(end) − f(start) for every path.','Around a closed curve, a conservative field gives 0.','Test in 2D: ∂P/∂y = ∂Q/∂x. Test in 3D: curl F = 0.','Find f by integrating P in x and fixing the leftover function of y (and z).'],
+ fx:[['Fundamental theorem','∫ ∇f · dr = f(end) − f(start)'],['2D test','∂P/∂y = ∂Q/∂x'],['3D test','curl F = 0'],['Closed curve','∮ ∇f · dr = 0']]}}
+];
+
+SECS.unshift(...NEWSECS);CH['16']='Vector calculus';CH['15']='Multiple integrals';
 const SEC=Object.fromEntries(SECS.map(s=>[s.id,s]));
 const ORDER=SECS.map(s=>s.id);
 const buildSec=id=>SEC[id].build?SEC[id].build():SEC[id].gens.map(g=>g());
@@ -876,18 +990,20 @@ function renderNav(){
  const done=ORDER.filter(id=>status(id)==='done').length;
  $('meter').innerHTML=`<div class="bar"><div class="fill" style="width:${done/ORDER.length*100}%"></div></div><div class="lbl">${done} of ${ORDER.length} sections mastered</div>`;
  const cur=view.kind==='sec'?view.id:view.kind;
- let h=`<button class="nav-btn" data-act="home" aria-current="${cur==='home'}"><span class="nav-num">Plan</span><span>Overview</span><span></span></button>`;
+ let h=`<button class="nav-btn" data-act="home" aria-current="${cur==='home'}"><span class="nav-num">Plan</span><span>Final exam plan</span><span></span></button><button class="nav-btn" data-act="kit" aria-current="${cur==='kit'}"><span class="nav-num">Kit</span><span>Formulas and tools</span><span></span></button>`;
  let lastCh='';
- SECS.forEach(s=>{const c0=s.id.split('.')[0];if(c0!==lastCh){h+=`<div class="nav-ch">Chapter ${c0}</div>`;lastCh=c0}h+=`<button class="nav-btn" data-act="sec" data-id="${s.id}" aria-current="${cur===s.id}"><span class="nav-num">${s.id}</span><span>${s.title}</span><span class="st ${status(s.id)}" title="${status(s.id)==='done'?'Mastered':status(s.id)==='tried'?'Attempted':'Not started'}"></span></button>`});
+ SECS.forEach(s=>{const c0=s.id.split('.')[0];if(c0!==lastCh){h+=`<div class="nav-ch">Chapter ${c0}${c0==='16'?' · half the exam':''}</div>`;lastCh=c0}h+=`<button class="nav-btn" data-act="sec" data-id="${s.id}" aria-current="${cur===s.id}"><span class="nav-num">${s.id}</span><span>${s.title}</span><span class="st ${status(s.id)}" title="${status(s.id)==='done'?'Mastered':status(s.id)==='tried'?'Attempted':'Not started'}"></span></button>`});
  h+=`<div class="nav-sep"></div><button class="nav-btn" data-act="mixed" aria-current="${cur==='mixed'}"><span class="nav-num">Mix</span><span>Mixed review</span><span class="st ${status('mixed')}"></span></button>`;
  $('nav').innerHTML=h;
 }
 function renderHome(){
- const nx=ORDER.find(id=>status(id)!=='done');
- return`<div class="sheet"><div class="eyebrow">MATH 233 · Chapters 12 to 14</div><h2>Learn a section, then prove it</h2>
- <p class="lead">Each section has a short lesson and a five-question challenge. The numbers change on every attempt, so you can retake a challenge as often as you like. Four out of five marks a section mastered.</p>
- ${nx?`<div class="nextup"><span>Next up</span><b>${nx} ${SEC[nx].title}</b><button class="btn sm" data-act="sec" data-id="${nx}">Open lesson</button></div>`:`<div class="nextup"><b>Every section mastered.</b><button class="btn sm" data-act="mixed">Take a mixed review</button></div>`}
- ${Object.keys(CH).map(c=>`<h3>Chapter ${c}: ${CH[c]}</h3><div class="plan">${SECS.filter(s=>s.id.split('.')[0]===c).map(s=>`<div class="row"><span class="num">${s.id}</span><div style="min-width:0"><div class="t">${s.title}</div><div class="d">${s.blurb}</div></div>${chipFor(s.id)}<div class="acts"><button class="btn ghost sm" data-act="sec" data-id="${s.id}">Learn</button><button class="btn sm" data-act="start" data-id="${s.id}">Challenge</button></div></div>`).join('')}</div>`).join('')}
+ const secRow=s=>`<div class="row"><span class="num">${s.id}</span><div style="min-width:0"><div class="t">${s.title}</div><div class="d">${s.blurb}</div></div>${chipFor(s.id)}<div class="acts"><button class="btn ghost sm" data-act="sec" data-id="${s.id}">Learn</button><button class="btn sm" data-act="start" data-id="${s.id}">Challenge</button></div></div>`;
+ return`<div class="sheet"><div class="eyebrow">MATH 233 final · Friday, December 18 · 6–8pm · Totman Gym</div><h2>Final exam plan</h2>
+ <div class="exambar"><span class="chip ok" id="cdown">${countdownText()}</span><span>No notes, no calculators. Arrive 15 to 20 minutes early.</span></div>
+ <p class="lead">About half the exam is chapter 16. Triple integrals (15.6 to 15.8) are likely too, because Exam 2 skipped them. The rest comes from the earlier exams. Each chapter 16 section starts with the formulas, then lets you change the numbers in a graph and watch the formula respond.</p>
+ <div class="nextup"><span>Start here</span><b>Formulas and the which-tool map</b><button class="btn sm" data-act="kit">Open the final kit</button></div>
+ <h3>Schedule</h3><div class="plan">${PLAN.map(p=>`<div class="row prow"><span class="num">${p.when}</span><div style="min-width:0"><div class="t">${p.what}</div>${p.ids.length?`<div class="pchips">${p.ids.map(id=>SEC[id]?`<button class="pchip ${status(id)}" data-act="sec" data-id="${id}">${id} ${SEC[id].title}</button>`:`<span class="pchip soon">${id} coming soon</span>`).join('')}</div>`:''}</div></div>`).join('')}</div>
+ ${CHORDER.filter(c=>SECS.some(s=>s.id.split('.')[0]===c)).map(c=>`<h3>Chapter ${c}: ${CH[c]}</h3><div class="plan">${SECS.filter(s=>s.id.split('.')[0]===c).map(secRow).join('')}</div>`).join('')}
  <div class="cta"><button class="btn ghost" data-act="mixed">Mixed review</button><span>8 questions drawn from across all sections</span></div></div>`;
 }
 function renderLesson(s){const L=s.L,D=DEEP[s.id];
@@ -934,6 +1050,7 @@ function renderSummary(){
 function render(){
  renderNav();let h;
  if(view.kind==='home')h=renderHome();
+ else if(view.kind==='kit')h=renderKit();
  else if(view.kind==='mixed')h=`<div class="sheet"><div class="eyebrow">Mixed review</div><h2>Everything so far</h2>${renderChallenge()}</div>`;
  else{const s=SEC[view.id];h=`<div class="sheet"><div class="eyebrow">Section ${s.id}</div><h2>${s.title}</h2>
   <div class="tabs" role="tablist"><button class="tab" role="tab" data-act="tab" data-tab="learn" aria-selected="${view.tab==='learn'}">Learn</button><button class="tab" role="tab" data-act="tab" data-tab="challenge" aria-selected="${view.tab==='challenge'}">Challenge</button></div>
@@ -966,6 +1083,7 @@ function act(a,d){
  if(a.startsWith('try')){handleTry(a,d);return}
  switch(a){
   case'home':view={kind:'home'};break;
+  case'kit':view={kind:'kit'};break;
   case'sec':view={kind:'sec',id:d.id,tab:'learn'};break;
   case'tab':view.tab=d.tab;if(d.tab==='challenge'&&(!ch||ch.sid!==view.id))ch=newCh(view.id);break;
   case'start':view={kind:'sec',id:d.id,tab:'challenge'};ch=newCh(d.id);ch.focus=true;break;
@@ -979,7 +1097,7 @@ function act(a,d){
   case'nextsec':{const k=ORDER.indexOf(ch.sid);view={kind:'sec',id:ORDER[k+1],tab:'learn'};break}
  }
  render();
- if(['home','sec','start','mixed','nextsec'].includes(a))window.scrollTo(0,0);
+ if(['home','kit','sec','start','mixed','nextsec'].includes(a))window.scrollTo(0,0);
 }
 /* ---------- models ---------- */
 let curModel=null;
@@ -1282,7 +1400,8 @@ function renderBlocks(s){const Ls=LESSON2[s.id];let exn=0;TRYQ=[];
   :b.box?`<div class="defbox ${b.box.kind||''}"><div class="deft">${b.box.t}</div><p>${b.box.html}</p></div>`
   :b.fig?`<figure class="fig"><div data-fig="${b.fig}"${b.opt!==undefined?` data-opt="${b.opt}"`:''}></div>${b.cap?`<figcaption>${b.cap}</figcaption>`:''}</figure>`
   :b.ex?ex(b.ex):b.tbl?`<div class="tbwrap"><table class="tb"><thead><tr>${b.tbl.head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b.tbl.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
-  :b.try?tr(b.try):'';
+  :b.try?tr(b.try)
+  :b.fx?`<div class="fxcard"><div class="fxn">${b.fx.n}</div><div class="fxf">${b.fx.f}</div>${b.fx.terms?`<dl>${b.fx.terms.map(t=>`<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join('')}</dl>`:''}${b.fx.note?`<div class="fxnote">${b.fx.note}</div>`:''}</div>`:'';
  return`<div class="lesson2"><p class="lead">${Ls.lead}</p>${Ls.blocks.map(B).join('')}
  <h3>Common mistakes</h3><ul class="watch">${Ls.watch.map(x=>`<li>${x}</li>`).join('')}</ul>
  <h3>Summary</h3><ul class="ideas">${s.L.ideas.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -1419,8 +1538,8 @@ let FIGSEQ=0;const fid=()=>'fg'+(++FIGSEQ);
 const fmtD=d=>d>=0.095?d.toFixed(2):d.toPrecision(2);
 const fmtV=v=>!isFinite(v)?'—':(Math.abs(v)<5e-5?0:v).toFixed(4);
 function sheet3(c,P0,F,Rw,Z,zs,col){
- for(let i=1;i<=12;i++){const rho=i/12,pts=[];for(let k=0;k<=240;k++){const t=2*Math.PI*k/240,x=rho*Math.cos(t),y=rho*Math.sin(t),z=F(x*Rw,y*Rw);pts.push(isFinite(z)&&Math.abs(z)<=Z?P0([x,y,z*zs]):null)}pline(c,pts,col,1,0.22)}
- for(let j=0;j<64;j++){const t=2*Math.PI*j/64,pts=[];for(let k=0;k<=32;k++){const rho=0.02+0.98*k/32,x=rho*Math.cos(t),y=rho*Math.sin(t),z=F(x*Rw,y*Rw);pts.push(isFinite(z)&&Math.abs(z)<=Z?P0([x,y,z*zs]):null)}pline(c,pts,col,1,0.34)}}
+ for(let i=1;i<=12;i++){const rho=i/12,pts=[];for(let k=0;k<=240;k++){const t=2*Math.PI*k/240,x=rho*Math.cos(t),y=rho*Math.sin(t),z=F(x*Rw,y*Rw);pts.push(isFinite(z)&&Math.abs(z)<=Z?P0([x,y,z*zs]):null)}pline(c,pts,col,1,0.35)}
+ for(let j=0;j<64;j++){const t=2*Math.PI*j/64,pts=[];for(let k=0;k<=32;k++){const rho=0.02+0.98*k/32,x=rho*Math.cos(t),y=rho*Math.sin(t),z=F(x*Rw,y*Rw);pts.push(isFinite(z)&&Math.abs(z)<=Z?P0([x,y,z*zs]):null)}pline(c,pts,col,1,0.5)}}
 function floor3(c,P0,col,z=0){for(let g=-1;g<=1.001;g+=0.5){ln(c,P0([g,-1,z]),P0([g,1,z]),col,1,0.2);ln(c,P0([-1,g,z]),P0([1,g,z]),col,1,0.2)}}
 function axes3b(c,P0,mu,zlo,zhi){arr(c,P0([-1.1,0,0]),P0([1.25,0,0]),mu,1.2);arr(c,P0([0,-1.1,0]),P0([0,1.25,0]),mu,1.2);arr(c,P0([0,0,zlo]),P0([0,0,zhi]),mu,1.2);
  const ex=P0([1.25,0,0]),ey=P0([0,1.25,0]),ez=P0([0,0,zhi]);txt(c,'x',[ex[0]+6,ex[1]+4],mu,BFONT);txt(c,'y',[ey[0]+6,ey[1]+4],mu,BFONT);txt(c,'z',[ez[0]+7,ez[1]+2],mu,BFONT)}
@@ -1430,13 +1549,13 @@ function fig3D(el,cfg){const id=fid(),Z=cfg.Z,zs=0.7/Z,v={az:cfg.az??0.75,el:0.4
  const TS=[];for(let k=0;k<=300;k++)TS.push(1.6*Math.pow(10,-4.2*k/300));
  const DS=[1,0.1,0.01,0.001];
  function redraw(){const u=+$(id+'-d').value||0,d=Math.pow(10,-u),Rw=zoom?Math.min(1,d/0.55):1,paths=cfg.paths(),mu=tok('--muted'),hl=tok('--hl');$(id+'-d-o').textContent=fmtD(d);
-  const{c,W,H}=cvs(ui.cv,380),P0=cam(W,H,Math.min(W,H)/2.2,[0,0,0.08],v);
+  const{c,W,H}=cvs(ui.cv,360),P0=cam(W,H,Math.min(W,H)/2.7,[0,0,0.08],v);
   floor3(c,P0,mu);axes3b(c,P0,mu,-0.85,0.95);ln(c,P0([0,0,-0.8]),P0([0,0,0.8]),hl,1.4,0.5,[4,4]);
   if(zoom){const t1=P0([1,0,0]);txt(c,fmtD(Rw),[t1[0],t1[1]+16],mu,FONT,'center')}
   sheet3(c,P0,cfg.f,Rw,Z,zs,tok('--accent'));hollow(c,P0([0,0,0]),hl,4);
   paths.forEach((p,i)=>{const col=tok(PSTY[i][0]),dash=PSTY[i][1],fl=[],far=[],near=[];
    TS.forEach(t0=>{const t=t0*Rw,q=p.fn(t),x=q[0]/Rw,y=q[1]/Rw,ok=Math.hypot(x,y)<=1.02,z=cfg.f(q[0],q[1]),pt=ok&&isFinite(z)&&Math.abs(z)<=Z?P0([x,y,z*zs]):null;fl.push(ok?P0([x,y,0]):null);far.push(t>=d?pt:null);near.push(t<d?pt:null)});
-   pline(c,fl,col,1.2,0.45,[3,4]);pline(c,near,col,1.6,0.35,dash);pline(c,far,col,3.4,1,dash);
+   pline(c,fl,col,1.2,0.45,[3,4]);pline(c,near,col,1.6,0.35,dash);pline(c,far,col,2.8,1,dash);
    const q=p.fn(d),x=q[0]/Rw,y=q[1]/Rw,z=cfg.f(q[0],q[1]);
    if(Math.hypot(x,y)<=1.05&&isFinite(z)){const a=P0([x,y,0]),b=P0([x,y,Math.max(-Z,Math.min(Z,z))*zs]);ln(c,a,b,col,1.3,0.9,[3,3]);hollow(c,a,col,3.5);dotp(c,b,col,6)}
    hollow(c,P0([0,0,limAlong(cfg.f,p.fn)*zs]),col,7)});
@@ -1462,7 +1581,7 @@ FIGS.pathsC=el=>fig3D(el,{f:(x,y)=>x*y*y/(x*x+y**4),Z:0.6,az:0.35,paths:()=>[{na
 FIGS.def=el=>{const id=fid(),ui=figShell(el,{drag3d:true,controls:slider(id+'-e','Tolerance ε',0.05,1,0.01,0.4)}),v={az:0.95,el:0.36},L=1.25,sL=Math.sqrt(L),hw=0.6,zs=0.42,zf=-0.75;
  function redraw(){const e=+$(id+'-e').value||0.4;$(id+'-e-o').textContent=e.toFixed(2);
   const d=Math.sqrt(L+e)-sL,lo=(sL-d)**2,mu=tok('--muted'),hl=tok('--hl'),sk=tok('--sky'),ac=tok('--accent');
-  const{c,W,H}=cvs(ui.cv,340),P0=cam(W,H,Math.min(W,H)/2.2,[0,0,0],v),F=(x,y)=>x*x+y*y,D=(x,y,z)=>P0([(x-1)/hw,(y-0.5)/hw,z]),S=(x,y)=>D(x,y,(F(x,y)-L)*zs),inZ=(x,y)=>Math.abs((F(x,y)-L)*zs)<=1.1;
+  const{c,W,H}=cvs(ui.cv,340),P0=cam(W,H,Math.min(W,H)/2.7,[0,0,0],v),F=(x,y)=>x*x+y*y,D=(x,y,z)=>P0([(x-1)/hw,(y-0.5)/hw,z]),S=(x,y)=>D(x,y,(F(x,y)-L)*zs),inZ=(x,y)=>Math.abs((F(x,y)-L)*zs)<=1.1;
   floor3(c,P0,mu,zf);
   for(let i=0;i<=12;i++){const a=1-hw+2*hw*i/12,b=0.5-hw+2*hw*i/12,py=[],px=[];for(let k=0;k<=40;k++){const y=0.5-hw+2*hw*k/40,x=1-hw+2*hw*k/40;py.push(inZ(a,y)?S(a,y):null);px.push(inZ(x,b)?S(x,b):null)}pline(c,py,ac,1,0.45);pline(c,px,ac,1,0.45)}
   [[e,null],[-e,[5,4]]].forEach(([h,dash])=>{const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(p=>P0([p[0],p[1],h*zs]));polyf(c,q,hl,0.06);pline(c,[...q,q[0]],hl,1.2,0.65,dash)});
@@ -1478,7 +1597,7 @@ FIGS.def=el=>{const id=fid(),ui=figShell(el,{drag3d:true,controls:slider(id+'-e'
 const CIRC=[{n:'(x² − y²)/(x² + y²)',f:(x,y)=>(x*x-y*y)/(x*x+y*y),b:()=>1,bn:'1',p:'cos 2θ'},{n:'x³/(x² + y²)',f:(x,y)=>x**3/(x*x+y*y),b:r=>r,bn:'r',p:'r cos³θ'},{n:'3x²y/(x² + y²)',f:(x,y)=>3*x*x*y/(x*x+y*y),b:r=>3*r,bn:'3r',p:'3r cos²θ sin θ'}];
 FIGS.circle3d=el=>{const id=fid();let cur=+(el.dataset.opt||0);const ui=figShell(el,{drag3d:true,controls:segs(id+'-f',CIRC.map(x=>x.n),cur)+slider(id+'-r','Radius r',0.02,1,0.01,0.8)}),v={az:0.75,el:0.4},Z=1.3,zs=0.6;
  function redraw(){const fn=CIRC[cur],r=+$(id+'-r').value||0.8;$(id+'-r-o').textContent=r.toFixed(2);const mu=tok('--muted'),hl=tok('--hl'),sk=tok('--sky');
-  const{c,W,H}=cvs(ui.cv,340),P0=cam(W,H,Math.min(W,H)/2.2,[0,0,0],v);floor3(c,P0,mu);axes3b(c,P0,mu,-0.9,0.95);
+  const{c,W,H}=cvs(ui.cv,340),P0=cam(W,H,Math.min(W,H)/2.7,[0,0,0],v);floor3(c,P0,mu);axes3b(c,P0,mu,-0.9,0.95);
   sheet3(c,P0,fn.f,1,Z,zs,tok('--accent'));
   const B=Math.min(fn.b(r),Z),fl=[],lp=[],up=[],dn=[];let mx=0;
   for(let k=0;k<=240;k++){const t=2*Math.PI*k/240,x=r*Math.cos(t),y=r*Math.sin(t),z=fn.f(x,y);mx=Math.max(mx,Math.abs(z));fl.push(P0([x,y,0]));lp.push(P0([x,y,z*zs]));up.push(P0([x,y,B*zs]));dn.push(P0([x,y,-B*zs]))}
@@ -1528,6 +1647,309 @@ FIGS.cont=el=>{const ui=figShell(el,{drag3d:true,controls:segs('fC-v',['f(0, 0) 
   if(val){ln(c,P([0,0,0]),P([0,0,zs]),hl,1.6,0.9,[4,3]);hollow(c,P([0,0,0]),hl,5);dotp(c,P([0,0,zs]),hl,6)}else dotp(c,P([0,0,0]),hl,6);
   ui.read.innerHTML=`<span>limit at the origin: 0</span><span>f(0, 0) = ${val}</span><span><b>${val?'discontinuous: the point floats above the gap':'continuous: the point fills the gap'}</b></span>`}
  segBind('fC-v',k=>{val=k;redraw()});drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- 2D plotting helpers for chapter 16 ---------- */
+function plane(cv,H,R,pad=0.3){const r=cvs(cv,H),s=Math.min(r.W,r.H)/(2*R+pad),cx=r.W/2,cy=r.H/2;
+ const P=(x,y)=>[cx+s*x,cy-s*y],S=(px,py)=>[(px-cx)/s,-(py-cy)/s],mu=tok('--muted'),gl=tok('--line');
+ for(let k=Math.ceil(-R);k<=Math.floor(R);k++){ln(r.c,P(k,-R),P(k,R),gl,1,0.55);ln(r.c,P(-R,k),P(R,k),gl,1,0.55)}
+ arr(r.c,P(-R,0),P(R+0.12,0),mu,1.1);arr(r.c,P(0,-R),P(0,R+0.12),mu,1.1);
+ txt(r.c,'x',[P(R+0.12,0)[0]-12,P(0,0)[1]-8],mu,BFONT);txt(r.c,'y',[P(0,0)[0]+8,P(0,R+0.12)[1]+12],mu,BFONT);
+ return{...r,s,P,S,R}}
+function arrS(c,a,b,col,al=1,w=1.4,hd=6){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);c.save();c.globalAlpha=al;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+ if(l>3){const ux=dx/l,uy=dy/l,h=Math.min(hd,l*0.55);c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-h*ux-h*0.45*uy,b[1]-h*uy+h*0.45*ux);c.lineTo(b[0]-h*ux+h*0.45*uy,b[1]-h*uy-h*0.45*ux);c.closePath();c.fill()}c.restore()}
+function drawField(c,P,F,R,n,col){const h=2*R/n,pts=[];let mx=0;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-R+h*(i+0.5),y=-R+h*(j+0.5),v=F(x,y);if(!v||!isFinite(v[0])||!isFinite(v[1]))continue;const L=Math.hypot(v[0],v[1]);mx=Math.max(mx,L);pts.push([x,y,v,L])}
+ pts.forEach(([x,y,v,L])=>{if(!mx||L<1e-9*mx){dotp(c,P(x,y),col,1.4);return}const k=0.8*h/mx;arrS(c,P(x-v[0]*k/2,y-v[1]*k/2),P(x+v[0]*k/2,y+v[1]*k/2),col,0.3+0.7*L/mx,1.3,5)});return mx}
+function simp(f,a,b,n=400){if(n%2)n++;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=f(a+i*h)*(i%2?4:2);return s*h/3}
+const dnum=(r,t,h=1e-5)=>{const a=r(t-h),b=r(t+h);return a.map((x,i)=>(b[i]-x)/(2*h))};
+const lineIntN=(F,r,a=0,b=1,n=600)=>simp(t=>{const p=r(t),v=F(...p),d=dnum(r,t);return v.reduce((s,vi,i)=>s+vi*d[i],0)},a,b,n);
+function drag2(cv,getPl,pts,onMove,jump){let k=-1;const pos=e=>{const r=cv.getBoundingClientRect(),pl=getPl();return pl.S(e.clientX-r.left,e.clientY-r.top)};
+ cv.addEventListener('pointerdown',e=>{const pl=getPl();if(!pl)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=-1,bd=24;
+  pts().forEach((p,i)=>{const q=pl.P(p[0],p[1]),d=Math.hypot(q[0]-mx,q[1]-my);if(d<bd){bd=d;best=i}});if(best<0&&jump)best=0;if(best<0)return;k=best;cv.setPointerCapture(e.pointerId);onMove(k,pos(e));e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(k>=0)onMove(k,pos(e))});const up=()=>{k=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+const clampR=(p,R)=>[Math.max(-R,Math.min(R,p[0])),Math.max(-R,Math.min(R,p[1]))];
+const levels2=(f,R,k,N=60)=>traceSegs((x,y,z)=>f(x,y)-z,[[-R,R],[-R,R],[-1e3,1e3]],2,k,N);
+function playBtn(btn,sl,redraw,el,dur=2600){let anim=null;btn.onclick=()=>{if(anim){cancelAnimationFrame(anim);anim=null;btn.textContent='Play';return}
+ if(+sl.value>=+sl.max-1e-9)sl.value=sl.min;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){sl.value=sl.max;redraw();return}
+ const u0=+sl.value,span=+sl.max-+sl.min,t0=performance.now();btn.textContent='Pause';
+ const step=now=>{if(!el.isConnected){anim=null;return}const u=Math.min(+sl.max,u0+span*(now-t0)/dur);sl.value=u;redraw();if(u<+sl.max)anim=requestAnimationFrame(step);else{anim=null;btn.textContent='Play again'}};anim=requestAnimationFrame(step)}}
+
+/* ---------- 16.1 figures ---------- */
+FIGS.vf=el=>{const id=fid(),PRE=[['⟨−y, x⟩',[0,-1,1,0]],['⟨x, y⟩',[1,0,0,1]],['⟨−x, −y⟩',[-1,0,0,-1]],['⟨x, −y⟩',[1,0,0,-1]],['⟨y, x⟩',[0,1,1,0]],['⟨y, 0⟩',[0,1,0,0]]];
+ const ui=figShell(el,{controls:segs(id+'-p',PRE.map(p=>p[0]))+['a','b','c','d'].map(k=>slider(id+'-'+k,k,-2,2,0.5,PRE[0][1]['abcd'.indexOf(k)])).join('')});
+ ui.cv.classList.add('flat');ui.cv.style.cursor='crosshair';let probe=[1.4,0.8],pl=null;const R=3;
+ function redraw(){const[a,b,c2,d]=['a','b','c','d'].map(k=>{const v=+$(id+'-'+k).value;$(id+'-'+k+'-o').textContent=N(v);return v});
+  const F=(x,y)=>[a*x+b*y,c2*x+d*y];pl=plane(ui.cv,340,R);const{c,P}=pl;drawField(c,P,F,R,15,tok('--accent'));
+  const v=F(...probe),L=Math.hypot(...v),p0=P(...probe);if(L>1e-9)arrS(c,p0,P(probe[0]+v[0]*0.5,probe[1]+v[1]*0.5),tok('--sky'),1,3,10);dotp(c,p0,tok('--hl'),5);
+  const Ps=lin([a,b],['x','y']),Qs=lin([c2,d],['x','y']),x0=Nd(probe[0],1),y0=Nd(probe[1],1);
+  ui.read.innerHTML=`<span>F(x, y) = <b>⟨${Ps}, ${Qs}⟩</b></span><span>at (${x0}, ${y0}): F = ⟨${Nd(v[0],2)}, ${Nd(v[1],2)}⟩</span><span>|F| = ${Nd(L,2)}</span><span>probe arrow drawn at half length</span>`}
+ segBind(id+'-p',k=>{PRE[k][1].forEach((v,i)=>{$(id+'-'+'abcd'[i]).value=v});redraw()});
+ ['a','b','c','d'].forEach(k=>$(id+'-'+k).oninput=redraw);
+ drag2(ui.cv,()=>pl,()=>[probe],(k,p)=>{probe=clampR(p,R);redraw()},true);redraw();return{redraw}};
+
+const VPOOL=[['⟨−y, x⟩',(x,y)=>[-y,x]],['⟨y, −x⟩',(x,y)=>[y,-x]],['⟨x, y⟩',(x,y)=>[x,y]],['⟨−x, −y⟩',(x,y)=>[-x,-y]],['⟨y, x⟩',(x,y)=>[y,x]],['⟨x, −y⟩',(x,y)=>[x,-y]],['⟨1, 0⟩',()=>[1,0]],['⟨0, x⟩',(x,y)=>[0,x]],['⟨y, 0⟩',(x,y)=>[y,0]],['⟨1, y⟩',(x,y)=>[1,y]],['⟨x, 1⟩',(x,y)=>[x,1]],['⟨0, −y⟩',(x,y)=>[0,-y]]];
+FIGS.vfmatch=el=>{const id=fid();el.innerHTML=`<canvas class="mcv flat"></canvas><div class="opts" id="${id}-o" style="margin-top:12px"></div><div class="mctl"><button type="button" class="btn ghost sm" id="${id}-n">New field</button><span class="mhint" id="${id}-s"></span></div><div class="mread" aria-live="polite"></div>`;
+ const cv=el.querySelector('canvas'),read=el.querySelector('.mread');let cur=0,opts=[],done=false,score=[0,0];
+ function newQ(){cur=Math.floor(Math.random()*VPOOL.length);opts=shuffle([cur,...shuffle(VPOOL.map((_,i)=>i).filter(i=>i!==cur)).slice(0,3)]);done=false;read.innerHTML='Which formula made this field?';
+  $(id+'-o').innerHTML=opts.map((k,i)=>`<button class="opt" data-i="${i}"><span class="key">${'ABCD'[i]}</span><span>${VPOOL[k][0]}</span></button>`).join('');draw()}
+ function draw(){const R=2.5,pl=plane(cv,300,R),{c,P}=pl;drawField(c,P,VPOOL[cur][1],R,11,tok('--accent'));
+  if(done){[[1,0],[0,1]].forEach(q=>{dotp(c,P(...q),tok('--hl'),4);const v=VPOOL[cur][1](...q),L=Math.hypot(...v);if(L>0)arrS(c,P(...q),P(q[0]+v[0]*0.6/L,q[1]+v[1]*0.6/L),tok('--hl'),1,2.6,9)})}}
+ $(id+'-o').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||done||b.disabled)return;const i=+b.dataset.i,ok=opts[i]===cur;score[1]++;if(ok)score[0]++;
+  [...$(id+'-o').children].forEach((x,j)=>{if(opts[j]===cur)x.classList.add('right');else if(j===i)x.classList.add('wrongpick');x.disabled=true});done=true;
+  const f=VPOOL[cur][1];read.innerHTML=`<span><b>${ok?'Correct.':'Not quite.'}</b> The field is ${VPOOL[cur][0]}.</span><span>At (1, 0) it gives ${V(f(1,0))}, at (0, 1) it gives ${V(f(0,1))}. Those two arrows are marked in white.</span>`+(ok?'':`<span>Your pick, ${VPOOL[opts[i]][0]}, gives ${V(VPOOL[opts[i]][1](1,0))} at (1, 0) and ${V(VPOOL[opts[i]][1](0,1))} at (0, 1).</span>`);
+  $(id+'-s').textContent=`Score: ${score[0]} of ${score[1]}`;draw()});
+ $(id+'-n').onclick=newQ;newQ();return{redraw:draw}};
+
+const GPRE=[{n:'x² + y²',f:(x,y)=>x*x+y*y,g:(x,y)=>[2*x,2*y],gs:'⟨2x, 2y⟩',lv:[0.5,1,2,3,4.5,6,8]},{n:'x² − y²',f:(x,y)=>x*x-y*y,g:(x,y)=>[2*x,-2*y],gs:'⟨2x, −2y⟩',lv:[-4,-2,-1,-0.3,0.3,1,2,4]},{n:'xy',f:(x,y)=>x*y,g:(x,y)=>[y,x],gs:'⟨y, x⟩',lv:[-4,-2,-1,-0.3,0.3,1,2,4]},{n:'x + y²/2',f:(x,y)=>x+y*y/2,g:(x,y)=>[1,y],gs:'⟨1, y⟩',lv:[-2,-1,0,1,2,3,4]}];
+FIGS.grad=el=>{const id=fid();let cur=0,probe=[1.2,0.7],pl=null;const R=2.5;const ui=figShell(el,{controls:segs(id+'-f',GPRE.map(g=>'f = '+g.n))});ui.cv.classList.add('flat');ui.cv.style.cursor='crosshair';
+ function redraw(){const g=GPRE[cur];pl=plane(ui.cv,340,R);const{c,P}=pl;
+  g.lv.forEach(k=>levels2(g.f,R,k).forEach(s=>ln(c,P(s[0][0],s[0][1]),P(s[1][0],s[1][1]),tok('--muted'),1,0.6)));
+  drawField(c,P,g.g,R,11,tok('--accent'));const k0=g.f(...probe);levels2(g.f,R,k0,90).forEach(s=>ln(c,P(s[0][0],s[0][1]),P(s[1][0],s[1][1]),tok('--hl'),2.2));
+  const v=g.g(...probe),L=Math.hypot(...v);if(L>1e-9)arrS(c,P(...probe),P(probe[0]+v[0]*0.8/L,probe[1]+v[1]*0.8/L),tok('--sky'),1,3,10);dotp(c,P(...probe),tok('--hl'),5);
+  ui.read.innerHTML=`<span>f = ${g.n}, ∇f = ${g.gs}</span><span>at (${Nd(probe[0],1)}, ${Nd(probe[1],1)}): f = ${Nd(k0,2)}, ∇f = <b>⟨${Nd(v[0],2)}, ${Nd(v[1],2)}⟩</b></span><span>|∇f| = ${Nd(L,2)}</span>`}
+ segBind(id+'-f',k=>{cur=k;redraw()});drag2(ui.cv,()=>pl,()=>[probe],(k,p)=>{probe=clampR(p,R);redraw()},true);redraw();return{redraw}};
+
+FIGS.vf3d=el=>{const id=fid(),PRE=[['⟨−y, x, 0⟩',(x,y,z)=>[-y,x,0]],['⟨x, y, z⟩',(x,y,z)=>[x,y,z]],['⟨0, 0, z⟩',(x,y,z)=>[0,0,z]],['⟨y, −x, 0.5⟩',(x,y,z)=>[y,-x,0.5]]];let cur=0;const v={az:0.7,el:0.4};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-f',PRE.map(p=>p[0]))});
+ function redraw(){const{c,W,H}=cvs(ui.cv,340),P=cam(W,H,Math.min(W,H)/3.6,[0,0,0],v),F=PRE[cur][1];axes3(c,P,[1.5,1.5,1.4],tok('--muted'));
+  const g=[-1,-0.33,0.33,1],pts=[];let mx=0;g.forEach(x=>g.forEach(y=>g.forEach(z=>{const f=F(x,y,z),L=Math.hypot(...f);mx=Math.max(mx,L);pts.push([x,y,z,f,L])})));
+  pts.forEach(([x,y,z,f,L])=>{if(L<1e-9)return;const k=0.5/mx;arrS(c,P([x,y,z]),P([x+f[0]*k,y+f[1]*k,z+f[2]*k]),tok('--accent'),0.3+0.7*L/mx,1.4,6)});
+  ui.read.innerHTML=`<span>F = <b>${PRE[cur][0]}</b></span>`}
+ segBind(id+'-f',k=>{cur=k;redraw()});drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- 16.2 figures ---------- */
+const CCURVES=[{n:'Quarter circle, radius 2',r:t=>[2*Math.cos(t),2*Math.sin(t)],a:0,b:Math.PI/2,rs:'⟨2 cos t, 2 sin t⟩, 0 ≤ t ≤ π/2'},{n:'Segment (0, 0) to (2, 1)',r:t=>[2*t,t],a:0,b:1,rs:'⟨2t, t⟩, 0 ≤ t ≤ 1'},{n:'Parabola y = x²',r:t=>[t,t*t],a:0,b:1.5,rs:'⟨t, t²⟩, 0 ≤ t ≤ 1.5'}];
+const CFUNS=[{n:'f = xy',f:(x,y)=>x*y},{n:'f = 1 + x',f:(x,y)=>1+x},{n:'f = 2 − y/2',f:(x,y)=>2-y/2}];
+FIGS.curtain=el=>{const id=fid();let cc=0,cf2=0;const v={az:-0.6,el:0.42};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-c',CCURVES.map(x=>x.n))+segs(id+'-f',CFUNS.map(x=>x.n))+slider(id+'-t','Strip at t',0,1,0.005,0.45)});
+ function redraw(){const C=CCURVES[cc],f=CFUNS[cf2].f,u=+$(id+'-t').value,T=C.a+u*(C.b-C.a);$(id+'-t-o').textContent=Nd(T,2);
+  const{c,W,H}=cvs(ui.cv,340),P=cam(W,H,Math.min(W,H)/4.6,[1,0.9,0.7],v);axes3(c,P,[2.6,2.5,2.4],tok('--muted'));
+  const n=80,ts=[...Array(n+1)].map((_,i)=>C.a+(C.b-C.a)*i/n);
+  for(let i=0;i<n;i++){const p=C.r(ts[i]),q=C.r(ts[i+1]);polyf(c,[P([p[0],p[1],0]),P([q[0],q[1],0]),P([q[0],q[1],f(...q)]),P([p[0],p[1],f(...p)])],tok('--accent'),0.22)}
+  for(let i=0;i<=n;i+=8){const p=C.r(ts[i]);ln(c,P([p[0],p[1],0]),P([p[0],p[1],f(...p)]),tok('--accent'),1,0.5)}
+  pline(c,ts.map(t=>{const p=C.r(t);return P([p[0],p[1],0])}),tok('--sky'),2.4);pline(c,ts.map(t=>{const p=C.r(t);return P([p[0],p[1],f(...p)])}),tok('--hl'),2.2);
+  const dt=(C.b-C.a)/24,t2=Math.min(C.b,T+dt),p=C.r(T),q=C.r(t2);polyf(c,[P([p[0],p[1],0]),P([q[0],q[1],0]),P([q[0],q[1],f(...q)]),P([p[0],p[1],f(...p)])],tok('--hl'),0.55);
+  const sp=Math.hypot(...dnum(C.r,Math.min(Math.max(T,C.a+1e-4),C.b-1e-4))),val=simp(t=>f(...C.r(t))*Math.hypot(...dnum(C.r,t)),C.a,C.b,400);
+  ui.read.innerHTML=`<span>r(t) = ${C.rs}</span><span>at t = ${Nd(T,2)}: f(r(t)) = ${Nd(f(...p),3)}, |r′(t)| = ${Nd(sp,3)}</span><span>∫<sub>C</sub> f ds = <b>${Nd(val,4)}</b></span>`}
+ segBind(id+'-c',k=>{cc=k;redraw()});segBind(id+'-f',k=>{cf2=k;redraw()});$(id+'-t').oninput=redraw;drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+const WFIELDS=[{n:'⟨−y, x⟩',F:(x,y)=>[-y,x]},{n:'⟨x, y⟩',F:(x,y)=>[x,y]},{n:'⟨1, 0⟩',F:()=>[1,0]},{n:'⟨y, x⟩',F:(x,y)=>[y,x]}];
+FIGS.work=el=>{const id=fid();let fi=0,pi=2,rev=0,A=[-2,-1.5],B=[2,1.2],pl=null;const R=3;
+ el.innerHTML=`<canvas class="mcv flat" style="cursor:crosshair"></canvas><div class="mlbl" style="margin-top:10px">F(r(t)) · r′(t) against t. The area is the line integral.</div><canvas class="mcv flat"></canvas><div class="mctl">${segs(id+'-f',WFIELDS.map(f=>'F = '+f.n))}${segs(id+'-p',['Segment A → B','Circle, radius 2','Parabola'],2)}${segs(id+'-r',['Forward','Reverse'])}</div><div class="mctl">${slider(id+'-u','Walker t',0,1,0.002,0.35)}<button type="button" class="btn ghost sm" id="${id}-pl">Play</button></div><div class="mread" aria-live="polite"></div>`;
+ const[cv,cg]=el.querySelectorAll('canvas'),read=el.querySelector('.mread');
+ const base=()=>pi===0?(t=>[A[0]+t*(B[0]-A[0]),A[1]+t*(B[1]-A[1])]):pi===1?(t=>[2*Math.cos(2*Math.PI*t),2*Math.sin(2*Math.PI*t)]):(t=>{const x=-2.2+4.4*t;return[x,x*x/2-1.4]});
+ function redraw(){const F=WFIELDS[fi].F,r0=base(),r=rev?(t=>r0(1-t)):r0,u=+$(id+'-u').value;$(id+'-u-o').textContent=Nd(u,2);
+  const n=240,g=[];for(let i=0;i<=n;i++){const t=Math.min(Math.max(i/n,1e-4),1-1e-4),p=r(t),d=dnum(r,t),f=F(...p);g.push(f[0]*d[0]+f[1]*d[1])}
+  const gm=Math.max(1e-9,...g.map(Math.abs)),tol=0.04*gm,colOf=x=>x>tol?tok('--hl'):x<-tol?tok('--bad'):tok('--muted');
+  pl=plane(cv,330,R);const{c,P}=pl;drawField(c,P,F,R,13,tok('--accent'));
+  for(let i=0;i<n;i++){const a=r(i/n),b=r((i+1)/n);ln(c,P(...a),P(...b),colOf((g[i]+g[i+1])/2),3.4)}
+  [0.2,0.45,0.7,0.92].forEach(t=>{const a=r(t-0.01),b=r(t+0.01);arrS(c,P(...a),P(...b),tok('--hl'),1,2,11)});
+  if(pi===0){[[A,'A'],[B,'B']].forEach(([q,lb])=>{const pp=P(...q);hollow(c,pp,tok('--hl'),6);txt(c,lb,[pp[0]+9,pp[1]-9],tok('--hl'),BFONT)})}
+  const pw=r(Math.min(Math.max(u,1e-4),1-1e-4)),fw=F(...pw);arrS(c,P(...pw),P(pw[0]+fw[0]*0.45,pw[1]+fw[1]*0.45),tok('--sky'),1,3,10);dotp(c,P(...pw),tok('--sky'),6);
+  const gc=cvs(cg,150),bx={l:40,r:12,t:10,b:24},X=t=>bx.l+t*(gc.W-bx.l-bx.r),Y=y=>bx.t+(1-(y/gm+1)/2)*(gc.H-bx.t-bx.b),ctx=gc.c,mu=tok('--muted');
+  ln(ctx,[X(0),Y(0)],[X(1),Y(0)],mu,1);txt(ctx,'0',[bx.l-8,Y(0)+4],mu,FONT,'right');txt(ctx,Nd(gm,1),[bx.l-8,Y(gm)+4],mu,FONT,'right');txt(ctx,Nd(-gm,1),[bx.l-8,Y(-gm)+4],mu,FONT,'right');txt(ctx,'t = 0',[X(0),gc.H-6],mu,FONT,'left');txt(ctx,'t = 1',[X(1),gc.H-6],mu,FONT,'right');
+  for(let i=0;i<n;i++){const t=i/n,x=g[i],w=X((i+1)/n)-X(t)+0.5;ctx.save();ctx.globalAlpha=t<=u?0.55:0.15;ctx.fillStyle=colOf(x);const y0=Y(0),y1=Y(x);ctx.fillRect(X(t),Math.min(y0,y1),w,Math.abs(y1-y0));ctx.restore()}
+  pline(ctx,g.map((x,i)=>[X(i/n),Y(x)]),tok('--hl'),1.6);ln(ctx,[X(u),bx.t],[X(u),gc.H-bx.b],tok('--sky'),1.4,1,[4,3]);
+  const tot=simp(t=>{const q=r(Math.min(Math.max(t,1e-5),1-1e-5)),d=dnum(r,Math.min(Math.max(t,1e-5),1-1e-5)),f=F(...q);return f[0]*d[0]+f[1]*d[1]},0,1,400),part=u>0.002?simp(t=>{const q=r(Math.min(Math.max(t,1e-5),1-1e-5)),d=dnum(r,Math.min(Math.max(t,1e-5),1-1e-5)),f=F(...q);return f[0]*d[0]+f[1]*d[1]},0,u,200):0;
+  const sg=Math.abs(tot)<0.01?'zero: the pushes forward and back cancel':tot>0?'positive: the field mostly helps':'negative: the field mostly fights the motion';
+  read.innerHTML=`<span>∫<sub>C</sub> F · dr = <b>${Nd(tot,3)}</b></span><span>${sg}</span><span>accumulated up to the walker: ${Nd(part,3)}</span>`}
+ segBind(id+'-f',k=>{fi=k;redraw()});segBind(id+'-p',k=>{pi=k;redraw()});segBind(id+'-r',k=>{rev=k;redraw()});$(id+'-u').oninput=redraw;playBtn($(id+'-pl'),$(id+'-u'),redraw,el);
+ drag2(cv,()=>pl,()=>pi===0?[A,B]:[],(k,p)=>{const q=clampR(p,R-0.1);if(k===0)A=q;else B=q;redraw()});redraw();return{redraw}};
+
+/* ---------- 16.3 figures ---------- */
+const hillF=(x,y)=>0.32*x+0.22*y+0.7*Math.exp(-((x-0.3)**2+(y-0.2)**2)/1.1)+0.4;
+FIGS.hill3d=el=>{const id=fid();let wp=0;const v={az:0.6,el:0.45},A=[-1.8,-1.5],B=[1.8,1.5];
+ const ui=figShell(el,{drag3d:true,controls:slider(id+'-k','Path 2 curve',-2,2,0.05,1.2)+segs(id+'-w',['Walk path 1','Walk path 2'])+slider(id+'-u','Walker',0,1,0.005,0.5)});
+ const gradF=(x,y)=>{const h=1e-4;return[(hillF(x+h,y)-hillF(x-h,y))/(2*h),(hillF(x,y+h)-hillF(x,y-h))/(2*h)]};
+ function redraw(){const k=+$(id+'-k').value,u=+$(id+'-u').value;$(id+'-k-o').textContent=Nd(k,2);$(id+'-u-o').textContent=Nd(u,2);
+  const d=[B[0]-A[0],B[1]-A[1]],L=Math.hypot(...d),nn=[-d[1]/L,d[0]/L];
+  const r1=t=>[A[0]+t*d[0],A[1]+t*d[1]],r2=t=>{const s=k*Math.sin(Math.PI*t);return[A[0]+t*d[0]+s*nn[0],A[1]+t*d[1]+s*nn[1]]};
+  const{c,W,H}=cvs(ui.cv,350),P=cam(W,H,Math.min(W,H)/5,[0,0,0.6],v);axes3(c,P,[2.5,2.5,2],tok('--muted'));
+  surfGrid(c,P,hillF,2.3,14,tok('--accent'),0.4,-5,5);
+  [[r1,tok('--hl'),null],[r2,tok('--sky'),[7,5]]].forEach(([r,col,dash])=>{const fl=[],up=[];for(let i=0;i<=100;i++){const p=r(i/100);fl.push(P([p[0],p[1],0]));up.push(P([p[0],p[1],hillF(...p)]))}pline(c,fl,col,1.2,0.45,dash);pline(c,up,col,3,1,dash)});
+  [[A,'A'],[B,'B']].forEach(([q,lb])=>{const z=hillF(...q);ln(c,P([q[0],q[1],0]),P([q[0],q[1],z]),tok('--hl'),2,0.9,[3,3]);dotp(c,P([q[0],q[1],z]),tok('--hl'),5.5);const pp=P([q[0],q[1],0]);hollow(c,pp,tok('--hl'),4);txt(c,lb,[pp[0]+8,pp[1]+14],tok('--hl'),BFONT)});
+  const rw=wp?r2:r1,pw=rw(u);dotp(c,P([pw[0],pw[1],hillF(...pw)]),tok('--sky'),7);
+  const F=(x,y)=>gradF(x,y),w1=lineIntN(F,r1),w2=lineIntN(F,r2),dh=hillF(...B)-hillF(...A),sofar=u>0.003?lineIntN(F,rw,0,u,300):0;
+  ui.read.innerHTML=`<span>work along path 1: <b>${Nd(w1,3)}</b></span><span>work along path 2: <b>${Nd(w2,3)}</b></span><span>f(B) − f(A) = ${Nd(dh,3)}</span><span>walker so far: work ${Nd(sofar,3)} = height gained ${Nd(hillF(...pw)-hillF(...A),3)}</span>`}
+ $(id+'-k').oninput=redraw;$(id+'-u').oninput=redraw;segBind(id+'-w',k=>{wp=k;redraw()});drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+const PIF=[{n:'F = ⟨y, x⟩',F:(x,y)=>[y,x],f:(x,y)=>x*y,fs:'f = xy',lv:[-4,-3,-2,-1,-0.4,0.4,1,2,3,4]},{n:'F = ⟨x, −y⟩',F:(x,y)=>[x,-y],f:(x,y)=>(x*x-y*y)/2,fs:'f = (x² − y²)/2',lv:[-3,-2,-1,-0.4,0.4,1,2,3]},{n:'F = ⟨−y, x⟩',F:(x,y)=>[-y,x],f:null}];
+FIGS.pathind=el=>{const id=fid();let fi=0,A=[-2,-1],B=[1.8,1.4],pl=null;const R=3;
+ const ui=figShell(el,{controls:segs(id+'-f',PIF.map(p=>p.n+(p.f?'':' (not conservative)')))+slider(id+'-k','Path 2 bulge',-2.5,2.5,0.05,1.5)+slider(id+'-w','Path 2 wiggle',0,1,0.05,0.3)});ui.cv.classList.add('flat');ui.cv.style.cursor='crosshair';
+ function redraw(){const g=PIF[fi],k=+$(id+'-k').value,w=+$(id+'-w').value;$(id+'-k-o').textContent=Nd(k,2);$(id+'-w-o').textContent=Nd(w,2);
+  const d=[B[0]-A[0],B[1]-A[1]],L=Math.hypot(...d)||1,nn=[-d[1]/L,d[0]/L],r1=t=>[A[0]+t*d[0],A[1]+t*d[1]],r2=t=>{const s=k*Math.sin(Math.PI*t)+w*Math.sin(4*Math.PI*t);return[A[0]+t*d[0]+s*nn[0],A[1]+t*d[1]+s*nn[1]]};
+  pl=plane(ui.cv,350,R);const{c,P}=pl;if(g.f)g.lv.forEach(kk=>levels2(g.f,R,kk).forEach(s=>ln(c,P(s[0][0],s[0][1]),P(s[1][0],s[1][1]),tok('--muted'),1,0.55)));
+  drawField(c,P,g.F,R,13,tok('--accent'));
+  [[r1,tok('--hl'),null],[r2,tok('--sky'),[7,5]]].forEach(([r,col,dash])=>{const pts=[];for(let i=0;i<=160;i++)pts.push(P(...r(i/160)));pline(c,pts,col,3,1,dash);arrS(c,P(...r(0.48)),P(...r(0.52)),col,1,2,11)});
+  [[A,'A'],[B,'B']].forEach(([q,lb])=>{const pp=P(...q);hollow(c,pp,tok('--hl'),6);txt(c,lb,[pp[0]+9,pp[1]-9],tok('--hl'),BFONT)});
+  const i1=lineIntN(g.F,r1),i2=lineIntN(g.F,r2);
+  ui.read.innerHTML=`<span><i class="sw" style="border-top-color:var(--hl)"></i>path 1: <b>${Nd(i1,3)}</b></span><span><i class="sw" style="border-top-style:dashed;border-top-color:var(--sky)"></i>path 2: <b>${Nd(i2,3)}</b></span>`+(g.f?`<span>${g.fs}: f(B) − f(A) = ${Nd(g.f(...B)-g.f(...A),3)}</span>`:'<span>no potential exists, so the paths disagree</span>')}
+ segBind(id+'-f',kk=>{fi=kk;redraw()});$(id+'-k').oninput=redraw;$(id+'-w').oninput=redraw;
+ drag2(ui.cv,()=>pl,()=>[A,B],(kk,p)=>{const q=clampR(p,R-0.1);if(kk===0)A=q;else B=q;redraw()});redraw();return{redraw}};
+
+/* ---------- final kit: which-tool quiz ---------- */
+const TOOLS=['Potential function','Green’s theorem','Stokes’ theorem','Divergence theorem','Parametrize directly'];
+const TOOLQ=[
+ {q:'∫<sub>C</sub> ⟨2xy, x²⟩ · dr along a wiggly curve from (0, 0) to (1, 3)',a:0,w:'∂P/∂y = 2x = ∂Q/∂x, so F = ∇(x²y). The answer is f(1, 3) − f(0, 0) = 3, whatever the curve.',s:'16.3'},
+ {q:'∮<sub>C</sub> y² dx + 3xy dy, where C is the boundary of the rectangle 0 ≤ x ≤ 2, 0 ≤ y ≤ 1, counterclockwise',a:1,w:'A closed curve in the plane: Green turns it into ∬ (Q<sub>x</sub> − P<sub>y</sub>) dA = ∬ (3y − 2y) dA.',s:'16.4'},
+ {q:'Flux of F = ⟨x³, y³, z³⟩ outward through the sphere x² + y² + z² = 4',a:3,w:'A closed surface: ∭ div F dV = ∭ 3(x² + y² + z²) dV, easy in spherical coordinates.',s:'16.9'},
+ {q:'∮<sub>C</sub> ⟨x²z, xy², z²⟩ · dr, where C is where the plane x + y + z = 1 meets the cylinder x² + y² = 9, counterclockwise from above',a:2,w:'A closed curve in space that bounds a piece of the plane: Stokes with curl F = ⟨0, x², y²⟩.',s:'16.8'},
+ {q:'Flux of F = ⟨x, y, z⟩ upward through the part of the paraboloid z = 4 − x² − y² above the xy-plane',a:4,w:'The surface is not closed, so parametrize it as a graph: ∬ (−P g<sub>x</sub> − Q g<sub>y</sub> + R) dA.',s:'16.7'},
+ {q:'Work done by F = ⟨e<sup>y</sup> sin x, e<sup>y</sup> cos x⟩ along the segment from (0, 0) to (π, 1)',a:4,w:'P<sub>y</sub> = e<sup>y</sup> sin x but Q<sub>x</sub> = −e<sup>y</sup> sin x, so not conservative, and the path is not closed. Parametrize.',s:'16.2'},
+ {q:'The area inside the ellipse x²/9 + y²/4 = 1, computed with a line integral',a:1,w:'Green with Q<sub>x</sub> − P<sub>y</sub> = 1: A = ½ ∮ (x dy − y dx).',s:'16.4'},
+ {q:'∬<sub>S</sub> curl F · dS over the upper half of the unit sphere',a:2,w:'A curl over a surface with a boundary: Stokes turns it into ∮ F · dr around the circle x² + y² = 1.',s:'16.8'},
+ {q:'∫<sub>C</sub> xy ds along the quarter circle x² + y² = 4 in the first quadrant',a:4,w:'A scalar line integral (ds) has no shortcut: parametrize with ⟨2 cos t, 2 sin t⟩.',s:'16.2'},
+ {q:'Flux of F = ⟨y e<sup>z²</sup>, y², e<sup>xy</sup>⟩ outward through the closed cylinder x² + y² = 9, 0 ≤ z ≤ 4, with top and bottom',a:3,w:'Closed surface, and div F = 2y is simple: ∭ 2y dV = 0 by symmetry.',s:'16.9'},
+ {q:'∫<sub>C</sub> ⟨yz, xz, xy⟩ · dr along any path from (1, 0, 2) to (3, 1, 1)',a:0,w:'curl F = 0 and f = xyz. Answer f(3, 1, 1) − f(1, 0, 2) = 3.',s:'16.3'},
+ {q:'∮<sub>C</sub> (x² − y) dx + (x + y²) dy around the circle x² + y² = 4, counterclockwise',a:1,w:'Closed in the plane: Q<sub>x</sub> − P<sub>y</sub> = 1 − (−1) = 2, so the answer is 2 × area = 8π.',s:'16.4'},
+ {q:'∬<sub>S</sub> 2v · n dS for a constant vector v over the whole surface of a cube',a:3,w:'Closed surface and div of a constant field is 0, so the flux is 0.',s:'16.9'},
+ {q:'∫<sub>C</sub> ⟨−y, x, 1⟩ · dr along the helix ⟨cos t, sin t, t⟩, 0 ≤ t ≤ π',a:4,w:'curl F = ⟨0, 0, 2⟩ ≠ 0 and the helix is not closed. Parametrize: F · r′ = sin²t + cos²t + 1 = 2.',s:'16.2'}];
+FIGS.toolquiz=el=>{const id=fid();let order=shuffle(TOOLQ.map((_,i)=>i)),pos=0,done=false,score=[0,0];
+ el.innerHTML=`<div class="tq-q" id="${id}-q"></div><div class="opts" id="${id}-o" style="margin-top:12px"></div><div class="mctl"><button type="button" class="btn ghost sm" id="${id}-n">Next problem</button><span class="mhint" id="${id}-s"></span></div><div class="mread" aria-live="polite"></div>`;
+ const read=el.querySelector('.mread');
+ function show(){const it=TOOLQ[order[pos%order.length]];done=false;$(id+'-q').innerHTML=it.q;read.innerHTML='Which tool would you use?';$(id+'-o').innerHTML=TOOLS.map((t,i)=>`<button class="opt" data-i="${i}"><span class="key">${'ABCDE'[i]}</span><span>${t}</span></button>`).join('')}
+ $(id+'-o').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||done)return;const it=TOOLQ[order[pos%order.length]],i=+b.dataset.i,ok=i===it.a;done=true;score[1]++;if(ok)score[0]++;
+  [...$(id+'-o').children].forEach((x,j)=>{if(j===it.a)x.classList.add('right');else if(j===i)x.classList.add('wrongpick');x.disabled=true});
+  read.innerHTML=`<span><b>${ok?'Correct.':'Not quite.'}</b> ${it.w}</span><span><button class="linkbtn" data-act="sec" data-id="${it.s}">Open ${it.s}</button></span>`;$(id+'-s').textContent=`Score: ${score[0]} of ${score[1]}`});
+ $(id+'-n').onclick=()=>{pos++;show()};show();return{redraw(){}}};
+
+/* ---------- lessons ---------- */
+LESSON2['16.1']={
+lead:'A vector field puts an arrow at every point. Chapter 16 integrates these arrows, along curves (line integrals, 16.2) and through surfaces (flux, 16.7). This section is about reading and drawing fields, and about the most important kind, the gradient field.',
+watch:['The arrow is drawn starting at the point, not at the origin.','The first component of ∇f is ∂f/∂x and the second is ∂f/∂y. Swapping them is a common multiple-choice trap.','When identifying a field from a picture, one arrow that disagrees rules an option out.'],
+blocks:[
+{h:'1. The formula'},
+{fx:{n:'Vector field',f:'F(x, y) = ⟨P(x, y), Q(x, y)⟩      F(x, y, z) = ⟨P, Q, R⟩',terms:[['P','the x-component: how far the arrow at (x, y) points right (negative means left)'],['Q','the y-component: how far it points up (negative means down)'],['R','in 3D, the z-component'],['|F|','the arrow’s length, √(P² + Q²)']],note:'To draw one arrow, plug the point into P and Q and draw that vector starting at the point.'}},
+{p:'Take F = ⟨−y, x⟩. At (1, 0) the arrow is ⟨0, 1⟩, pointing up. At (0, 1) it is ⟨−1, 0⟩, pointing left. At (−1, 0) it points down and at (0, −1) it points right. Put those four together and the arrows go around the origin counterclockwise. At (2, 0) the arrow is ⟨0, 2⟩, twice as long, so the swirl gets stronger farther out.'},
+{fig:'vf',cap:'F = ⟨ax + by, cx + dy⟩. Pick a preset or move the sliders a, b, c and d, and the formula in the readout changes with the picture. Drag on the graph to move the probe: the readout computes the arrow there from the formula. Arrows are scaled down so they don’t overlap, and brighter means longer.'},
+{h:'2. Identifying a field from its picture'},
+{p:'The exam may show a picture with four formulas, or a formula with four pictures. Don’t try to picture the whole field in your head. Check a few points:'},
+{ol:['<b>On the positive x-axis</b>, point (1, 0): plug in. Does the arrow point right, left, up or down?','<b>On the positive y-axis</b>, point (0, 1): plug in again.','<b>Farther out</b>, at (2, 0): is the arrow longer, shorter or the same length? Constant length means x and y don’t appear in the formula.','Rule out every option that disagrees with an arrow in the picture. One wrong arrow is enough.']},
+{fig:'vfmatch',cap:'Practice: a random field is drawn. Pick the formula that made it. After you answer, the arrows at (1, 0) and (0, 1) are marked, and the readout shows what each option predicts there. Press New field to get another one.'},
+{try:{q:'What is the arrow of F(x, y) = ⟨x − y, xy⟩ at the point (2, −1)? Enter both components.',type:'vec',ans:[3,-2],sol:['P = x − y = 2 − (−1) = 3','Q = xy = (2)(−1) = −2','F(2, −1) = <b>⟨3, −2⟩</b>']}},
+{h:'3. Gradient fields'},
+{fx:{n:'Gradient field',f:'∇f(x, y) = ⟨f<sub>x</sub>, f<sub>y</sub>⟩      ∇f(x, y, z) = ⟨f<sub>x</sub>, f<sub>y</sub>, f<sub>z</sub>⟩',terms:[['f','a function of position, called the potential function'],['∇f','at each point, the arrow pointing uphill on the graph of f, the direction of fastest increase'],['|∇f|','how steep that uphill direction is']],note:'Every gradient arrow is perpendicular to the level curve through its point.'}},
+{p:'You met ∇f in 14.6 as a single vector at one point. Draw ∇f at every point and you get a vector field. A field that equals ∇f for some function f is called <b>conservative</b>, and 16.3 shows why that is the most useful property a field can have.'},
+{fig:'grad',cap:'The level curves of f, with the gradient field on top. Pick f and drag the probe. The white curve is the level curve through the probe, and the light-blue arrow is the direction of ∇f there. It always crosses the level curve at a right angle and points toward higher values. Where the level curves crowd together, the field arrows get longer.'},
+{ex:{q:'Find the gradient field of f(x, y) = x²y + e<sup>y</sup>.',steps:[['f<sub>x</sub> = 2xy','Treat y as a constant.'],['f<sub>y</sub> = x² + e<sup>y</sup>','Treat x as a constant.'],['∇f = ⟨2xy, x² + e<sup>y</sup>⟩','That pair of components is the vector field.']]}},
+{try:{q:'Find ∇f(1, 2) for f(x, y) = xy² + 3x. Enter both components.',type:'vec',ans:[7,4],sol:['f<sub>x</sub> = y² + 3, so f<sub>x</sub>(1, 2) = 4 + 3 = 7','f<sub>y</sub> = 2xy, so f<sub>y</sub>(1, 2) = 4','∇f(1, 2) = <b>⟨7, 4⟩</b>']}},
+{h:'4. Fields in space'},
+{p:'A 3D field F = ⟨P, Q, R⟩ works the same way, with three components. ⟨−y, x, 0⟩ swirls around the z-axis, and ⟨x, y, z⟩ points straight out from the origin. Drag the picture to look at each one from different angles.'},
+{fig:'vf3d',cap:'A few 3D fields drawn on a grid of points. Brighter means longer. Drag to rotate.'}
+]};
+LESSON2['16.2']={
+lead:'A line integral adds something up along a curve. There are two kinds on the exam. ∫ f ds adds up a function along the curve. ∫ F · dr adds up how much a vector field pushes along the curve, which is work. Both are computed the same way: parametrize the curve, then turn everything into an ordinary integral in t.',
+watch:['Forgetting |r′(t)| in ∫ f ds, or putting it into ∫ F · dr. ds uses the speed, dr uses the velocity vector.','Plugging the curve into F but forgetting to dot with r′(t).','Running t from 0 to 1 for a circle. A full circle written with cos t and sin t needs t from 0 to 2π.','Parametrizing in the wrong direction. A clockwise circle is ⟨a cos t, −a sin t⟩, or flip the sign at the end.'],
+blocks:[
+{h:'1. Step one is always the parametrization'},
+{p:'You can only compute a line integral once the curve is written as r(t) for a ≤ t ≤ b. These four cover almost every exam problem:'},
+{tbl:{head:['Curve','r(t)','t from … to …'],rows:[['segment from A to B','A + t(B − A)','0 to 1'],['circle x² + y² = a², counterclockwise','⟨a cos t, a sin t⟩','0 to 2π'],['graph y = g(x), from x = a to x = b','⟨t, g(t)⟩','a to b'],['on the cylinder x² + y² = a², with z = h(x, y)','⟨a cos t, a sin t, h(a cos t, a sin t)⟩','0 to 2π']]}},
+{p:'The last row is the one from your practice final: a curve where a cylinder meets a surface. The cylinder gives x and y, and the surface equation gives z.'},
+{h:'2. Line integral of a function: ∫ f ds'},
+{fx:{n:'Line integral with respect to arc length',f:'∫<sub>C</sub> f ds = ∫<sub>a</sub><sup>b</sup> f(r(t)) |r′(t)| dt',terms:[['ds','a tiny piece of the curve’s length: ds = |r′(t)| dt'],['f(r(t))','the function evaluated at the point where the curve is at time t'],['|r′(t)|','the speed along the curve, √(x′² + y′²) or √(x′² + y′² + z′²)']],note:'Picture a fence standing on the curve with height f. The integral is the area of the fence. Direction does not matter for ds.'}},
+{fig:'curtain',cap:'The curve lies on the floor, and the fence rises to the height of f above it. The fence’s area is ∫ f ds. Move the strip slider to see one thin piece: its height is f(r(t)) and its width is ds = |r′(t)| dt. Change the curve or the function and the value recomputes. Drag to rotate.'},
+{ex:{q:'Evaluate ∫<sub>C</sub> xy ds, where C is the quarter circle x² + y² = 4 in the first quadrant.',steps:[['r(t) = ⟨2 cos t, 2 sin t⟩, 0 ≤ t ≤ π/2','The circle of radius 2, first quadrant only.'],['r′(t) = ⟨−2 sin t, 2 cos t⟩, |r′(t)| = 2','sin² + cos² = 1, so the speed is constant.'],['f(r(t)) = (2 cos t)(2 sin t) = 4 sin t cos t','Substitute x and y.'],['∫<sub>0</sub><sup>π/2</sup> 4 sin t cos t · 2 dt = 8 · ½ = 4','∫ sin t cos t dt = ½ sin²t, which is ½ over [0, π/2].']]}},
+{try:{q:'Evaluate ∫<sub>C</sub> x ds, where C is the line segment from (0, 0) to (3, 4).',type:'num',ans:7.5,sol:['r(t) = ⟨3t, 4t⟩, 0 ≤ t ≤ 1, |r′(t)| = √(9 + 16) = 5','f(r(t)) = 3t','∫₀¹ 3t · 5 dt = 15/2 = <b>7.5</b>']}},
+{h:'3. Line integral of a vector field: work'},
+{fx:{n:'Line integral of a vector field',f:'∫<sub>C</sub> F · dr = ∫<sub>a</sub><sup>b</sup> F(r(t)) · r′(t) dt = ∫<sub>C</sub> P dx + Q dy (+ R dz)',terms:[['F(r(t))','the arrow of the field at the point you are passing at time t'],['r′(t)','your velocity: the direction you travel along C'],['F · r′','positive when the field pushes you forward, negative when it pushes back, 0 when it pushes sideways']],note:'In P dx + Q dy notation, substitute dx = x′(t) dt and dy = y′(t) dt. It is the same integral.'}},
+{p:'This is work: the force along the path times distance, added up. The dot product keeps only the part of the field that points along your direction of travel. That is how the exam asks "is this line integral positive, negative or zero?" from a picture. Look at the angle between the arrows and the direction of travel.'},
+{fig:'work',cap:'Pick a field and a path, then press Play. The path is colored by F · r′: white where the field pushes you forward, red where it pushes back, gray where it pushes sideways. The graph underneath plots F(r(t)) · r′(t) against t, and its area is the line integral (white area counts plus, red area counts minus). With the segment, drag the endpoints A and B. Press Reverse to travel the other way, and every value flips sign.'},
+{ex:{q:'Evaluate ∫<sub>C</sub> F · dr for F = ⟨x², xy⟩, where C is the segment from (0, 0) to (1, 2).',steps:[['r(t) = ⟨t, 2t⟩, 0 ≤ t ≤ 1, r′(t) = ⟨1, 2⟩','Segment formula A + t(B − A).'],['F(r(t)) = ⟨t², 2t²⟩','x = t and y = 2t, so xy = 2t².'],['F(r(t)) · r′(t) = t² + 4t² = 5t²','Dot product.'],['∫₀¹ 5t² dt = 5/3','']]}},
+{ex:{q:'Find the work done by F = ⟨−y, x⟩ once around the circle x² + y² = 4, counterclockwise.',steps:[['r(t) = ⟨2 cos t, 2 sin t⟩, 0 ≤ t ≤ 2π','Counterclockwise circle.'],['r′(t) = ⟨−2 sin t, 2 cos t⟩, F(r(t)) = ⟨−2 sin t, 2 cos t⟩','Here F happens to equal r′, so it pushes you along the whole way.'],['F · r′ = 4 sin²t + 4 cos²t = 4','Constant.'],['∫₀^{2π} 4 dt = 8π','Positive, which matches the picture: the swirl goes the same way you do.']]}},
+{ex:{q:'Evaluate ∫<sub>C</sub> F · dr for F = ⟨y, z, x⟩ along r(t) = ⟨t, t², t³⟩, 0 ≤ t ≤ 1.',steps:[['F(r(t)) = ⟨t², t³, t⟩','x = t, y = t², z = t³.'],['r′(t) = ⟨1, 2t, 3t²⟩','Differentiate each component.'],['F · r′ = t² + 2t⁴ + 3t³','Multiply matching components and add.'],['∫₀¹ = 1/3 + 2/5 + 3/4 = 89/60','Common denominator 60: 20 + 24 + 45.']]}},
+{try:{q:'Evaluate ∫<sub>C</sub> F · dr for F = ⟨y, x⟩, where C is the segment from (0, 0) to (2, 1).',type:'num',ans:2,sol:['r(t) = ⟨2t, t⟩, r′(t) = ⟨2, 1⟩','F(r(t)) = ⟨t, 2t⟩','F · r′ = 2t + 2t = 4t','∫₀¹ 4t dt = <b>2</b>']}},
+{try:{q:'F = ⟨−y, x⟩. Without computing, is the line integral around the circle x² + y² = 1 traveled <i>clockwise</i> positive, negative or zero?',type:'mc',opts:['Positive','Negative','Zero'],ans:1,sol:['The field circles counterclockwise','Traveling clockwise, every arrow points against your direction, so F · r′ &lt; 0 everywhere','The integral is <b>negative</b> (it equals −2π)']}},
+{h:'4. Direction'},
+{list:['Reversing the path flips the sign of a vector line integral: the integral over −C is −∫<sub>C</sub> F · dr.','∫ f ds does not change when you reverse the path. Length has no direction.','"Counterclockwise" and "from A to B" in the problem tell you the direction. Make your parametrization travel that way.']}
+]};
+LESSON2['16.3']={
+lead:'Some vector fields have a shortcut: the line integral depends only on where the path starts and ends, not on the path in between. These are the conservative fields, F = ∇f. This section shows how to test a field, how to find f, and how to use it. It shows up on both practice finals.',
+watch:['Forgetting the g(y) when you integrate P with respect to x.','Writing f(start) − f(end). It is end minus start.','Using the shortcut without checking ∂P/∂y = ∂Q/∂x first. ⟨−y, x⟩ fails the test.','Calling ⟨e<sup>y</sup> sin x, e<sup>y</sup> cos x⟩ conservative because it looks symmetric. Always compute both derivatives.'],
+blocks:[
+{h:'1. The fundamental theorem for line integrals'},
+{fx:{n:'Fundamental theorem for line integrals',f:'∫<sub>C</sub> ∇f · dr = f(r(b)) − f(r(a)) = f(end) − f(start)',terms:[['f','a potential function, meaning ∇f = F'],['r(a), r(b)','the start and end points of C']],note:'Consequence: if F is conservative, the integral is the same for every path between the same two points, and it is 0 around any closed curve.'}},
+{p:'This is the Calc 1 fundamental theorem, ∫ f′(x) dx = f(b) − f(a), one dimension up. Picture f as a hill. Walking any path from A to B, the gradient adds up exactly the height you climbed. A different path, longer or wigglier, climbs the same total height, because your height depends only on where you end up.'},
+{fig:'hill3d',cap:'The surface is z = f(x, y) and the field is F = ∇f. Two paths run from A to B, a straight one and a curved one, both lifted onto the hill. Change the curve amount or move the walker: the work ∫ F · dr always equals the height gained, f(B) − f(A). Drag to rotate.'},
+{fig:'pathind',cap:'The same idea on a contour map. Drag A and B, and make path 2 as wiggly as you like. For the two conservative fields, both readouts always agree with f(B) − f(A). Switch to F = ⟨−y, x⟩, which is not conservative: there are no level curves, and the two paths now give different answers.'},
+{h:'2. Testing whether F is conservative'},
+{fx:{n:'Conservative test',f:'2D: F = ⟨P, Q⟩ is conservative ⇔ ∂P/∂y = ∂Q/∂x      3D: F is conservative ⇔ curl F = 0',terms:[['∂P/∂y','differentiate the first component with respect to y'],['∂Q/∂x','differentiate the second component with respect to x'],['curl F','⟨R<sub>y</sub> − Q<sub>z</sub>, P<sub>z</sub> − R<sub>x</sub>, Q<sub>x</sub> − P<sub>y</sub>⟩, covered in 16.5']],note:'This works when F is defined on the whole plane, or on a region with no holes. That is true for every polynomial field.'}},
+{p:'Why the test works: if F = ⟨f<sub>x</sub>, f<sub>y</sub>⟩, then ∂P/∂y = f<sub>xy</sub> and ∂Q/∂x = f<sub>yx</sub>, and Clairaut’s theorem says those are equal. So a conservative field always passes.'},
+{ex:{q:'Is F = ⟨2xy + 3, x² + 4y⟩ conservative?',steps:[['∂P/∂y = 2x','P = 2xy + 3, differentiate in y.'],['∂Q/∂x = 2x','Q = x² + 4y, differentiate in x.'],['Equal, so F is conservative','']]}},
+{ex:{q:'Is F = ⟨e<sup>y</sup> sin x, e<sup>y</sup> cos x⟩ conservative? (Practice final, Set 2.)',steps:[['∂P/∂y = e<sup>y</sup> sin x','The y-derivative of e<sup>y</sup> is e<sup>y</sup>.'],['∂Q/∂x = −e<sup>y</sup> sin x','The x-derivative of cos x is −sin x.'],['Not equal, so F is not conservative','A line integral of this F has to be parametrized.']]}},
+{ex:{q:'Which is conservative: ⟨2xy, x² + 2yz, y²⟩ or ⟨xy, yz, zx⟩?',steps:[['First: curl = ⟨2y − 2y, 0 − 0, 2x − 2x⟩ = 0','Components R<sub>y</sub> − Q<sub>z</sub>, P<sub>z</sub> − R<sub>x</sub>, Q<sub>x</sub> − P<sub>y</sub>.'],['Second: curl = ⟨0 − y, 0 − z, 0 − x⟩ = ⟨−y, −z, −x⟩','Not zero.'],['The first is conservative','Its potential is f = x²y + y²z.']]}},
+{try:{q:'Is F = ⟨3x²y, x³ + 2y⟩ conservative?',type:'mc',opts:['Yes','No'],ans:0,sol:['∂P/∂y = 3x²','∂Q/∂x = 3x²','Equal, so <b>yes</b>. A potential is f = x³y + y²']}},
+{h:'3. Finding the potential function'},
+{p:'Once the test passes, find f with ∇f = F. Two methods give the same answer, so use whichever you like.'},
+{sub:'Method A: integrate, then fix the missing part'},
+{ol:['Integrate P with respect to x. Add an unknown function g(y) instead of a constant, because anything that depends only on y disappears when you take ∂/∂x.','Differentiate that result with respect to y and set it equal to Q. Solve for g′(y), then integrate to get g(y).','In 3D, the unknown is g(y, z), and you repeat the comparison with R.']},
+{ex:{q:'Find f for F = ⟨2xy + 3, x² + 4y⟩.',steps:[['f = ∫ (2xy + 3) dx = x²y + 3x + g(y)','Integrate P in x, with g(y) in place of the constant.'],['f<sub>y</sub> = x² + g′(y)','Differentiate in y.'],['x² + g′(y) = x² + 4y, so g′(y) = 4y','Set it equal to Q.'],['g(y) = 2y², so f = x²y + 3x + 2y² + C','Integrate g′.']]}},
+{sub:'Method B: integrate each component and merge'},
+{p:'Integrate P in x, Q in y and R in z separately. Every term of f has to show up in at least one of the three results. Collect each distinct term once. This is the method your practice final solutions use.'},
+{ex:{q:'Find f for F = ⟨y, x + z, y⟩. (Practice final, Set 1.)',steps:[['∫ y dx = xy + …','Integrate P in x.'],['∫ (x + z) dy = xy + yz + …','Integrate Q in y.'],['∫ y dz = yz + …','Integrate R in z.'],['f = xy + yz','Each distinct term once. Check: ∇f = ⟨y, x + z, y⟩.']]}},
+{h:'4. Using it'},
+{ex:{q:'Evaluate ∫<sub>C</sub> F · dr for F = ⟨y, x + z, y⟩ along the segment from (2, 1, 4) to (8, 3, −1).',steps:[['f = y(x + z)','From the example above.'],['f(8, 3, −1) = 3(8 − 1) = 21','End point.'],['f(2, 1, 4) = 1(2 + 4) = 6','Start point.'],['∫ = 21 − 6 = 15','No parametrization needed.']]}},
+{try:{q:'F = ⟨2x + y, x + 2y⟩. Evaluate ∫<sub>C</sub> F · dr along any curve from (1, 0) to (2, 3).',type:'num',ans:18,sol:['Test: ∂P/∂y = 1 = ∂Q/∂x, so F is conservative','f = x² + xy + y²','f(2, 3) = 4 + 6 + 9 = 19 and f(1, 0) = 1','∫ = 19 − 1 = <b>18</b>']}},
+{try:{q:'Evaluate ∮<sub>C</sub> ⟨2xy, x²⟩ · dr, where C is the unit circle, counterclockwise.',type:'num',ans:0,sol:['∂P/∂y = 2x = ∂Q/∂x, so F = ∇(x²y) is conservative','A conservative field around a closed curve gives <b>0</b>']}},
+{try:{q:'F = ⟨yz, xz, xy⟩. Evaluate ∫<sub>C</sub> F · dr along any path from (0, 0, 0) to (1, 2, 3).',type:'num',ans:6,sol:['f = xyz (check: ∇f = ⟨yz, xz, xy⟩)','f(1, 2, 3) − f(0, 0, 0) = <b>6</b>']}},
+{h:'5. The decision steps for any ∫ F · dr'},
+{ol:['Test whether F is conservative. If it is, find f and compute f(end) − f(start), or 0 for a closed curve.','If not, and the curve is closed in the plane, use Green’s theorem (16.4).','If not, and the curve is closed in space, use Stokes’ theorem (16.8).','Otherwise, parametrize (16.2).']}
+]};
+
+/* ---------- final kit page ---------- */
+const KITF=[
+ ['Chapter 16: vector calculus',[
+  ['Vector field','F = ⟨P, Q, R⟩'],['Gradient field','∇f = ⟨f_x, f_y, f_z⟩'],
+  ['Line integral of f','∫_C f ds = ∫ f(r(t)) |r′(t)| dt'],['Work','∫_C F · dr = ∫ F(r(t)) · r′(t) dt = ∫ P dx + Q dy + R dz'],
+  ['Reverse the path','∫ over −C of F · dr = −∫_C F · dr   (∫ f ds does not change)'],
+  ['Conservative test','2D: ∂P/∂y = ∂Q/∂x      3D: curl F = 0'],['Fundamental theorem','∫_C ∇f · dr = f(end) − f(start);  closed curve → 0'],
+  ['Green’s theorem','∮_C P dx + Q dy = ∬_D (∂Q/∂x − ∂P/∂y) dA   (C counterclockwise)'],['Area by Green','A = ∮ x dy = −∮ y dx = ½ ∮ (x dy − y dx)'],
+  ['Curl','curl F = ∇ × F = ⟨R_y − Q_z, P_z − R_x, Q_x − P_y⟩'],['Divergence','div F = ∇ · F = P_x + Q_y + R_z'],
+  ['Identities','curl(∇f) = 0,  div(curl F) = 0,  div(fF) = f div F + F · ∇f'],
+  ['Flux, parametric surface','∬_S F · dS = ∬_D F(r(u, v)) · (r_u × r_v) dA'],['Flux, graph z = g(x, y), upward','∬_S F · dS = ∬_D (−P g_x − Q g_y + R) dA'],
+  ['Surface integral of f','∬_S f dS = ∬_D f(r(u, v)) |r_u × r_v| dA'],
+  ['Stokes’ theorem','∮_C F · dr = ∬_S curl F · dS   (C and S oriented by the right-hand rule)'],['Divergence theorem','∯_S F · dS = ∭_E div F dV   (S closed, outward)'],
+  ['Sphere of radius a','r(φ, θ) = ⟨a sin φ cos θ, a sin φ sin θ, a cos φ⟩,  |r_φ × r_θ| = a² sin φ'],['Cylinder of radius a','r(θ, z) = ⟨a cos θ, a sin θ, z⟩,  |r_θ × r_z| = a']]],
+ ['Chapter 15: multiple integrals',[
+  ['Polar','x = r cos θ, y = r sin θ,  dA = r dr dθ'],['Cylindrical','x = r cos θ, y = r sin θ, z = z,  dV = r dz dr dθ'],
+  ['Spherical','x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ,  dV = ρ² sin φ dρ dφ dθ'],['Volume','V = ∭_E 1 dV'],
+  ['Surface area of z = f(x, y)','A = ∬_D √(f_x² + f_y² + 1) dA'],['Reversing the order','Sketch the region, then read the new limits off the sketch']]],
+ ['Earlier exams',[
+  ['Dot product, angle','a · b = |a||b| cos θ'],['Cross product','a × b ⊥ both;  |a × b| = area of the parallelogram'],
+  ['Plane through P₀ with normal n','a(x − x₀) + b(y − y₀) + c(z − z₀) = 0;  normal from PQ × PR'],['Line','r(t) = r₀ + t v'],
+  ['Distance from a point to a plane','|ax₀ + by₀ + cz₀ + d| / √(a² + b² + c²)'],['Arc length, speed','L = ∫ |r′(t)| dt,  speed = |r′(t)|'],
+  ['Tangent plane','z − z₀ = f_x(x − x₀) + f_y(y − y₀);  for F(x, y, z) = k use the normal ∇F'],['Chain rule','dz/dt = f_x x′(t) + f_y y′(t)'],
+  ['Directional derivative','D_u f = ∇f · u,  |u| = 1;  maximum rate |∇f|'],['Second derivative test','D = f_xx f_yy − f_xy²;  D > 0, f_xx > 0 min;  D > 0, f_xx < 0 max;  D < 0 saddle'],
+  ['Lagrange multipliers','∇f = λ∇g and g = k;  check every solution in f']]]];
+const kitStep=(n,t,d,id)=>`<li><div><b>${t}</b> ${d}</div>${id?`<button class="pchip ${SEC[id]?status(id):'soon'}" ${SEC[id]?`data-act="sec" data-id="${id}"`:'disabled'}>${id}${SEC[id]?'':' coming soon'}</button>`:''}</li>`;
+function renderKit(){return`<div class="sheet lesson2"><div class="eyebrow">Final kit</div><h2>Formulas and the which-tool map</h2>
+ <p class="lead">No notes are allowed, so these are the formulas to know by heart. Start with the map: most chapter 16 problems are solved once you pick the right tool. What’s left is an ordinary double or triple integral.</p>
+ <h3>Which tool?</h3>
+ <div class="toolgrid"><div class="toolcol"><div class="toolh">Line integral ∫<sub>C</sub> F · dr</div><ol class="toolsteps">
+  ${kitStep(1,'Conservative?','Check ∂P/∂y = ∂Q/∂x (2D) or curl F = 0 (3D). If yes: f(end) − f(start), and 0 for a closed curve.','16.3')}
+  ${kitStep(2,'Closed curve in the plane?','Green: ∬ (Q<sub>x</sub> − P<sub>y</sub>) dA.','16.4')}
+  ${kitStep(3,'Closed curve in space?','Stokes: ∬ curl F · dS over any surface it bounds.','16.8')}
+  ${kitStep(4,'Otherwise','Parametrize: ∫ F(r(t)) · r′(t) dt.','16.2')}</ol></div>
+ <div class="toolcol"><div class="toolh">Flux ∬<sub>S</sub> F · dS</div><ol class="toolsteps">
+  ${kitStep(1,'Closed surface?','Divergence theorem: ∭ div F dV, outward.','16.9')}
+  ${kitStep(2,'Integrand is curl F and S has a boundary?','Stokes backwards: ∮ F · dr around the boundary.','16.8')}
+  ${kitStep(3,'Otherwise','Parametrize: ∬ F · (r<sub>u</sub> × r<sub>v</sub>) dA, then check the orientation.','16.7')}</ol></div></div>
+ <figure class="fig"><div data-fig="toolquiz"></div><figcaption>Practice picking the tool. Each problem is the kind of setup the final uses. You don’t have to solve it, only decide how you would.</figcaption></figure>
+ ${KITF.map(([h,rows])=>`<h3>${h}</h3><div class="formulas">${rows.map(f=>`<div class="fx"><span class="fx-l">${f[0]}</span><span class="fx-e">${f[1]}</span></div>`).join('')}</div>`).join('')}
+ </div>`}
+
+/* ---------- home page for the final ---------- */
+const EXAM_AT=new Date('2026-12-18T18:00:00-05:00');
+const CHORDER=['16','15','12','13','14'];
+const PLAN=[
+ {when:'Wed night',what:'Vector fields, line integrals, conservative fields',ids:['16.1','16.2','16.3']},
+ {when:'Thu 9am–12pm',what:'Green’s theorem, curl and divergence, flux, Stokes, the divergence theorem',ids:['16.4','16.5','16.7','16.8','16.9']},
+ {when:'Thu 2–4pm',what:'Review session. Bring the chapter 16 problems you got stuck on.',ids:[]},
+ {when:'Thu 4:30–7pm',what:'Reversing the order of integration, then triple integrals in cylindrical and spherical coordinates',ids:['15.2','15.7']},
+ {when:'Thu 8–10pm',what:'Max/min and Lagrange multipliers, then a quick pass over planes, tangent planes, the chain rule and gradients',ids:['14.7','14.8','12.5','14.4','14.6']},
+ {when:'Fri 10am–12pm',what:'Practice final Set 1, timed, with no notes. Grade it with the solutions and fix every miss.',ids:[]},
+ {when:'Fri afternoon',what:'Practice final Set 2, Part I, then weak spots. Stop by 4, eat, and get to Totman by 5:40.',ids:[]}];
+function countdownText(){const h=(EXAM_AT-Date.now())/36e5;if(h<=0)return'Exam time has passed';const d=Math.floor(h/24);return`${d>0?d+' d ':''}${Math.floor(h%24)} h ${Math.floor((h*60)%60)} min left`}
+setInterval(()=>{const e=document.getElementById('cdown');if(e)e.textContent=countdownText()},30000);
 
 window.addEventListener('resize',()=>{if(curModel)curModel.redraw();curFigs.forEach(f=>{try{f.redraw()}catch(e){}})});
 
