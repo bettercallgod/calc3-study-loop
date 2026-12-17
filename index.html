@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070A">
 <title>MATH 233 Study Loop</title>
-<meta name="claude:search" content="An interactive study site for the MATH 233 multivariable calculus final: vector fields, line integrals, Green’s theorem, curl and divergence, flux, Stokes’ theorem and the divergence theorem. Each section opens with formula cards, then graphs and 3D models with sliders you change to watch the formula respond, worked examples, and practice questions with instant checking. Covers vector fields, line integrals, conservative fields, chapter 12 to 14 review, and a formula kit with a which-tool quiz.">
+<meta name="claude:search" content="An interactive study site for the MATH 233 multivariable calculus final: vector fields, line integrals, Green’s theorem, curl and divergence, flux, Stokes’ theorem, the divergence theorem, reversing the order of integration, and triple integrals in rectangular, cylindrical and spherical coordinates. Each section opens with formula cards, then graphs and 3D models with sliders you change to watch the formula respond, worked examples, and practice questions with instant checking. Covers vector fields, line integrals, conservative fields, chapter 12 to 14 review, and a formula kit with a which-tool quiz.">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
@@ -172,7 +172,8 @@ sup{font-size:.72em;line-height:0}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .mlbl{font-size:12px;color:var(--muted);font-family:var(--f-mono);margin-bottom:4px}
 .mctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:12px}
-.msl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);flex:1 1 220px;min-width:0}
+.msl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);flex:1 1 300px;min-width:0}
+.msl span{white-space:nowrap}
 .msl input{flex:1;min-width:0;accent-color:var(--accent)}
 .msl output{font-family:var(--f-mono);color:var(--ink);min-width:58px;font-variant-numeric:tabular-nums}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -1077,6 +1078,105 @@ NEWSECS.push(
  ideas:['Divergence theorem: ∯_S F · dS = ∭_E div F dV for a closed surface, outward.','Use spherical coordinates for spheres, cylindrical for cylinders, rectangular for boxes.','div F = 0 means zero flux through every closed surface.','For an open surface, close it with a lid and subtract the lid’s flux.'],
  fx:[['Divergence theorem','∯_S F · dS = ∭_E div F dV'],['Spherical dV','ρ² sin φ dρ dφ dθ'],['Cylindrical dV','r dz dr dθ']]}});
 
+/* ---------- 15.2, 15.6, 15.7, 15.8 generators ---------- */
+const cln=v=>{const r=Math.round(v*1e9)/1e9;return r===0?0:r};
+const powS=(v,e)=>e===0?'1':e===1?v:v+'<sup>'+e+'</sup>';
+const ANG=[[0,'0'],[Math.PI/6,'π/6'],[Math.PI/4,'π/4'],[Math.PI/3,'π/3'],[Math.PI/2,'π/2'],[2*Math.PI/3,'2π/3'],[Math.PI,'π'],[3*Math.PI/2,'3π/2']];
+const REV=[
+ {s:'∫<sub>0</sub><sup>1</sup>∫<sub>x²</sub><sup>x</sup> f dy dx',split:false,why:'y runs from 0 to 1 and x from y to √y: one integral'},
+ {s:'∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>x</sup> f dy dx',split:false,why:'y runs from 0 to 2 and x from y to 2: one integral'},
+ {s:'∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>4 − x²</sup> f dy dx',split:false,why:'y runs from 0 to 4 and x from 0 to √(4 − y): one integral'},
+ {s:'∫<sub>0</sub><sup>2</sup>∫<sub>x/2</sub><sup>1</sup> f dy dx',split:false,why:'y runs from 0 to 1 and x from 0 to 2y: one integral'},
+ {s:'∫<sub>0</sub><sup>1</sup>∫<sub>y</sub><sup>1</sup> f dx dy',split:false,why:'x runs from 0 to 1 and y from 0 to x: one integral'},
+ {s:'∫<sub>0</sub><sup>1</sup>∫<sub>x</sub><sup>2 − x</sup> f dy dx',split:true,why:'the left edge is x = 0, but the right edge changes from x = y to x = 2 − y at y = 1'},
+ {s:'∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>2 − y</sup> f dx dy',split:true,why:'the top edge changes from y = 1 to y = 2 − x at x = 1'},
+ {s:'∫<sub>0</sub><sup>1</sup>∫<sub>y²</sub><sup>2 − y</sup> f dx dy',split:true,why:'the top edge changes from y = √x to y = 2 − x at x = 1'},
+ {s:'∫<sub>0</sub><sup>2</sup>∫<sub>y/2</sub><sup>3 − y</sup> f dx dy',split:true,why:'the top edge changes from y = 2x to y = 3 − x at x = 1'}];
+G.s152=[
+()=>{const a=rint(1,3),p=rint(-3,4),q=rint(-3,4)||1,ans=Rq((2*p+q)*a**3,6);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup> ('+polyS([PT(p,{x:1}),PT(q,{y:1})])+') dy dx')}.`,hint:'Do the inner integral in y, treating x as a constant. The upper limit x then goes into the result.',
+ sol:[`Inner: ∫<sub>0</sub><sup>x</sup> (${polyS([PT(p,{x:1}),PT(q,{y:1})])}) dy = ${N(p)}x · x + ${N(q)} x²/2 = (${fr(2*p+q,2)}) x²`,`Outer: ∫<sub>0</sub><sup>${a}</sup> ${fr(2*p+q,2)} x² dx = ${fr(2*p+q,2)} · ${a**3}/3`,`= <b>${Rs(ans)}</b>`]}},
+()=>{const a=rint(1,4),O=[`∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>y</sup> f dx dy`,`∫<sub>0</sub><sup>${a}</sup>∫<sub>y</sub><sup>${a}</sup> f dx dy`,`∫<sub>0</sub><sup>y</sup>∫<sub>0</sub><sup>${a}</sup> f dx dy`,`∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a}</sup> f dx dy`];
+ return{type:'mc',...mc(O,O[0]),prompt:`Reverse the order of integration: ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>x</sub><sup>'+a+'</sup> f(x, y) dy dx')}.`,hint:'Sketch the region: for each x, y goes from the line y = x up to y = '+a+'. Now read it with horizontal slices.',
+ sol:[`Region: 0 ≤ x ≤ ${a}, x ≤ y ≤ ${a}, the triangle above the line y = x`,`Horizontal slice at height y: x runs from 0 to the line x = y`,`Answer: <b>∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>y</sup> f dx dy</b>`]}},
+()=>{if(Math.random()<0.5){const k=rint(1,6);return{type:'num',ans:k*(Math.E-1)/2,prompt:`Evaluate ${m('∫<sub>0</sub><sup>1</sup>∫<sub>y</sub><sup>1</sup> '+cR(k)+'e<sup>x²</sup> dx dy')} by reversing the order.`,hint:'e^{x²} has no elementary antiderivative in x. Reverse so that dy is inside: then you get an extra factor of x.',
+  sol:['Region: 0 ≤ y ≤ 1, y ≤ x ≤ 1, which is the same as 0 ≤ x ≤ 1, 0 ≤ y ≤ x',`∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>x</sup> ${cR(k)}e<sup>x²</sup> dy dx = ∫<sub>0</sub><sup>1</sup> ${cR(k)}x e<sup>x²</sup> dx`,`= ${fr(k,2)} [e<sup>x²</sup>]<sub>0</sub><sup>1</sup> = <b>${fr(k,2)}(e − 1)</b> ≈ ${Nd(k*(Math.E-1)/2,4)}`]}}
+ const k=rint(1,3)*3;return{type:'num',ans:k/3*Math.sin(1),prompt:`Evaluate ${m('∫<sub>0</sub><sup>1</sup>∫<sub>√y</sub><sup>1</sup> '+k+' cos(x³) dx dy')} by reversing the order.`,hint:'cos(x³) can’t be integrated in x. Reverse: the region is 0 ≤ x ≤ 1, 0 ≤ y ≤ x².',
+  sol:['Region: x from √y to 1 means y ≤ x², so 0 ≤ x ≤ 1, 0 ≤ y ≤ x²',`∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>x²</sup> ${k} cos(x³) dy dx = ∫<sub>0</sub><sup>1</sup> ${k}x² cos(x³) dx`,`u = x³: = ${N(k/3)} sin(1) ≈ <b>${Nd(k/3*Math.sin(1),4)}</b>`]}},
+()=>{const yes=pick(REV.filter(r=>r.split)),no=shuffle(REV.filter(r=>!r.split)).slice(0,3),O=[yes,...no].map(r=>r.s);
+ return{type:'mc',...mc(O,yes.s),prompt:'Which of these integrals would turn into <b>two</b> integrals if you reversed the order of integration?',hint:'Sketch each region and slice it the other way. If one of the new limits changes formula partway across, you need two integrals.',
+ sol:[...[yes,...no].map(r=>`${r.s}: ${r.why}`),`Answer: <b>${yes.s}</b>`]}},
+()=>{const k=rint(1,5),ans=Rq(k**3,6);
+ return{type:'num',ans:Rv(ans),prompt:`Find the area of the region between ${m('y = x²')} and ${m('y = '+cf(k,'x'))}.`,hint:'The curves meet at x = 0 and x = '+k+'. Area = ∫∫ 1 dA, and the top curve is y = '+cf(k,'x')+'.',
+ sol:[`Intersections: x² = ${cf(k,'x')} at x = 0 and x = ${k}`,`∫<sub>0</sub><sup>${k}</sup>∫<sub>x²</sub><sup>${cf(k,'x')}</sup> 1 dy dx = ∫<sub>0</sub><sup>${k}</sup> (${cf(k,'x')} − x²) dx`,`= ${k**3}/2 − ${k**3}/3 = <b>${Rs(ans)}</b>`]}}
+];
+G.s156=[
+()=>{const k=rnz(-3,4),p=rint(1,3),q=rint(1,3),r=rint(1,3),ex=[rint(0,2),rint(0,2),rint(0,1)],ans=Rq(k*p**(ex[0]+1)*q**(ex[1]+1)*r**(ex[2]+1),(ex[0]+1)*(ex[1]+1)*(ex[2]+1));
+ const f=polyS([PT(k,{x:ex[0],y:ex[1],z:ex[2]})]);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∭<sub>B</sub> '+f+' dV')}, where B is the box ${m('0 ≤ x ≤ '+p+', 0 ≤ y ≤ '+q+', 0 ≤ z ≤ '+r)}.`,hint:'On a box with a product integrand, the triple integral splits into three single integrals multiplied together.',
+ sol:[`= ${N(k)} · ∫<sub>0</sub><sup>${p}</sup> ${powS('x',ex[0])} dx · ∫<sub>0</sub><sup>${q}</sup> ${powS('y',ex[1])} dy · ∫<sub>0</sub><sup>${r}</sup> ${powS('z',ex[2])} dz`,`= ${N(k)} · ${fr(p**(ex[0]+1),ex[0]+1)} · ${fr(q**(ex[1]+1),ex[1]+1)} · ${fr(r**(ex[2]+1),ex[2]+1)}`,`= <b>${Rs(ans)}</b>`]}},
+()=>{const a=rint(1,4),b=rint(1,4),c=rint(1,4),ans=Rq(a*b*c,6);
+ return{type:'num',ans:Rv(ans),prompt:`Find the volume of the tetrahedron in the first octant bounded by the coordinate planes and the plane ${m('x/'+a+' + y/'+b+' + z/'+c+' = 1')}.`,hint:'z runs from 0 up to the plane. The shadow in the xy-plane is the triangle under the line x/'+a+' + y/'+b+' = 1.',
+ sol:[`z: 0 to ${c}(1 − x/${a} − y/${b}); y: 0 to ${b}(1 − x/${a}); x: 0 to ${a}`,`Doing the integrals gives abc/6 for any tetrahedron cut off this way`,`= ${a}·${b}·${c}/6 = <b>${Rs(ans)}</b>`]}},
+()=>{const a=rint(1,3),k=rint(1,4),w=pick(['1','x','z']),ans=w==='1'?Rq(k*a**3,6):Rq(k*a**4,24);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∭<sub>E</sub> '+(w==='1'?N(k):cf(k,w))+' dV')}, where E is the tetrahedron ${m('x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ '+a)}.`,hint:w==='1'?'This is '+k+' times the volume, a³/6.':'Set up dz dy dx: z from 0 to '+a+' − x − y. By symmetry ∭ x dV = ∭ z dV.',
+ sol:w==='1'?[`Volume = ${a}³/6 = ${fr(a**3,6)}`,`× ${k} = <b>${Rs(ans)}</b>`]:[`∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a}−x</sup>∫<sub>0</sub><sup>${a}−x−y</sup> ${w} dz dy dx`,`Working it out gives ${a}⁴/24 = ${fr(a**4,24)}`,`× ${k} = <b>${Rs(ans)}</b>`]}},
+()=>{const h=pick([4,9]),s=Math.sqrt(h),O=[`0 ≤ z ≤ ${h} − x² − y²`,`0 ≤ z ≤ ${h}`,`${h} − x² − y² ≤ z ≤ ${h}`,`0 ≤ z ≤ √(${h} − x² − y²)`];
+ return{type:'mc',...mc(O,O[0]),prompt:`E is the solid under ${m('z = '+h+' − x² − y²')} and above ${m('z = 0')}. Setting up ${m('∭<sub>E</sub> f dV')} in the order dz dy dx, what are the z-limits?`,hint:'Stand at a point (x, y) in the shadow and look up: where does the solid start and end?',
+ sol:['The solid starts at the floor z = 0',`and ends at the roof z = ${h} − x² − y²`,`(the shadow is the disk x² + y² ≤ ${h}, radius ${s})`,`Answer: <b>${O[0]}</b>`]}},
+()=>{const a=rint(1,3),k=rint(1,3);if(Math.random()<0.5){const ans=Rq(k*a**3,6);return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>y</sup> '+N(k)+' dz dy dx')}.`,hint:'Inside out: dz first, then dy, then dx.',sol:[`∫<sub>0</sub><sup>y</sup> ${k} dz = ${cf(k,'y')}`,`∫<sub>0</sub><sup>x</sup> ${cf(k,'y')} dy = ${fr(k,2)}x²`,`∫<sub>0</sub><sup>${a}</sup> ${fr(k,2)}x² dx = <b>${Rs(ans)}</b>`]}}
+ const ans=Rq(k*a**3,2);return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>x + y</sup> '+N(k)+' dz dy dx')}.`,hint:'Inside out: dz first, then dy, then dx.',sol:[`∫<sub>0</sub><sup>x+y</sup> ${k} dz = ${N(k)}(x + y)`,`∫<sub>0</sub><sup>x</sup> ${N(k)}(x + y) dy = ${N(k)}(x² + x²/2) = ${fr(3*k,2)}x²`,`∫<sub>0</sub><sup>${a}</sup> ${fr(3*k,2)}x² dx = <b>${Rs(ans)}</b>`]}}
+];
+G.s157=[
+()=>{const r=rint(1,6),[t,ts]=pick(ANG),z=rint(-4,4),ans=[r*Math.cos(t),r*Math.sin(t),z].map(cln);
+ return{type:'vec',ans,prompt:`Convert the cylindrical point ${m('(r, θ, z) = ('+r+', '+ts+', '+z+')')} to rectangular coordinates.`,hint:'x = r cos θ, y = r sin θ, z stays z.',
+ sol:[`x = ${r} cos(${ts}) = ${Nd(ans[0],3)}`,`y = ${r} sin(${ts}) = ${Nd(ans[1],3)}`,`z = ${z}`,`Answer: <b>(${Nd(ans[0],3)}, ${Nd(ans[1],3)}, ${z})</b>`]}},
+()=>{const k=rint(2,5),c=rint(1,5),it=pick([{e:`z = ${k}r`,a:'Cone with vertical axis',w:`z = ${k}√(x² + y²): the height grows in proportion to the distance from the z-axis`},{e:`r = ${c}`,a:'Cylinder with vertical axis',w:`x² + y² = ${c*c}: every point is ${c} from the z-axis`},{e:`z = r²`,a:'Paraboloid',w:'z = x² + y²'},{e:`θ = π/${k}`,a:'Half-plane',w:'all points at one fixed angle, any r ≥ 0 and any z'},{e:`r² + z² = ${c*c}`,a:'Sphere',w:`x² + y² + z² = ${c*c}`}]),O=['Cone with vertical axis','Cylinder with vertical axis','Paraboloid','Half-plane','Sphere'];
+ return{type:'mc',opts:O,ans:O.indexOf(it.a),prompt:`Describe the surface whose equation in cylindrical coordinates is ${m(it.e)}.`,hint:'Replace r with √(x² + y²) (or r² with x² + y²) and recognize the shape.',
+ sol:[it.w,`Answer: <b>${it.a}</b>`]}},
+()=>{if(Math.random()<0.5){const a=rint(1,3),ans=Rq(a**4,2);return{type:'num',ans:RvP(ans),prompt:`Find the volume of the solid under ${m('z = '+a*a+' − x² − y²')} and above ${m('z = 0')}.`,hint:'Cylindrical: z from 0 to '+a*a+' − r², r from 0 to '+a+', and don’t forget the r in r dz dr dθ.',
+  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a*a} − r²</sup> r dz dr dθ`,`= 2π ∫<sub>0</sub><sup>${a}</sup> (${a*a}r − r³) dr = 2π(${fr(a**4,2)} − ${fr(a**4,4)})`,`= <b>${piR(ans)}</b>`]}}
+ const k=rint(1,3),H=k*rint(1,2),ans=Rq(H**3,3*k*k);return{type:'num',ans:RvP(ans),prompt:`Find the volume of the solid inside the cone ${m('z = '+cf(k,'r'))} and below the plane ${m('z = '+H)}.`,hint:'Cylindrical: z from '+cf(k,'r')+' up to '+H+', and the cone meets the plane at r = '+fr(H,k)+'.',
+  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${fr(H,k)}</sup>∫<sub>${cf(k,'r')}</sub><sup>${H}</sup> r dz dr dθ`,`= 2π ∫<sub>0</sub><sup>${fr(H,k)}</sup> (${H}r − ${cf(k,'r²')}) dr`,`= <b>${piR(ans)}</b>`]}},
+()=>{const R=rint(1,3),H=rint(1,4),ans=Rq(H*R**4,2);
+ return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> (x² + y²) dV')}, where E is the cylinder ${m('x² + y² ≤ '+R*R+', 0 ≤ z ≤ '+H)}.`,hint:'x² + y² = r², and dV = r dz dr dθ.',
+ sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup>∫<sub>0</sub><sup>${H}</sup> r² · r dz dr dθ`,`= 2π · ${H} · ${R}⁴/4`,`= <b>${piR(ans)}</b>`]}},
+()=>{const R=rint(1,3),H=rint(1,4),ans=Rq(R*R*H*H,2);
+ return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> z dV')}, where E is the solid cylinder ${m('x² + y² ≤ '+R*R+', 0 ≤ z ≤ '+H)}.`,hint:'In cylindrical coordinates the integral splits: ∫ dθ · ∫ r dr · ∫ z dz.',
+ sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup>∫<sub>0</sub><sup>${H}</sup> z · r dz dr dθ`,`= 2π · ${fr(R*R,2)} · ${fr(H*H,2)}`,`= <b>${piR(ans)}</b>`]}}
+];
+G.s158=[
+()=>{const a=rint(1,3),[p0,ps,c0]=pick([[Math.PI/3,'π/3','½'],[Math.PI/2,'π/2','0'],[Math.PI/4,'π/4','√2/2'],[Math.PI/6,'π/6','√3/2']]),ans=2*Math.PI/3*a**3*(1-Math.cos(p0));
+ return{type:'num',ans,prompt:`Find the volume of the "ice cream cone" ${m('0 ≤ ρ ≤ '+a+', 0 ≤ φ ≤ '+ps)}: inside the sphere of radius ${a} and inside the cone ${m('φ = '+ps)}.`,hint:'∫∫∫ ρ² sin φ dρ dφ dθ. The three integrals separate.',
+ sol:[`∫<sub>0</sub><sup>2π</sup> dθ · ∫<sub>0</sub><sup>${ps}</sup> sin φ dφ · ∫<sub>0</sub><sup>${a}</sup> ρ² dρ`,`= 2π · (1 − cos ${ps}) · ${a**3}/3 = 2π(1 − ${c0}) · ${fr(a**3,3)}`,`≈ <b>${Nd(ans,4)}</b>`]}},
+()=>{const a=rint(1,2);if(Math.random()<0.5){const ans=Rq(4*a**5,5);return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> (x² + y² + z²) dV')}, where E is the ball ${m('x² + y² + z² ≤ '+a*a)}.`,hint:'x² + y² + z² = ρ², and dV = ρ² sin φ dρ dφ dθ.',
+  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>${a}</sup> ρ² · ρ² sin φ dρ dφ dθ`,`= 2π · 2 · ${a**5}/5`,`= <b>${piR(ans)}</b>`]}}
+ const ans=Rq(a**4,4);return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> z dV')}, where E is the upper half of the ball ${m('x² + y² + z² ≤ '+a*a)}.`,hint:'z = ρ cos φ, and the upper half means 0 ≤ φ ≤ π/2.',
+  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>${a}</sup> ρ cos φ · ρ² sin φ dρ dφ dθ`,`= 2π · ∫<sub>0</sub><sup>π/2</sup> sin φ cos φ dφ · ${a**4}/4 = 2π · ½ · ${fr(a**4,4)}`,`= <b>${piR(ans)}</b>`]}},
+()=>{const k=rint(1,3),ans=4*Math.PI*k*(Math.E-1)/3;
+ return{type:'num',ans,prompt:`Evaluate ${m('∭<sub>B</sub> '+cR(k)+'e<sup>(x² + y² + z²)<sup>3/2</sup></sup> dV')}, where B is the unit ball.`,hint:'(x² + y² + z²)^{3/2} = ρ³. Then ρ² dρ is exactly what u = ρ³ needs.',
+ sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> ${cR(k)}e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ`,`ρ-integral: [e<sup>ρ³</sup>/3]<sub>0</sub><sup>1</sup> = (e − 1)/3`,`× 2 × 2π × ${k} = <b>${k===1?'':k}4π(e − 1)/3</b> ≈ ${Nd(ans,4)}`]}},
+()=>{const c=rint(1,4),it=pick([{e:'φ = π/4',a:'Cone',w:'every point makes the same angle π/4 with the positive z-axis'},{e:`ρ = ${c}`,a:'Sphere centered at the origin',w:`every point is ${c} from the origin`},{e:'φ = π/2',a:'The xy-plane',w:'an angle of π/2 from the z-axis means z = 0'},{e:`ρ sin φ = ${c}`,a:'Cylinder',w:`ρ sin φ is r, the distance from the z-axis, so this is x² + y² = ${c*c}`},{e:`ρ = ${2*c} cos φ`,a:'Sphere through the origin',w:`multiply by ρ: x² + y² + z² = ${2*c}z, a sphere of radius ${c} centered at (0, 0, ${c})`}]),O=['Cone','Sphere centered at the origin','The xy-plane','Cylinder','Sphere through the origin'];
+ return{type:'mc',opts:O,ans:O.indexOf(it.a),prompt:`Describe the surface whose equation in spherical coordinates is ${m(it.e)}.`,hint:'ρ is the distance from the origin, φ the angle down from the positive z-axis, and ρ sin φ = r, ρ cos φ = z.',
+ sol:[it.w,`Answer: <b>${it.a}</b>`]}},
+()=>{const rho=rint(1,4)*2,[ph,phs]=pick([[Math.PI/6,'π/6'],[Math.PI/4,'π/4'],[Math.PI/3,'π/3'],[Math.PI/2,'π/2'],[2*Math.PI/3,'2π/3']]),[th,ths]=pick([[0,'0'],[Math.PI/2,'π/2'],[Math.PI,'π'],[Math.PI/4,'π/4']]),ans=[rho*Math.sin(ph)*Math.cos(th),rho*Math.sin(ph)*Math.sin(th),rho*Math.cos(ph)].map(cln);
+ return{type:'vec',ans,prompt:`Convert the spherical point ${m('(ρ, θ, φ) = ('+rho+', '+ths+', '+phs+')')} to rectangular coordinates.`,hint:'x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ.',
+ sol:[`x = ${rho} sin(${phs}) cos(${ths}) = ${Nd(ans[0],3)}`,`y = ${rho} sin(${phs}) sin(${ths}) = ${Nd(ans[1],3)}`,`z = ${rho} cos(${phs}) = ${Nd(ans[2],3)}`]}}
+];
+NEWSECS.push(
+{id:'15.2',title:'Double integrals over regions',blurb:'Type I and II regions, reversing the order',gens:G.s152,L:{
+ ideas:['Type I: x from a to b, y from g₁(x) to g₂(x). Type II: y from c to d, x from h₁(y) to h₂(y).','To reverse the order, sketch the region, then slice it the other way.','If a boundary changes formula partway across, the reversed integral splits into two.','Reverse when the inner integral has no antiderivative, like e^{x²} or cos(x³).'],
+ fx:[['Type I','∫_a^b ∫_{g₁(x)}^{g₂(x)} f dy dx'],['Type II','∫_c^d ∫_{h₁(y)}^{h₂(y)} f dx dy'],['Area','∬_D 1 dA']]}},
+{id:'15.6',title:'Triple integrals',blurb:'Volumes and integrals over solids',gens:G.s156,L:{
+ ideas:['∭_E f dV: z from floor to roof, then the shadow in the xy-plane as a double integral.','On a box with a product integrand, it splits into three single integrals.','Volume = ∭_E 1 dV.','Tetrahedron x/a + y/b + z/c ≤ 1 has volume abc/6.'],
+ fx:[['Type 1 solid','∬_D ∫_{u₁(x,y)}^{u₂(x,y)} f dz dA'],['Volume','∭_E 1 dV'],['Box','∫∫∫ over [a,b]×[c,d]×[r,s]']]}},
+{id:'15.7',title:'Cylindrical coordinates',blurb:'r, θ, z and the extra r',gens:G.s157,L:{
+ ideas:['x = r cos θ, y = r sin θ, z = z, and x² + y² = r².','dV = r dz dr dθ. The extra r is the length stretch of an arc.','z = kr is a cone, r = c a cylinder, z = r² a paraboloid, θ = c a half-plane.','Use it when the solid has circular symmetry around the z-axis.'],
+ fx:[['Conversion','x = r cos θ, y = r sin θ, z = z'],['Volume element','dV = r dz dr dθ'],['Shapes','z = kr cone; r = c cylinder']]}},
+{id:'15.8',title:'Spherical coordinates',blurb:'ρ, φ, θ and ρ² sin φ',gens:G.s158,L:{
+ ideas:['x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ, and ρ² = x² + y² + z².','φ is measured down from the positive z-axis, from 0 to π.','dV = ρ² sin φ dρ dφ dθ.','ρ = c is a sphere, φ = c a cone, ρ sin φ = c a cylinder.'],
+ fx:[['Conversion','x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ'],['Volume element','dV = ρ² sin φ dρ dφ dθ'],['Ice cream cone','V = (2π/3) a³ (1 − cos φ₀)']]}});
+
 SECS.unshift(...NEWSECS);CH['16']='Vector calculus';CH['15']='Multiple integrals';
 const SEC=Object.fromEntries(SECS.map(s=>[s.id,s]));
 const ORDER=SECS.map(s=>s.id);
@@ -1109,7 +1209,7 @@ function renderHome(){
  const secRow=s=>`<div class="row"><span class="num">${s.id}</span><div style="min-width:0"><div class="t">${s.title}</div><div class="d">${s.blurb}</div></div>${chipFor(s.id)}<div class="acts"><button class="btn ghost sm" data-act="sec" data-id="${s.id}">Learn</button><button class="btn sm" data-act="start" data-id="${s.id}">Challenge</button></div></div>`;
  return`<div class="sheet"><div class="eyebrow">MATH 233 final · Friday, December 18 · 6–8pm · Totman Gym</div><h2>Final exam plan</h2>
  <div class="exambar"><span class="chip ok" id="cdown">${countdownText()}</span><span>No notes, no calculators. Arrive 15 to 20 minutes early.</span></div>
- <p class="lead">About half the exam is chapter 16. Triple integrals (15.6 to 15.8) are likely too, because Exam 2 skipped them. The rest comes from the earlier exams. Each chapter 16 section starts with the formulas, then lets you change the numbers in a graph and watch the formula respond.</p>
+ <p class="lead">About half the exam is chapter 16. Triple integrals (15.6 to 15.8) are likely too, because Exam 2 skipped them. The rest comes from the earlier exams. Every chapter 15 and 16 section starts with the formulas, then lets you change the numbers in a graph and watch the formula respond.</p>
  <div class="nextup"><span>Start here</span><b>Formulas and the which-tool map</b><button class="btn sm" data-act="kit">Open the final kit</button></div>
  <h3>Schedule</h3><div class="plan">${PLAN.map(p=>`<div class="row prow"><span class="num">${p.when}</span><div style="min-width:0"><div class="t">${p.what}</div>${p.ids.length?`<div class="pchips">${p.ids.map(id=>SEC[id]?`<button class="pchip ${status(id)}" data-act="sec" data-id="${id}">${id} ${SEC[id].title}</button>`:`<span class="pchip soon">${id} coming soon</span>`).join('')}</div>`:''}</div></div>`).join('')}</div>
  ${CHORDER.filter(c=>SECS.some(s=>s.id.split('.')[0]===c)).map(c=>`<h3>Chapter ${c}: ${CH[c]}</h3><div class="plan">${SECS.filter(s=>s.id.split('.')[0]===c).map(secRow).join('')}</div>`).join('')}
@@ -2053,7 +2153,7 @@ const PLAN=[
  {when:'Wed night',what:'Vector fields, line integrals, conservative fields',ids:['16.1','16.2','16.3']},
  {when:'Thu 9am–12pm',what:'Green’s theorem, curl and divergence, flux, Stokes, the divergence theorem',ids:['16.4','16.5','16.7','16.8','16.9']},
  {when:'Thu 2–4pm',what:'Review session. Bring the chapter 16 problems you got stuck on.',ids:[]},
- {when:'Thu 4:30–7pm',what:'Reversing the order of integration, then triple integrals in cylindrical and spherical coordinates',ids:['15.2','15.7']},
+ {when:'Thu 4:30–7pm',what:'Reversing the order of integration, then triple integrals in cylindrical and spherical coordinates',ids:['15.2','15.6','15.7','15.8']},
  {when:'Thu 8–10pm',what:'Max/min and Lagrange multipliers, then a quick pass over planes, tangent planes, the chain rule and gradients',ids:['14.7','14.8','12.5','14.4','14.6']},
  {when:'Fri 10am–12pm',what:'Practice final Set 1, timed, with no notes. Grade it with the solutions and fix every miss.',ids:[]},
  {when:'Fri afternoon',what:'Practice final Set 2, Part I, then weak spots. Stop by 4, eat, and get to Totman by 5:40.',ids:[]}];
@@ -2268,6 +2368,217 @@ blocks:[
 {h:'3. Open surfaces: close them off'},
 {p:'If the surface is open, add a lid to make it closed, use the divergence theorem, then subtract the flux through the lid. The lid is usually a flat disk, where the flux is easy.'},
 {ex:{q:'Find the flux of F = ⟨x, y, z⟩ upward through the paraboloid z = 4 − x² − y², z ≥ 0, by closing it with the disk at z = 0.',steps:[['Closed surface: paraboloid + disk, outward','The disk’s outward normal points down.'],['∭ 3 dV = 3 × ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> (4 − r²) r dr dθ = 3 × 8π = 24π','div F = 3 times the volume under the paraboloid.'],['Disk: F · ⟨0, 0, −1⟩ = −z = 0 on z = 0','The lid contributes nothing.'],['Paraboloid flux = 24π − 0 = 24π','The same answer as the direct computation in 16.7.']]}}
+]};
+
+/* ---------- chapter 15 figures ---------- */
+function planeBox(cv,Hh,bx){const r=cvs(cv,Hh),pad=26,sx=(r.W-2*pad)/(bx[1]-bx[0]),sy=(r.H-2*pad)/(bx[3]-bx[2]),s=Math.min(sx,sy),cx=r.W/2-s*(bx[0]+bx[1])/2,cy=r.H/2+s*(bx[2]+bx[3])/2;
+ const P=(x,y)=>[cx+s*x,cy-s*y],S=(px,py)=>[(px-cx)/s,-(py-cy)/s],mu=tok('--muted'),gl=tok('--line');
+ for(let k=Math.ceil(bx[0]);k<=Math.floor(bx[1]);k++)ln(r.c,P(k,bx[2]),P(k,bx[3]),gl,1,0.55);for(let k=Math.ceil(bx[2]);k<=Math.floor(bx[3]);k++)ln(r.c,P(bx[0],k),P(bx[1],k),gl,1,0.55);
+ if(bx[2]<=0&&bx[3]>=0)arr(r.c,P(bx[0],0),P(bx[1],0),mu,1.1);if(bx[0]<=0&&bx[1]>=0)arr(r.c,P(0,bx[2]),P(0,bx[3]),mu,1.1);
+ for(let k=Math.ceil(bx[0]);k<=Math.floor(bx[1]);k++)if(k)txt(r.c,String(k),[P(k,0)[0]-3,P(k,0)[1]+15],mu);for(let k=Math.ceil(bx[2]);k<=Math.floor(bx[3]);k++)if(k)txt(r.c,String(k),[P(0,k)[0]-15,P(0,k)[1]+4],mu);
+ return{...r,s,P,S}}
+const RG=[
+ {n:'y = x² to y = x',bx:[-0.3,1.3,-0.3,1.3],I:[{a:0,b:1,lo:x=>x*x,hi:x=>x,ls:'x²',hs:'x'}],II:[{a:0,b:1,lo:y=>y,hi:y=>Math.sqrt(y),ls:'y',hs:'√y'}],
+  sI:'∫<sub>0</sub><sup>1</sup>∫<sub>x²</sub><sup>x</sup> f dy dx',sII:'∫<sub>0</sub><sup>1</sup>∫<sub>y</sub><sup>√y</sup> f dx dy',bd:[[t=>[t,t*t],0,1],[t=>[t,t],0,1]]},
+ {n:'x = y² to x = y + 2',bx:[-0.5,4.5,-1.5,2.5],I:[{a:0,b:1,lo:x=>-Math.sqrt(x),hi:x=>Math.sqrt(x),ls:'−√x',hs:'√x'},{a:1,b:4,lo:x=>x-2,hi:x=>Math.sqrt(x),ls:'x − 2',hs:'√x'}],II:[{a:-1,b:2,lo:y=>y*y,hi:y=>y+2,ls:'y²',hs:'y + 2'}],
+  sI:'∫<sub>0</sub><sup>1</sup>∫<sub>−√x</sub><sup>√x</sup> f dy dx + ∫<sub>1</sub><sup>4</sup>∫<sub>x−2</sub><sup>√x</sup> f dy dx',sII:'∫<sub>−1</sub><sup>2</sup>∫<sub>y²</sub><sup>y+2</sup> f dx dy',bd:[[t=>[t*t,t],-1,2],[t=>[t+2,t],-1,2]]},
+ {n:'Under y = √x, 0 ≤ x ≤ 4',bx:[-0.5,4.5,-0.5,2.5],I:[{a:0,b:4,lo:()=>0,hi:x=>Math.sqrt(x),ls:'0',hs:'√x'}],II:[{a:0,b:2,lo:y=>y*y,hi:()=>4,ls:'y²',hs:'4'}],
+  sI:'∫<sub>0</sub><sup>4</sup>∫<sub>0</sub><sup>√x</sup> f dy dx',sII:'∫<sub>0</sub><sup>2</sup>∫<sub>y²</sub><sup>4</sup> f dx dy',bd:[[t=>[t,Math.sqrt(t)],0,4],[t=>[t,0],0,4],[t=>[4,t],0,2]]},
+ {n:'y = x to y = 2 − x',bx:[-0.4,1.6,-0.3,2.3],I:[{a:0,b:1,lo:x=>x,hi:x=>2-x,ls:'x',hs:'2 − x'}],II:[{a:0,b:1,lo:()=>0,hi:y=>y,ls:'0',hs:'y'},{a:1,b:2,lo:()=>0,hi:y=>2-y,ls:'0',hs:'2 − y'}],
+  sI:'∫<sub>0</sub><sup>1</sup>∫<sub>x</sub><sup>2−x</sup> f dy dx',sII:'∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>y</sup> f dx dy + ∫<sub>1</sub><sup>2</sup>∫<sub>0</sub><sup>2−y</sup> f dx dy',bd:[[t=>[t,t],0,1],[t=>[t,2-t],0,1],[t=>[0,t],0,2]]}];
+const pcsArea=pcs=>pcs.reduce((s,p)=>s+simp(t=>p.hi(t)-p.lo(t),p.a,p.b,200),0);
+FIGS.region2=el=>{const id=fid();let ri=0,o=0;
+ const ui=figShell(el,{controls:segs(id+'-r',RG.map(g=>g.n))+segs(id+'-o',['dy dx: vertical slices','dx dy: horizontal slices'])+slider(id+'-u','Slice position',0,1,0.005,0.4)});ui.cv.classList.add('flat');
+ function redraw(){const g=RG[ri],u=+$(id+'-u').value,pcs=o?g.II:g.I,pl=planeBox(ui.cv,340,g.bx),{c,P}=pl,X=(t,w)=>o?P(w,t):P(t,w);
+  const inside=(x,y)=>g.I.some(p=>x>=p.a&&x<=p.b&&y>=p.lo(x)&&y<=p.hi(x));const st=4;
+  c.save();c.globalAlpha=0.2;c.fillStyle=tok('--accent');for(let px=0;px<pl.W;px+=st)for(let py=0;py<pl.H;py+=st){const q=pl.S(px+st/2,py+st/2);if(inside(q[0],q[1]))c.fillRect(px,py,st,st)}c.restore();
+  pcs.forEach(p=>{for(let k=1;k<12;k++){const t=p.a+(p.b-p.a)*k/12;ln(c,X(t,p.lo(t)),X(t,p.hi(t)),tok('--sky'),1,0.3)}});
+  pcs.slice(0,-1).forEach(p=>ln(c,X(p.b,p.lo(p.b)),X(p.b,p.hi(p.b)),tok('--bad'),2,0.95,[6,5]));
+  g.bd.forEach(([f,a,b])=>{const pts=[];for(let k=0;k<=120;k++)pts.push(P(...f(a+(b-a)*k/120)));pline(c,pts,tok('--hl'),2.4)});
+  $(id+'-u-o').textContent=Nd(u,2);const A=pcs[0].a,B=pcs[pcs.length-1].b,t=A+(B-A)*Math.min(0.999,Math.max(0.001,u)),pc=pcs.find(p=>t>=p.a&&t<=p.b)||pcs[0];
+  const e0=X(t,pc.lo(t)),e1=X(t,pc.hi(t));arrS(c,e0,e1,tok('--hl'),1,3.2,11);dotp(c,e0,tok('--hl'),4.5);dotp(c,e1,tok('--hl'),4.5);
+  const iv=o?'x':'y',ov=o?'y':'x';
+  ui.read.innerHTML=`<span>${o?g.sII:g.sI}</span><span>${pcs.length===1?'one integral':'<b>two integrals</b>: the red dashed line is where a boundary changes formula'}</span><span>at ${ov} = ${Nd(t,2)}: ${iv} runs from ${pc.ls} to ${pc.hs}</span><span>area = ${Nd(pcsArea(pcs),4)} (other order: ${Nd(pcsArea(o?g.I:g.II),4)})</span>`}
+ segBind(id+'-r',k=>{ri=k;redraw()});segBind(id+'-o',k=>{o=k;redraw()});$(id+'-u').oninput=redraw;redraw();return{redraw}};
+
+const SLF=[{n:'z = 4 − x − y',f:(x,y)=>4-x-y},{n:'z = xy',f:(x,y)=>x*y},{n:'z = 1 + y²/2',f:(x,y)=>1+y*y/2}];
+FIGS.slab3d=el=>{const id=fid();let fi=0,o=0;const v={az:0.6,el:0.38};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-f',SLF.map(f=>f.n))+segs(id+'-o',['Slice x = constant (dy inside)','Slice y = constant (dx inside)'])+slider(id+'-u','Slice position',0.02,0.98,0.005,0.55)});
+ function redraw(){const f=SLF[fi].f,u=+$(id+'-u').value;const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/6.4,[1,1,1.7],v),ac=tok('--accent');axes3(c,P,[2.6,2.6,4.3],tok('--muted'));
+  const fl=[P([0,0,0]),P([2,0,0]),P([2,2,0])];polyf(c,fl,ac,0.14);pline(c,[...fl,fl[0]],ac,1.4,0.8);
+  for(let i=1;i<=8;i++){const x=2*i/8,pts=[];for(let k=0;k<=20;k++){const y=x*k/20;pts.push(P([x,y,f(x,y)]))}pline(c,pts,ac,1,0.55)}
+  for(let j=0;j<8;j++){const y=2*j/8,pts=[];for(let k=0;k<=20;k++){const x=y+(2-y)*k/20;pts.push(P([x,y,f(x,y)]))}pline(c,pts,ac,1,0.55)}
+  [[0,0],[2,0],[2,2]].forEach(([x,y])=>ln(c,P([x,y,0]),P([x,y,f(x,y)]),ac,1,0.6));
+  $(id+'-u-o').textContent=Nd(u,2);const s0=2*u,a0=o?s0:0,a1=o?2:s0,pt=w=>o?[w,s0]:[s0,w],pts=[P([...pt(a0),0]),P([...pt(a1),0])];for(let k=0;k<=40;k++){const w=a1+(a0-a1)*k/40;pts.push(P([...pt(w),f(...pt(w))]))}
+  polyf(c,pts,tok('--sky'),0.4);pline(c,[...pts,pts[0]],tok('--sky'),2);
+  const Ax=x=>simp(y=>f(x,y),0,x,60),Ay=y=>simp(x=>f(x,y),y,2,60),area=o?Ay(s0):Ax(s0),Vx=simp(Ax,0,2,60),Vy=simp(Ay,0,2,60);
+  ui.read.innerHTML=`<span>region: 0 ≤ x ≤ 2, 0 ≤ y ≤ x</span><span>${o?`slice y = ${Nd(s0,2)}: x from ${Nd(s0,2)} to 2`:`slice x = ${Nd(s0,2)}: y from 0 to ${Nd(s0,2)}`}</span><span>slice area = ${Nd(area,3)}</span><span>volume = ∫ (slice area) = <b>${Nd(o?Vy:Vx,4)}</b> (other order: ${Nd(o?Vx:Vy,4)})</span>`}
+ segBind(id+'-f',k=>{fi=k;redraw()});segBind(id+'-o',k=>{o=k;redraw()});$(id+'-u').oninput=redraw;drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+const TS=[
+ {n:'Tetrahedron x + y + z ≤ a',xa:()=>0,xb:a=>a,lo:()=>0,hi:(x,a)=>a-x,bot:()=>0,top:(x,y,a)=>a-x-y,s:a=>`∫<sub>0</sub><sup>${Nd(a,2)}</sup>∫<sub>0</sub><sup>${Nd(a,2)} − x</sup>∫<sub>0</sub><sup>${Nd(a,2)} − x − y</sup> f dz dy dx`,bs:'0',ts:'a − x − y',V:a=>a**3/6,Vs:'a³/6'},
+ {n:'Under z = 1 − x², 0 ≤ y ≤ 2',xa:()=>-1,xb:()=>1,lo:()=>0,hi:()=>2,bot:()=>0,top:x=>1-x*x,s:()=>'∫<sub>−1</sub><sup>1</sup>∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>1 − x²</sup> f dz dy dx',bs:'0',ts:'1 − x²',V:()=>8/3,Vs:'8/3'},
+ {n:'Between z = y and z = 2',xa:()=>0,xb:()=>1,lo:()=>0,hi:()=>2,bot:(x,y)=>y,top:()=>2,s:()=>'∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>2</sup>∫<sub>y</sub><sup>2</sup> f dz dy dx',bs:'y',ts:'2',V:()=>2,Vs:'2'}];
+FIGS.tri3d=el=>{const id=fid();let si=0;const v={az:-0.7,el:0.4};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-s',TS.map(t=>t.n))+slider(id+'-a','Size a (tetrahedron)',0.8,2,0.05,1.5)+slider(id+'-u','Stick: x position',0.02,0.98,0.01,0.3)+slider(id+'-w','Stick: y position',0.02,0.98,0.01,0.3)});
+ function redraw(){const T=TS[si],a=+$(id+'-a').value,u=+$(id+'-u').value,w=+$(id+'-w').value;$(id+'-a').closest('label').style.display=si?'none':'';$(id+'-a-o').textContent=Nd(a,2);$(id+'-u-o').textContent=Nd(u,2);$(id+'-w-o').textContent=Nd(w,2);
+  const xa=T.xa(a),xb=T.xb(a),pp=(s,t)=>{const x=xa+(xb-xa)*s,lo=T.lo(x,a),hi=T.hi(x,a),y=lo+(hi-lo)*t;return[x,y]};
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/3.5,[0.7,0.8,0.6],v),ac=tok('--accent');axes3(c,P,[2.3,2.6,2.3],tok('--muted'));
+  const fl=[];for(let k=0;k<=30;k++)fl.push(P([...pp(k/30,0),0]));for(let k=30;k>=0;k--)fl.push(P([...pp(k/30,1),0]));polyf(c,fl,ac,0.12);pline(c,[...fl,fl[0]],ac,1.2,0.7,[4,4]);
+  const surf=(F,al)=>{for(let i=0;i<=6;i++){const p1=[],p2=[];for(let k=0;k<=24;k++){const A=pp(i/6,k/24),B=pp(k/24,i/6);p1.push(P([...A,F(...A,a)]));p2.push(P([...B,F(...B,a)]))}pline(c,p1,ac,1,al);pline(c,p2,ac,1,al)}};
+  surf(T.top,0.6);if(si===2)surf(T.bot,0.35);[[0,0],[1,0],[0,1],[1,1]].forEach(([s,t])=>{const q=pp(s,t);ln(c,P([...q,T.bot(...q,a)]),P([...q,T.top(...q,a)]),ac,1,0.6)});
+  const q=pp(u,w),zb=T.bot(...q,a),zt=T.top(...q,a);if(zb>0)ln(c,P([...q,0]),P([...q,zb]),tok('--muted'),1,0.8,[3,3]);dotp(c,P([...q,0]),tok('--sky'),3.5);
+  ln(c,P([...q,zb]),P([...q,zt]),tok('--hl'),3.4);dotp(c,P([...q,zb]),tok('--hl'),4);dotp(c,P([...q,zt]),tok('--hl'),4);
+  const Vn=simp(s=>{const x=xa+(xb-xa)*s,lo=T.lo(x,a),hi=T.hi(x,a);return simp(y=>T.top(x,y,a)-T.bot(x,y,a),lo,hi,40)*(xb-xa)},0,1,40);
+  ui.read.innerHTML=`<span>${T.s(a)}</span><span>stick at (x, y) = (${Nd(q[0],2)}, ${Nd(q[1],2)}): z from ${T.bs} = ${Nd(zb,2)} to ${T.ts} = ${Nd(zt,2)}</span><span>volume = ${Nd(Vn,4)} (formula ${T.Vs} = ${Nd(T.V(a),4)})</span>`}
+ segBind(id+'-s',k=>{si=k;redraw()});['-a','-u','-w'].forEach(s=>$(id+s).oninput=redraw);drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+const arc3=(P,f,t0,t1,n=40)=>{const pts=[];for(let k=0;k<=n;k++)pts.push(P(f(t0+(t1-t0)*k/n)));return pts};
+FIGS.cylc=el=>{const id=fid();let md=0;const v={az:0.55,el:0.38};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-m',['Coordinate surfaces','Volume element dV'])+slider(id+'-r','r',0.3,1.5,0.01,1)+slider(id+'-t','θ',0,6.28,0.01,0.9)+slider(id+'-z','z',0,1.4,0.01,0.8)});
+ function redraw(){const r=+$(id+'-r').value,t=+$(id+'-t').value,z=+$(id+'-z').value;$(id+'-r-o').textContent=Nd(r,2);$(id+'-t-o').textContent=Nd(t,2);$(id+'-z-o').textContent=Nd(z,2);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/4,[0,0,0.7],v),ac=tok('--accent'),sk=tok('--sky'),hl=tok('--hl');axes3(c,P,[2,2,2],tok('--muted'));
+  if(md===0){[0,z,1.8].forEach((h,i)=>pline(c,arc3(P,a=>[r*Math.cos(a),r*Math.sin(a),h],0,2*Math.PI,72),ac,1,i===1?0.8:0.4));for(let j=0;j<12;j++){const a=j*Math.PI/6;ln(c,P([r*Math.cos(a),r*Math.sin(a),0]),P([r*Math.cos(a),r*Math.sin(a),1.8]),ac,1,0.3)}
+   polyf(c,[P([0,0,0]),P([1.9*Math.cos(t),1.9*Math.sin(t),0]),P([1.9*Math.cos(t),1.9*Math.sin(t),1.8]),P([0,0,1.8])],sk,0.1);
+   pline(c,arc3(P,a=>[1.9*Math.cos(a),1.9*Math.sin(a),z],0,2*Math.PI,72),tok('--lav'),1,0.5,[4,4]);
+   const B=[r*Math.cos(t),r*Math.sin(t),0],Pp=[B[0],B[1],z];ln(c,P([0,0,0]),P(B),sk,2.4);ln(c,P(B),P(Pp),sk,2.4,1,[5,4]);pline(c,arc3(P,a=>[0.35*Math.cos(a),0.35*Math.sin(a),0],0,t,30),tok('--lav'),2);
+   txt(c,'r',P([B[0]/2,B[1]/2,0]).map((q,i)=>q+(i?14:4)),sk,BFONT);txt(c,'θ',P([0.5*Math.cos(t/2),0.5*Math.sin(t/2),0]),tok('--lav'),BFONT);txt(c,'z',P([B[0],B[1],z/2]).map((q,i)=>q+(i?0:8)),sk,BFONT);dotp(c,P(Pp),hl,5);
+   ui.read.innerHTML=`<span>blue cylinder: r = ${Nd(r,2)}; light sheet: the half-plane θ = ${Nd(t,2)}; dashed purple circle: the plane z = ${Nd(z,2)}</span><span>(x, y, z) = (r cos θ, r sin θ, z) = (${Nd(Pp[0],2)}, ${Nd(Pp[1],2)}, ${Nd(z,2)})</span><span>x² + y² = r² = ${Nd(r*r,3)}</span>`}
+  else{const dr=0.3,dt=0.5,dz=0.3,p=(R,T,Z)=>[R*Math.cos(T),R*Math.sin(T),Z];
+   [[r,z],[r+dr,z],[r,z+dz],[r+dr,z+dz]].forEach(([R,Z],i)=>pline(c,arc3(P,a=>p(R,a,Z),t,t+dt,24),i%2?hl:ac,i%2?2.4:1.6));
+   [[t,z],[t+dt,z],[t,z+dz],[t+dt,z+dz]].forEach(([T,Z])=>ln(c,P(p(r,T,Z)),P(p(r+dr,T,Z)),ac,1.6));[[r,t],[r+dr,t],[r,t+dt],[r+dr,t+dt]].forEach(([R,T])=>ln(c,P(p(R,T,z)),P(p(R,T,z+dz)),ac,1.6));
+   const top=[...arc3(P,a=>p(r+dr,a,z+dz),t,t+dt,24),...arc3(P,a=>p(r,a,z+dz),t+dt,t,24)];polyf(c,top,sk,0.3);
+   ln(c,P([0,0,z]),P(p(r,t,z)),tok('--muted'),1,0.7,[4,4]);ln(c,P([0,0,z]),P(p(r,t+dt,z)),tok('--muted'),1,0.7,[4,4]);
+   txt(c,'r dθ',P(p(r+dr+0.12,t+dt/2,z)),hl,BFONT);txt(c,'dr',P(p(r+dr/2,t-0.12,z)),ac,BFONT);txt(c,'dz',P(p(r+dr+0.05,t,z+dz/2)),ac,BFONT);
+   const ex=0.5*((r+dr)**2-r*r)*dt*dz,ap=r*dr*dt*dz,no=dr*dt*dz;
+   ui.read.innerHTML=`<span>the outer edge is an arc of length r dθ, not dθ</span><span>exact volume of the wedge = ${Nd(ex,4)}</span><span>r dr dθ dz = ${Nd(ap,4)}</span><span>without the r: dr dθ dz = ${Nd(no,4)} (wrong)</span>`}}
+ segBind(id+'-m',k=>{md=k;redraw()});['-r','-t','-z'].forEach(s=>$(id+s).oninput=redraw);drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+const CS=[{n:'Inside the cone z = kr, below z = H',rm:(k,H)=>H/k,bot:(r,k)=>k*r,top:(r,k,H)=>H,s:(k,H)=>`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${Nd(H/k,2)}</sup>∫<sub>${Nd(k,2)}r</sub><sup>${Nd(H,2)}</sup> r dz dr dθ`,V:(k,H)=>Math.PI*H**3/(3*k*k),Vs:'πH³/(3k²)'},
+ {n:'Bowl: z = r² up to z = H',rm:(k,H)=>Math.sqrt(H),bot:r=>r*r,top:(r,k,H)=>H,s:(k,H)=>`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${Nd(Math.sqrt(H),2)}</sup>∫<sub>r²</sub><sup>${Nd(H,2)}</sup> r dz dr dθ`,V:(k,H)=>Math.PI*H*H/2,Vs:'πH²/2'},
+ {n:'Between z = r² and z = 2 − r²',rm:()=>1,bot:r=>r*r,top:r=>2-r*r,s:()=>'∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>1</sup>∫<sub>r²</sub><sup>2 − r²</sup> r dz dr dθ',V:()=>Math.PI,Vs:'π'}];
+FIGS.cylsolid=el=>{const id=fid();let si=0;const v={az:0.6,el:0.35};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-s',CS.map(s=>s.n))+slider(id+'-k','Cone slope k',0.5,4,0.1,4)+slider(id+'-h','Height H',0.5,2,0.05,1.6)});
+ function redraw(){const S=CS[si],k=+$(id+'-k').value,Hh=+$(id+'-h').value;$(id+'-k').closest('label').style.display=si===0?'':'none';$(id+'-k-o').textContent=Nd(k,1);$(id+'-h-o').textContent=Nd(Hh,2);$(id+'-h').closest('label').style.display=si===2?'none':'';
+  const rm=S.rm(k,Hh),bot=r=>S.bot(r,k,Hh),top=r=>S.top(r,k,Hh),zmax=Math.max(top(0),top(rm));
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/Math.max(2.4,1.25*Math.max(rm,zmax)+0.5),[0,0,zmax/2],v),ac=tok('--accent');axes3(c,P,[Math.max(1.3,rm+0.4),Math.max(1.3,rm+0.4),zmax+0.5],tok('--muted'));
+  polarMesh3(c,P,(x,y)=>bot(Math.hypot(x,y)),rm,ac);polarMesh3(c,P,(x,y)=>top(Math.hypot(x,y)),rm,tok('--lav'));
+  pline(c,arc3(P,a=>[rm*Math.cos(a),rm*Math.sin(a),bot(rm)],0,2*Math.PI,72),tok('--hl'),2);
+  const rr=rm*0.55,th=0.7,q=[rr*Math.cos(th),rr*Math.sin(th)];ln(c,P([...q,bot(rr)]),P([...q,top(rr)]),tok('--hl'),3.2);dotp(c,P([...q,bot(rr)]),tok('--hl'),4);dotp(c,P([...q,top(rr)]),tok('--hl'),4);
+  const Vn=2*Math.PI*simp(r=>(top(r)-bot(r))*r,0,rm,80);
+  ui.read.innerHTML=`<span>${S.s(k,Hh)}</span><span>blue mesh: the bottom surface; purple: the top</span>`+(si===0?`<span>z = ${Nd(k,1)}r is a cone: the height grows in proportion to the distance from the z-axis</span>`:'')+`<span>volume = ${Nd(Vn,4)} (formula ${S.Vs} = ${Nd(S.V(k,Hh),4)})</span>`}
+ segBind(id+'-s',k=>{si=k;redraw()});['-k','-h'].forEach(s=>$(id+s).oninput=redraw);drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+const sph=(R,f,t)=>[R*Math.sin(f)*Math.cos(t),R*Math.sin(f)*Math.sin(t),R*Math.cos(f)];
+FIGS.sphc=el=>{const id=fid();let md=0;const v={az:0.55,el:0.35};
+ const ui=figShell(el,{drag3d:true,controls:segs(id+'-m',['Coordinate surfaces','Volume element dV'])+slider(id+'-r','ρ',0.3,1.5,0.01,1.2)+slider(id+'-f','φ',0.05,3.09,0.01,0.8)+slider(id+'-t','θ',0,6.28,0.01,0.7)});
+ function redraw(){const R=+$(id+'-r').value,f=+$(id+'-f').value,t=+$(id+'-t').value;$(id+'-r-o').textContent=Nd(R,2);$(id+'-f-o').textContent=Nd(f,2);$(id+'-t-o').textContent=Nd(t,2);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/4.2,[0,0,0],v),ac=tok('--accent'),sk=tok('--sky'),hl=tok('--hl'),lv=tok('--lav');axes3(c,P,[1.9,1.9,1.9],tok('--muted'));
+  if(md===0){for(let i=1;i<6;i++)pline(c,arc3(P,a=>sph(R,i*Math.PI/6,a),0,2*Math.PI,60),ac,1,0.3);for(let j=0;j<12;j++)pline(c,arc3(P,a=>sph(R,a,j*Math.PI/6),0,Math.PI,30),ac,1,0.3);
+   for(let j=0;j<16;j++)ln(c,P([0,0,0]),P(sph(1.8,f,j*Math.PI/8)),lv,1,0.45);pline(c,arc3(P,a=>sph(1.8,f,a),0,2*Math.PI,72),lv,1.2,0.6);
+   polyf(c,[P([0,0,0]),...arc3(P,a=>sph(1.8,a,t),0,Math.PI,30)],sk,0.08);
+   const Pp=sph(R,f,t),B=[Pp[0],Pp[1],0];ln(c,P([0,0,0]),P(Pp),hl,2.6);ln(c,P(Pp),P(B),tok('--muted'),1,0.9,[4,4]);ln(c,P([0,0,0]),P(B),sk,2);
+   pline(c,arc3(P,a=>sph(0.45,a,t),0,f,24),lv,2.2);pline(c,arc3(P,a=>[0.3*Math.cos(a),0.3*Math.sin(a),0],0,t,24),sk,2);
+   txt(c,'ρ',P(sph(R*0.55,f,t)).map((q,i)=>q+(i?-6:8)),hl,BFONT);txt(c,'φ',P(sph(0.6,f/2,t)),lv,BFONT);txt(c,'θ',P([0.42*Math.cos(t/2),0.42*Math.sin(t/2),0]),sk,BFONT);dotp(c,P(Pp),hl,5);
+   ui.read.innerHTML=`<span>blue mesh: the sphere ρ = ${Nd(R,2)}; purple lines: the cone φ = ${Nd(f,2)}${Math.abs(f-Math.PI/2)<0.03?' (flat: the xy-plane)':''}; light sheet: the half-plane θ = ${Nd(t,2)}</span><span>(x, y, z) = (${Nd(Pp[0],2)}, ${Nd(Pp[1],2)}, ${Nd(Pp[2],2)})</span><span>r = ρ sin φ = ${Nd(R*Math.sin(f),3)}, z = ρ cos φ = ${Nd(Pp[2],3)}</span>`}
+  else{const dR=0.3,dF=0.35,dT=0.5;
+   [[R,f],[R+dR,f],[R,f+dF],[R+dR,f+dF]].forEach(([r,F])=>pline(c,arc3(P,a=>sph(r,F,a),t,t+dT,24),r>R?hl:ac,r>R?2.2:1.5));
+   [[R,t],[R+dR,t],[R,t+dT],[R+dR,t+dT]].forEach(([r,T])=>pline(c,arc3(P,a=>sph(r,a,T),f,f+dF,24),r>R?hl:ac,r>R?2.2:1.5));
+   [[f,t],[f+dF,t],[f,t+dT],[f+dF,t+dT]].forEach(([F,T])=>ln(c,P(sph(R,F,T)),P(sph(R+dR,F,T)),ac,1.5));
+   polyf(c,[...arc3(P,a=>sph(R+dR,f,a),t,t+dT,20),...arc3(P,a=>sph(R+dR,a,t+dT),f,f+dF,20),...arc3(P,a=>sph(R+dR,f+dF,a),t+dT,t,20),...arc3(P,a=>sph(R+dR,a,t),f+dF,f,20)],sk,0.28);
+   ln(c,P([0,0,0]),P(sph(R,f,t)),tok('--muted'),1,0.6,[4,4]);
+   txt(c,'ρ dφ',P(sph(R+dR+0.1,f+dF/2,t)),hl,BFONT);txt(c,'ρ sin φ dθ',P(sph(R+dR+0.1,f,t+dT/2)),hl,BFONT);txt(c,'dρ',P(sph(R+dR/2,f,t-0.15)),ac,BFONT);
+   const ex=dT*(Math.cos(f)-Math.cos(f+dF))*((R+dR)**3-R**3)/3,ap=R*R*Math.sin(f)*dR*dF*dT;
+   ui.read.innerHTML=`<span>edges: dρ, ρ dφ, ρ sin φ dθ, and their product is ρ² sin φ dρ dφ dθ</span><span>exact volume of the box = ${Nd(ex,4)}</span><span>ρ² sin φ dρ dφ dθ = ${Nd(ap,4)}</span><span>move φ toward 0: the box gets thinner, because sin φ → 0 near the z-axis</span>`}}
+ segBind(id+'-m',k=>{md=k;redraw()});['-r','-f','-t'].forEach(s=>$(id+s).oninput=redraw);drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+FIGS.sphsolid=el=>{const id=fid();const v={az:0.6,el:0.3};
+ const ui=figShell(el,{drag3d:true,controls:slider(id+'-a','Sphere radius a',0.5,1.5,0.05,1.2)+slider(id+'-f','Cone angle φ₀',0.1,3.14,0.01,1.05)});
+ function redraw(){const a=+$(id+'-a').value,f0=+$(id+'-f').value;$(id+'-a-o').textContent=Nd(a,2);$(id+'-f-o').textContent=Nd(f0,2);
+  const{c,W,H}=cvs(ui.cv,360),P=cam(W,H,Math.min(W,H)/4.2,[0,0,0.2],v),ac=tok('--accent'),lv=tok('--lav');axes3(c,P,[1.8,1.8,1.8],tok('--muted'));
+  for(let i=1;i<=5;i++)pline(c,arc3(P,t=>sph(a,f0*i/5,t),0,2*Math.PI,60),ac,1,0.5);for(let j=0;j<16;j++){const t=j*Math.PI/8;pline(c,arc3(P,f=>sph(a,f,t),0,f0,24),ac,1,0.5);ln(c,P([0,0,0]),P(sph(a,f0,t)),lv,1,0.55)}
+  pline(c,arc3(P,t=>sph(a,f0,t),0,2*Math.PI,72),tok('--hl'),2.2);
+  const V=2*Math.PI/3*a**3*(1-Math.cos(f0)),Vn=2*Math.PI*simp(f=>Math.sin(f)*simp(r=>r*r,0,a,20),0,f0,60);
+  ui.read.innerHTML=`<span>∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${Nd(f0,2)}</sup>∫<sub>0</sub><sup>${Nd(a,2)}</sup> ρ² sin φ dρ dφ dθ</span><span>(2π/3) a³ (1 − cos φ₀) = <b>${Nd(V,4)}</b> (computed numerically: ${Nd(Vn,4)})</span><span>${Math.abs(f0-Math.PI/2)<0.03?'φ₀ = π/2: the upper half of the ball':Math.abs(f0-Math.PI)<0.03?'φ₀ = π: the whole ball, 4πa³/3':'blue: the spherical cap on top; purple: the cone wall'}</span>`}
+ ['-a','-f'].forEach(s=>$(id+s).oninput=redraw);drag(ui.cv,v,redraw);redraw();return{redraw}};
+
+/* ---------- chapter 15 lessons ---------- */
+LESSON2['15.2']={
+lead:'A double integral over a region that isn’t a rectangle needs limits that change. The inner limits are curves, the outer limits are numbers. The exam tests this two ways: setting up or reversing the order, and spotting when reversing splits one integral into two.',
+watch:['Numbers in the inner limits and curves in the outer. It is always the other way around: the outer limits must be constants.','Reversing by swapping the limits. You have to sketch the region and describe it again.','Missing a split. If the boundary you hit changes formula partway across, you need two integrals.','Trying to integrate e<sup>x²</sup> or cos(x³) directly. That signals you should reverse the order.'],
+blocks:[
+{h:'1. The two kinds of regions'},
+{fx:{n:'Type I (vertical slices, dy inside)',f:'∬<sub>D</sub> f dA = ∫<sub>a</sub><sup>b</sup> ∫<sub>g₁(x)</sub><sup>g₂(x)</sup> f(x, y) dy dx',terms:[['a, b','the leftmost and rightmost x of the region (numbers)'],['g₁(x), g₂(x)','the bottom and top curves, written as y = something in x']]}},
+{fx:{n:'Type II (horizontal slices, dx inside)',f:'∬<sub>D</sub> f dA = ∫<sub>c</sub><sup>d</sup> ∫<sub>h₁(y)</sub><sup>h₂(y)</sup> f(x, y) dx dy',terms:[['c, d','the lowest and highest y (numbers)'],['h₁(y), h₂(y)','the left and right curves, written as x = something in y']],note:'Area of D = ∬<sub>D</sub> 1 dA.'}},
+{p:'The inner integral runs along one slice. Its limits say where the slice enters and leaves the region, so they depend on where the slice is. The outer integral sweeps the slice across the whole region, so its limits are fixed numbers.'},
+{fig:'region2',cap:'Pick a region and an order, then slide the white slice across. The readout shows where the slice enters and leaves. In "x = y² to x = y + 2" with vertical slices, the bottom edge changes from y = −√x to y = x − 2 at x = 1, so two integrals are needed. Horizontal slices only need one. "y = x to y = 2 − x" is the opposite. The area is the same in both orders.'},
+{h:'2. How to reverse the order'},
+{ol:['Read the region off the given limits: write the outer range and the two inner curves.','Sketch it. Mark where the curves cross.','Slice it the other way. For each new slice, find which curve it enters through and which it leaves through, solved for the new inner variable.','If the entry or exit curve changes partway, split at that value and write two integrals.']},
+{ex:{q:'Reverse the order: ∫<sub>0</sub><sup>4</sup>∫<sub>0</sub><sup>√x</sup> f dy dx.',steps:[['Region: 0 ≤ x ≤ 4, 0 ≤ y ≤ √x','Under the curve y = √x, above the x-axis.'],['y runs from 0 to √4 = 2','The new outer limits are numbers.'],['A horizontal slice at height y enters at x = y² and leaves at x = 4','y = √x solved for x is x = y².'],['∫<sub>0</sub><sup>2</sup>∫<sub>y²</sub><sup>4</sup> f dx dy','']]}},
+{ex:{q:'Evaluate ∫<sub>0</sub><sup>1</sup>∫<sub>y</sub><sup>1</sup> e<sup>x²</sup> dx dy.',steps:[['e<sup>x²</sup> has no elementary antiderivative in x','So reverse.'],['Region: 0 ≤ y ≤ 1, y ≤ x ≤ 1, the triangle below y = x','As Type I: 0 ≤ x ≤ 1, 0 ≤ y ≤ x.'],['∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>x</sup> e<sup>x²</sup> dy dx = ∫<sub>0</sub><sup>1</sup> x e<sup>x²</sup> dx','The inner integral gives a factor of x.'],['= ½(e − 1)','u = x².']]}},
+{ex:{q:'Does reversing ∫<sub>0</sub><sup>1</sup>∫<sub>x</sub><sup>2 − x</sup> f dy dx produce one integral or two?',steps:[['Region: between y = x and y = 2 − x, for 0 ≤ x ≤ 1','A triangle with corners (0, 0), (1, 1), (0, 2).'],['Horizontal slices: the left edge is always x = 0','The right edge is x = y for y ≤ 1, but x = 2 − y for y ≥ 1.'],['Two integrals: ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>y</sup> f dx dy + ∫<sub>1</sub><sup>2</sup>∫<sub>0</sub><sup>2−y</sup> f dx dy','This is the last region in the figure.']]}},
+{try:{q:'Find the area between y = x² and y = 2x.',type:'num',ans:4/3,sol:['They meet at x = 0 and x = 2, and 2x is on top','∫<sub>0</sub><sup>2</sup> (2x − x²) dx = 4 − 8/3 = <b>4/3</b>']}},
+{try:{q:'Evaluate ∫<sub>0</sub><sup>1</sup>∫<sub>√y</sub><sup>1</sup> 3 cos(x³) dx dy by reversing the order. (Answer as a decimal.)',type:'num',ans:Math.sin(1),sol:['Region: 0 ≤ x ≤ 1, 0 ≤ y ≤ x²','∫<sub>0</sub><sup>1</sup> 3x² cos(x³) dx = sin(1) ≈ <b>0.8415</b>']}},
+{try:{q:'Reversing which integral gives two integrals?',type:'mc',opts:['∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>2 − y</sup> f dx dy','∫<sub>0</sub><sup>1</sup>∫<sub>x²</sub><sup>x</sup> f dy dx','∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>x</sup> f dy dx'],ans:0,sol:['First region: 0 ≤ y ≤ 1, 0 ≤ x ≤ 2 − y. Its top edge is y = 1 for x ≤ 1 and y = 2 − x for x ≥ 1','So it splits into two. The others are one integral each.']}},
+{h:'3. The integral as a volume'},
+{p:'For f ≥ 0, ∬<sub>D</sub> f dA is the volume under the surface z = f(x, y) and above D. The inner integral is the area of one cross-section, and the outer integral adds the cross-sections up. Reversing the order only changes the direction you slice the same solid.'},
+{fig:'slab3d',cap:'The light-blue sheet is one cross-section. Slicing at x = constant, its area is ∫ f dy with y from 0 to x. Slicing at y = constant, it is ∫ f dx with x from y to 2. Slide it across, try both directions, and compare the two volume readouts.'}
+]};
+LESSON2['15.6']={
+lead:'A triple integral adds up f over a solid. To set one up, stand at a point (x, y) in the shadow of the solid and look up: the solid starts on a floor surface and ends on a roof surface. Those are the z-limits. What’s left is a double integral over the shadow, done exactly as in 15.2.',
+watch:['Putting a number on the z-limits when the roof is a surface. The z-limits are usually functions of x and y.','Using the solid’s outline instead of its shadow in the xy-plane for the outer two limits.','Assuming the floor is z = 0. A slanted floor like z = y changes the lower limit.','Forgetting that a box with a product integrand factors into three single integrals.'],
+blocks:[
+{h:'1. The formula'},
+{fx:{n:'Triple integral over a z-simple solid',f:'∭<sub>E</sub> f dV = ∬<sub>D</sub> [ ∫<sub>u₁(x, y)</sub><sup>u₂(x, y)</sup> f(x, y, z) dz ] dA',terms:[['u₁, u₂','the floor and the roof of the solid'],['D','the shadow of E in the xy-plane'],['dV','dz dy dx in some order']],note:'Volume of E = ∭<sub>E</sub> 1 dV = ∬<sub>D</sub> (u₂ − u₁) dA.'}},
+{fx:{n:'Box with a product integrand',f:'∭<sub>[a,b]×[c,d]×[r,s]</sub> g(x)h(y)k(z) dV = ∫<sub>a</sub><sup>b</sup> g dx · ∫<sub>c</sub><sup>d</sup> h dy · ∫<sub>r</sub><sup>s</sup> k dz',terms:[['why','every limit is a constant, so the integrals separate']]}},
+{fig:'tri3d',cap:'The white stick is the inner integral: for the (x, y) you choose with the two sliders, it runs from the floor to the roof. Its dot on the floor (light blue) moves around the dashed shadow region D. In "Between z = y and z = 2" the floor is slanted, so the stick starts at z = y, not at 0. Change the tetrahedron’s size and the volume follows a³/6.'},
+{h:'2. How to set one up'},
+{ol:['Find the floor and roof: which surface is below and which is above. Those are the z-limits.','Find the shadow D: where the floor and roof meet, or where the side walls are, projected onto the xy-plane.','Describe D as Type I or Type II for the outer two limits.','Integrate from the inside out.']},
+{ex:{q:'Find the volume of the tetrahedron bounded by the coordinate planes and x + y + z = 2.',steps:[['Floor z = 0, roof z = 2 − x − y','Solve the plane for z.'],['Shadow: x ≥ 0, y ≥ 0, x + y ≤ 2','Where the roof hits z = 0.'],['∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>2−x</sup> (2 − x − y) dy dx = ∫<sub>0</sub><sup>2</sup> (2 − x)²/2 dx','The inner integral gives (2 − x)² − (2 − x)²/2.'],['= [−(2 − x)³/6]<sub>0</sub><sup>2</sup> = 8/6 = 4/3','This matches a³/6 with a = 2.']]}},
+{ex:{q:'Evaluate ∭<sub>E</sub> z dV, where E is under z = 1 − x², above z = 0, with 0 ≤ y ≤ 2.',steps:[['∫<sub>−1</sub><sup>1</sup>∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>1−x²</sup> z dz dy dx','The shadow is the rectangle −1 ≤ x ≤ 1, 0 ≤ y ≤ 2.'],['Inner: (1 − x²)²/2',''],['× 2 for y: ∫<sub>−1</sub><sup>1</sup> (1 − x²)² dx = ∫ (1 − 2x² + x⁴) dx = 2 − 4/3 + 2/5 = 16/15','']]}},
+{ex:{q:'Evaluate ∭<sub>B</sub> 6xy²z dV over the box 0 ≤ x ≤ 1, 0 ≤ y ≤ 2, 0 ≤ z ≤ 3.',steps:[['6 · ∫<sub>0</sub><sup>1</sup> x dx · ∫<sub>0</sub><sup>2</sup> y² dy · ∫<sub>0</sub><sup>3</sup> z dz','A product on a box factors.'],['= 6 · ½ · 8/3 · 9/2 = 36','']]}},
+{try:{q:'Find the volume of the tetrahedron x/2 + y/3 + z/4 ≤ 1 in the first octant.',type:'num',ans:4,sol:['abc/6 = 2 · 3 · 4/6 = <b>4</b>']}},
+{try:{q:'Evaluate ∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>y</sup> 3 dz dy dx.',type:'num',ans:4,sol:['∫<sub>0</sub><sup>y</sup> 3 dz = 3y','∫<sub>0</sub><sup>x</sup> 3y dy = 3x²/2','∫<sub>0</sub><sup>2</sup> 3x²/2 dx = <b>4</b>']}},
+{try:{q:'In the "Between z = y and z = 2" solid (0 ≤ x ≤ 1, 0 ≤ y ≤ 2), what is the volume?',type:'num',ans:2,sol:['∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>2</sup> (2 − y) dy dx = 1 · (4 − 2) = <b>2</b>']}}
+]};
+LESSON2['15.7']={
+lead:'Cylindrical coordinates are polar coordinates in the xy-plane with z left alone. Use them whenever the solid is round around the z-axis: cylinders, cones, paraboloids. The one thing to remember is the extra r in dV = r dz dr dθ.',
+watch:['Dropping the r in dV.','Thinking z = 4r is a plane. It is a cone: the height is 4 times the distance from the z-axis.','Using r = √(x² + y² + z²). In cylindrical coordinates r ignores z; that formula is spherical ρ.','Forgetting to find where two surfaces meet to get the r-limit.'],
+blocks:[
+{h:'1. The formulas'},
+{fx:{n:'Cylindrical coordinates',f:'x = r cos θ      y = r sin θ      z = z      x² + y² = r²',terms:[['r','the distance from the z-axis (r ≥ 0)'],['θ','the angle in the xy-plane, measured from the positive x-axis'],['z','the same height as in rectangular coordinates']]}},
+{fx:{n:'Volume element',f:'dV = r dz dr dθ',terms:[['r','the stretch factor: an arc of angle dθ at distance r has length r dθ']],note:'∭<sub>E</sub> f dV = ∫<sub>α</sub><sup>β</sup>∫<sub>h₁(θ)</sub><sup>h₂(θ)</sup>∫<sub>u₁(r,θ)</sub><sup>u₂(r,θ)</sup> f(r cos θ, r sin θ, z) r dz dr dθ'}},
+{fig:'cylc',cap:'Coordinate surfaces: hold r fixed and you get a cylinder, hold θ fixed and you get a half-plane, hold z fixed and you get a horizontal plane. The point is where all three meet. Change to "Volume element dV" to see a small wedge: the outer edge is an arc of length r dθ, so its volume is about r dr dθ dz. Leaving out the r gives the wrong number, as the readout shows.'},
+{h:'2. Reading equations as shapes'},
+{tbl:{head:['Equation','In x, y, z','Shape'],rows:[['r = c','x² + y² = c²','cylinder around the z-axis'],['θ = c','y = (tan c) x, one side','half-plane'],['z = kr','z = k√(x² + y²)','cone, opening upward'],['z = r²','z = x² + y²','paraboloid'],['r² + z² = c²','x² + y² + z² = c²','sphere']]}},
+{ex:{q:'Describe the surface z = 4r. (Practice final Set 1 #1.)',steps:[['r = √(x² + y²), so z = 4√(x² + y²)','The height grows in proportion to the distance from the axis.'],['Cross-sections at height z are circles of radius z/4','Straight lines through the origin in every vertical half-plane.'],['A half cone with vertical axis','Set k = 4 in the next figure to see it.']]}},
+{fig:'cylsolid',cap:'Each solid is drawn with its bottom surface (blue) and top surface (purple), and the white stick is the z-integral at one point. With k = 4 the cone is narrow, which is the exam’s z = 4r. Change k and H and compare the computed volume with the formula.'},
+{h:'3. Examples'},
+{ex:{q:'Find the volume inside the cone z = 2r and below z = 4.',steps:[['z from 2r to 4','The floor is the cone and the roof is the plane.'],['They meet where 2r = 4, so r = 2','This gives the r-limit.'],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup>∫<sub>2r</sub><sup>4</sup> r dz dr dθ = 2π ∫<sub>0</sub><sup>2</sup> (4r − 2r²) dr','Don’t forget the r.'],['= 2π(8 − 16/3) = 16π/3','The same as (1/3)πR²h with R = 2, h = 4.']]}},
+{ex:{q:'Evaluate ∭<sub>E</sub> √(x² + y²) dV, where E is the region inside x² + y² = 9 between z = 0 and z = 2.',steps:[['√(x² + y²) = r',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>3</sup>∫<sub>0</sub><sup>2</sup> r · r dz dr dθ','The integrand r times the extra r.'],['= 2π · 9 · 2 = 36π','∫r² dr = 9.']]}},
+{ex:{q:'Find the volume between the paraboloids z = x² + y² and z = 8 − x² − y².',steps:[['In cylindrical: z from r² to 8 − r²',''],['They meet where r² = 8 − r², so r = 2',''],['2π ∫<sub>0</sub><sup>2</sup> (8 − 2r²) r dr = 2π(16 − 8) = 16π','']]}},
+{try:{q:'Convert (r, θ, z) = (4, π/3, −2) to rectangular coordinates. Enter x, y, z.',type:'vec',ans:[2,2*Math.sqrt(3),-2],sol:['x = 4 cos(π/3) = 2','y = 4 sin(π/3) = 2√3 ≈ 3.464','z = −2']}},
+{try:{q:'Find the volume under z = 4 − x² − y² and above z = 0.',type:'num',ans:8*Math.PI,sol:['2π ∫<sub>0</sub><sup>2</sup> (4 − r²) r dr = 2π(8 − 4) = <b>8π</b>']}},
+{try:{q:'In cylindrical coordinates, z = r is a:',type:'mc',opts:['Cone','Plane','Cylinder','Paraboloid'],ans:0,sol:['z = √(x² + y²): a <b>cone</b> with a 45° slope']}}
+]};
+LESSON2['15.8']={
+lead:'Spherical coordinates locate a point by its distance from the origin and two angles. Use them for spheres, balls, and cones with their tip at the origin, like an ice cream cone. The volume element is ρ² sin φ dρ dφ dθ.',
+watch:['Mixing up φ and θ. φ is measured down from the positive z-axis and runs only from 0 to π.','Forgetting ρ² sin φ.','Writing a cone as θ = constant. A cone is φ = constant; θ = constant is a half-plane.','Not converting the integrand: x² + y² + z² = ρ², z = ρ cos φ, x² + y² = ρ² sin² φ.'],
+blocks:[
+{h:'1. The formulas'},
+{fx:{n:'Spherical coordinates',f:'x = ρ sin φ cos θ      y = ρ sin φ sin θ      z = ρ cos φ      ρ² = x² + y² + z²',terms:[['ρ','the distance from the origin (ρ ≥ 0)'],['φ','the angle down from the positive z-axis, 0 ≤ φ ≤ π'],['θ','the same angle as in cylindrical coordinates'],['ρ sin φ','= r, the distance from the z-axis']]}},
+{fx:{n:'Volume element',f:'dV = ρ² sin φ dρ dφ dθ',terms:[['dρ','the radial edge'],['ρ dφ','the edge going down a meridian'],['ρ sin φ dθ','the edge going around a circle of latitude, whose radius is ρ sin φ']],note:'Ice cream cone: 0 ≤ ρ ≤ a, 0 ≤ φ ≤ φ₀ has volume (2π/3)a³(1 − cos φ₀).'}},
+{fig:'sphc',cap:'Hold ρ fixed and you get a sphere. Hold φ fixed and you get a cone: φ near 0 is a thin cone around the positive z-axis, φ = π/2 flattens to the xy-plane, and φ near π points down. Hold θ fixed and you get a half-plane. In "Volume element dV" the three edges are dρ, ρ dφ and ρ sin φ dθ, so the box’s volume is about ρ² sin φ dρ dφ dθ. Move φ toward 0 and watch the box get thinner.'},
+{h:'2. Reading equations as shapes'},
+{tbl:{head:['Equation','Shape'],rows:[['ρ = c','sphere of radius c centered at the origin'],['φ = c (c ≠ π/2)','cone with its tip at the origin'],['φ = π/2','the xy-plane'],['θ = c','half-plane'],['ρ sin φ = c','cylinder of radius c (because ρ sin φ = r)'],['ρ = 2c cos φ','sphere of radius c centered at (0, 0, c)']]}},
+{fig:'sphsolid',cap:'An ice cream cone: inside the sphere of radius a and inside the cone φ = φ₀. The three integrals separate, so the volume is 2π · (1 − cos φ₀) · a³/3. At φ₀ = π/2 you get the upper half of the ball, and at φ₀ = π the whole ball.'},
+{h:'3. Examples'},
+{ex:{q:'Find the volume of the solid above the cone z = √(x² + y²) and below the sphere x² + y² + z² = 4.',steps:[['The cone z = r is φ = π/4','A 45° angle from the z-axis.'],['The sphere is ρ = 2',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/4</sup>∫<sub>0</sub><sup>2</sup> ρ² sin φ dρ dφ dθ = 2π · (1 − √2/2) · 8/3','The integrals separate.'],['= (16π/3)(1 − √2/2) ≈ 4.91','']]}},
+{ex:{q:'Evaluate ∭<sub>B</sub> e<sup>(x² + y² + z²)<sup>3/2</sup></sup> dV over the unit ball.',steps:[['(x² + y² + z²)<sup>3/2</sup> = ρ³',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ','The ρ² from dV is exactly what u = ρ³ needs.'],['= 2π · 2 · (e − 1)/3 = 4π(e − 1)/3','']]}},
+{ex:{q:'Evaluate ∭<sub>E</sub> z dV over the upper half of the ball of radius 2.',steps:[['z = ρ cos φ, 0 ≤ φ ≤ π/2',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>2</sup> ρ³ cos φ sin φ dρ dφ dθ',''],['= 2π · ½ · 4 = 4π','∫ sin φ cos φ dφ from 0 to π/2 is ½, and ∫ρ³ dρ = 4.']]}},
+{try:{q:'Find the volume of the ice cream cone 0 ≤ ρ ≤ 3, 0 ≤ φ ≤ π/3.',type:'num',ans:9*Math.PI,sol:['2π · (1 − cos π/3) · 27/3 = 2π · ½ · 9 = <b>9π</b>']}},
+{try:{q:'Evaluate ∭<sub>B</sub> (x² + y² + z²) dV over the ball of radius 1.',type:'num',ans:4*Math.PI/5,sol:['∫∫∫ ρ⁴ sin φ dρ dφ dθ = 2π · 2 · 1/5 = <b>4π/5</b>']}},
+{try:{q:'In spherical coordinates, ρ sin φ = 3 is a:',type:'mc',opts:['Cylinder','Sphere','Cone','Plane'],ans:0,sol:['ρ sin φ = r, so this is r = 3: a <b>cylinder</b>']}}
 ]};
 
 window.addEventListener('resize',()=>{if(curModel)curModel.redraw();curFigs.forEach(f=>{try{f.redraw()}catch(e){}})});
