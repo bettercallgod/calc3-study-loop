@@ -1210,6 +1210,82 @@ NEWSECS.push(
  ideas:['x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ, and ρ² = x² + y² + z².','φ is measured down from the positive z-axis, from 0 to π.','dV = ρ² sin φ dρ dφ dθ.','ρ = c is a sphere, φ = c a cone, ρ sin φ = c a cylinder.'],
  fx:[['Conversion','x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ'],['Volume element','dV = ρ² sin φ dρ dφ dθ'],['Ice cream cone','V = (2π/3) a³ (1 − cos φ₀)']]}});
 
+/* ---------- 15.3 and 15.5 generators ---------- */
+G.s153=[
+()=>{const R=rint(1,3),k=rint(1,3),ans=Rq(k*R**4,2);
+ return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∬<sub>D</sub> '+(k===1?'':k)+'(x² + y²) dA')}, where D is the disk ${m('x² + y² ≤ '+R*R)}.`,hint:'D is a disk, so use polar: x² + y² = r², dA = r dr dθ.',
+ sol:[`<b>Why polar:</b> D is a disk, so in polar the limits are constants: r from 0 to ${R}, θ from 0 to 2π`,
+  `<b>Convert:</b> x² + y² = r², and dA = r dr dθ (the extra r)`,
+  `∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> ${k===1?'':k}r² · r dr dθ = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> ${k===1?'':k}r³ dr dθ`,
+  `<b>Inner (r):</b> ${k===1?'':k}[r⁴/4]<sub>0</sub><sup>${R}</sup> = ${fr(k*R**4,4)}`,
+  `<b>Outer (θ):</b> nothing depends on θ, so multiply by 2π: ${fr(k*R**4,4)} × 2π`,
+  `= <b>${piR(ans)}</b>`]}},
+()=>{const a=rint(1,3),b=a+rint(1,3),k=rint(1,5),ans=k*(b*b-a*a);
+ return{type:'num',ans:ans*Math.PI,prompt:`Evaluate ${m('∬<sub>D</sub> '+k+' dA')}, where D is the ring ${m(a*a+' ≤ x² + y² ≤ '+b*b)}.`,hint:'A constant integrand: the answer is the constant times the area of D. Or do it in polar with r from '+a+' to '+b+'.',
+ sol:[`<b>Polar limits:</b> the ring is ${a} ≤ r ≤ ${b}, 0 ≤ θ ≤ 2π`,
+  `∫<sub>0</sub><sup>2π</sup>∫<sub>${a}</sub><sup>${b}</sup> ${k} · r dr dθ`,
+  `<b>Inner:</b> ${k}[r²/2]<sub>${a}</sub><sup>${b}</sup> = ${k}(${b*b} − ${a*a})/2 = ${fr(k*(b*b-a*a),2)}`,
+  `<b>Outer:</b> × 2π = ${piS(ans)}`,
+  `Check: ${k} × (area of ring) = ${k} × π(${b}² − ${a}²) = <b>${piS(ans)}</b>`]}},
+()=>{const R=rint(1,3),v=pick(['x','y']),k=rint(1,3),ans=Rq(k*R**3,3);
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∬<sub>D</sub> '+cf(k,v)+' dA')}, where D is the part of the disk ${m('x² + y² ≤ '+R*R)} in the first quadrant.`,hint:'First quadrant: θ from 0 to π/2. '+v+' = r '+(v==='x'?'cos':'sin')+' θ.',
+ sol:[`<b>Polar limits:</b> quarter disk, so 0 ≤ r ≤ ${R} and 0 ≤ θ ≤ π/2`,
+  `<b>Convert:</b> ${v} = r ${v==='x'?'cos':'sin'} θ, dA = r dr dθ`,
+  `∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>${R}</sup> ${k===1?'':k}r ${v==='x'?'cos':'sin'} θ · r dr dθ = ${k===1?'':k}(∫<sub>0</sub><sup>${R}</sup> r² dr)(∫<sub>0</sub><sup>π/2</sup> ${v==='x'?'cos':'sin'} θ dθ)`,
+  `∫<sub>0</sub><sup>${R}</sup> r² dr = ${fr(R**3,3)}; ∫<sub>0</sub><sup>π/2</sup> ${v==='x'?'cos θ dθ = [sin θ]':'sin θ dθ = [−cos θ]'}<sub>0</sub><sup>π/2</sup> = 1`,
+  `= ${k===1?'':k+' × '}${fr(R**3,3)} = <b>${Rs(ans)}</b>`]}},
+()=>{const R=rint(1,2),ans=Math.PI*(1-Math.exp(-R*R));
+ return{type:'num',ans,prompt:`Evaluate ${m('∬<sub>D</sub> e<sup>−(x² + y²)</sup> dA')}, where D is the disk ${m('x² + y² ≤ '+R*R)}.`,hint:'In x and y this has no antiderivative. In polar the extra r makes u = r² work.',
+ sol:[`<b>Convert:</b> −(x² + y²) = −r², dA = r dr dθ, limits 0 ≤ r ≤ ${R}, 0 ≤ θ ≤ 2π`,
+  `∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> e<sup>−r²</sup> r dr dθ`,
+  `<b>Inner:</b> u = r², du = 2r dr, so r dr = du/2: ∫<sub>0</sub><sup>${R*R}</sup> e<sup>−u</sup> du/2 = (1 − e<sup>−${R*R}</sup>)/2`,
+  `<b>Outer:</b> × 2π = π(1 − e<sup>−${R*R}</sup>)`,
+  `≈ <b>${Nd(ans,4)}</b>`]}},
+()=>{const R=rint(1,3),k=rint(1,3),ans=Rq(k*R**3,3);
+ return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∫<sub>−'+R+'</sub><sup>'+R+'</sup>∫<sub>0</sub><sup>√('+R*R+' − x²)</sup> '+(k===1?'':k)+'√(x² + y²) dy dx')} by changing to polar coordinates.`,hint:'y from 0 to √('+R*R+' − x²) is the top half of the circle. So θ goes from 0 to π.',
+ sol:[`<b>Read the region:</b> y ≥ 0 and y ≤ √(${R*R} − x²) means the upper half of the disk of radius ${R}`,
+  `<b>Polar limits:</b> 0 ≤ r ≤ ${R}, 0 ≤ θ ≤ π (upper half only)`,
+  `<b>Convert:</b> √(x² + y²) = r, dy dx = r dr dθ`,
+  `∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>${R}</sup> ${k===1?'':k}r · r dr dθ: inner ${k===1?'':k}[r³/3]<sub>0</sub><sup>${R}</sup> = ${fr(k*R**3,3)}`,
+  `<b>Outer:</b> × π = <b>${piR(ans)}</b>`]}}
+];
+G.s155=[
+()=>{const[p,q]=pick([[2,2],[2,-2],[-2,2],[1,1],[2,1],[-1,2],[0,2]]),R=rint(1,3),val=Math.sqrt(p*p+q*q+1),s=Number.isInteger(val)?String(val):'√'+(p*p+q*q+1);
+ return{type:'num',ans:val*Math.PI*R*R,prompt:`Find the surface area of the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(3,{})]))} above the disk ${m('x² + y² ≤ '+R*R)}.`,hint:'A(S) = ∬ √(f_x² + f_y² + 1) dA. For a plane the root is a constant, so multiply it by the area of D.',
+ sol:[`<b>Partials:</b> f<sub>x</sub> = ${N(p)}, f<sub>y</sub> = ${N(q)}`,
+  `<b>Stretch factor:</b> √(f<sub>x</sub>² + f<sub>y</sub>² + 1) = √(${p*p} + ${q*q} + 1) = ${s}`,
+  `<b>Constant integrand:</b> ∬<sub>D</sub> k dA = k × (area of D)`,
+  `Area of D = π(${R})² = ${piS(R*R)}`,
+  `A(S) = ${s} × ${piS(R*R)} ≈ <b>${Nd(val*Math.PI*R*R,4)}</b>`]}},
+()=>{const R=rint(1,2),up=Math.random()<0.5,ans=Math.PI/6*((4*R*R+1)**1.5-1);
+ return{type:'num',ans,prompt:up?`Find the surface area of the part of ${m('z = x² + y²')} below ${m('z = '+R*R)}.`:`Find the surface area of the part of ${m('z = '+R*R+' − x² − y²')} above the xy-plane.`,hint:'f_x = ±2x, f_y = ±2y, so the root is √(4x² + 4y² + 1) = √(4r² + 1). D is the disk r ≤ '+R+', so use polar.',
+ sol:[`<b>Partials:</b> f<sub>x</sub> = ${up?'2x':'−2x'}, f<sub>y</sub> = ${up?'2y':'−2y'}`,
+  `<b>Root:</b> √(4x² + 4y² + 1) = √(4r² + 1) (squaring kills the signs)`,
+  `<b>D:</b> ${up?'x² + y² = '+R*R+' where the surface reaches z = '+R*R:R*R+' − x² − y² = 0 where it meets the xy-plane'}, so the disk r ≤ ${R}. Use polar`,
+  `A = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> √(4r² + 1) · r dr dθ`,
+  `<b>Inner:</b> u = 4r² + 1, du = 8r dr, so r dr = du/8: ∫<sub>1</sub><sup>${4*R*R+1}</sup> √u du/8 = [u<sup>3/2</sup>/12]<sub>1</sub><sup>${4*R*R+1}</sup> = (${4*R*R+1}<sup>3/2</sup> − 1)/12`,
+  `<b>Outer:</b> × 2π = π(${4*R*R+1}<sup>3/2</sup> − 1)/6 ≈ <b>${Nd(ans,4)}</b>`]}},
+()=>{const a=rint(1,4),b=rint(1,4),c=rint(1,4),ans=0.5*Math.sqrt(a*a*b*b+b*b*c*c+c*c*a*a);
+ return{type:'num',ans,prompt:`Find the surface area of the part of the plane ${m('x/'+a+' + y/'+b+' + z/'+c+' = 1')} in the first octant.`,hint:'Solve for z: z = '+c+'(1 − x/'+a+' − y/'+b+'). The shadow D is the triangle with legs '+a+' and '+b+'.',
+ sol:[`<b>Solve for z:</b> z = ${c} − ${fr(c,a)}x − ${fr(c,b)}y, so f<sub>x</sub> = −${fr(c,a)}, f<sub>y</sub> = −${fr(c,b)}`,
+  `<b>Root:</b> √(${fr(c*c,a*a)} + ${fr(c*c,b*b)} + 1) ≈ ${Nd(Math.sqrt(c*c/(a*a)+c*c/(b*b)+1),4)}, a constant`,
+  `<b>D:</b> the triangle with corners (0, 0), (${a}, 0), (0, ${b}); its area is ½ · ${a} · ${b} = ${fr(a*b,2)}`,
+  `A = (root) × (area of D) = ${Nd(Math.sqrt(c*c/(a*a)+c*c/(b*b)+1),4)} × ${fr(a*b,2)} ≈ <b>${Nd(ans,4)}</b>`]}},
+()=>{const p=rint(1,3),L=rint(1,3),M=rint(1,3),val=Math.sqrt(p*p+1);
+ return{type:'num',ans:val*L*M,prompt:`Find the surface area of the part of ${m('z = '+cf(p,'x')+' + 5')} above the rectangle ${m('0 ≤ x ≤ '+L+', 0 ≤ y ≤ '+M)}.`,hint:'f_x = '+p+', f_y = 0.',
+ sol:[`<b>Partials:</b> f<sub>x</sub> = ${p}, f<sub>y</sub> = 0`,`<b>Root:</b> √(${p*p} + 0 + 1) = √${p*p+1}`,`<b>Area of D:</b> ${L} × ${M} = ${L*M}`,`A = √${p*p+1} × ${L*M} ≈ <b>${Nd(val*L*M,4)}</b>`]}},
+()=>{const O=['√(f<sub>x</sub>² + f<sub>y</sub>² + 1)','f<sub>x</sub>² + f<sub>y</sub>² + 1','√(f<sub>x</sub> + f<sub>y</sub> + 1)','√(f² + 1)'];
+ return{type:'mc',...mc(O,O[0]),prompt:'The surface area of z = f(x, y) over D is ∬<sub>D</sub> (?) dA. What goes in the integral?',hint:'It comes from the length of the normal ⟨−f_x, −f_y, 1⟩.',
+ sol:['The normal to the graph is ⟨−f<sub>x</sub>, −f<sub>y</sub>, 1⟩','Its length is √(f<sub>x</sub>² + f<sub>y</sub>² + 1): how much a tiny piece of D is stretched when lifted onto the surface','Answer: <b>√(f<sub>x</sub>² + f<sub>y</sub>² + 1)</b>']}}
+];
+NEWSECS.splice(NEWSECS.findIndex(s=>s.id==='15.6'),0,
+{id:'15.3',title:'Double integrals in polar',blurb:'Disks and rings: dA = r dr dθ',gens:G.s153,L:{
+ ideas:['Use polar when D is a disk, ring, or part of one.','x = r cos θ, y = r sin θ, x² + y² = r².','dA = r dr dθ: never forget the r.','Half disk: θ from 0 to π. Quarter: 0 to π/2.'],
+ fx:[['Polar','x = r cos θ, y = r sin θ'],['Area element','dA = r dr dθ'],['Disk radius R','0 ≤ r ≤ R, 0 ≤ θ ≤ 2π']]}},
+{id:'15.5',title:'Surface area',blurb:'∬ √(f_x² + f_y² + 1) dA',gens:G.s155,L:{
+ ideas:['A(S) = ∬_D √(f_x² + f_y² + 1) dA.','For a plane the root is a constant: root × area of D.','For paraboloids, use polar and u = 4r² + 1.'],
+ fx:[['Surface area','∬_D √(f_x² + f_y² + 1) dA'],['Constant','∬_D k dA = k · area(D)']]}});
+
 SECS.unshift(...NEWSECS);CH['16']='Vector calculus';CH['15']='Multiple integrals';
 const SEC=Object.fromEntries(SECS.map(s=>[s.id,s]));
 const ORDER=SECS.map(s=>s.id);
@@ -2186,7 +2262,7 @@ const PLAN=[
  {when:'Wed night',what:'Vector fields, line integrals, conservative fields',ids:['16.1','16.2','16.3']},
  {when:'Thu 9am–12pm',what:'Green’s theorem, curl and divergence, flux, Stokes, the divergence theorem',ids:['16.4','16.5','16.7','16.8','16.9']},
  {when:'Thu 2–4pm',what:'Review session. Bring the chapter 16 problems you got stuck on.',ids:[]},
- {when:'Thu 4:30–7pm',what:'Reversing the order of integration, then triple integrals in cylindrical and spherical coordinates',ids:['15.2','15.6','15.7','15.8']},
+ {when:'Thu 4:30–7pm',what:'Reversing the order of integration, then triple integrals in cylindrical and spherical coordinates',ids:['15.2','15.3','15.5','15.6','15.7','15.8']},
  {when:'Thu 8–10pm',what:'Max/min and Lagrange multipliers, then a quick pass over planes, tangent planes, the chain rule and gradients',ids:['14.7','14.8','12.5','14.4','14.6']},
  {when:'Fri 10am–12pm',what:'Practice final Set 1, timed, with no notes. Grade it with the solutions and fix every miss.',ids:[]},
  {when:'Fri afternoon',what:'Practice final Set 2, Part I, then weak spots. Stop by 4, eat, and get to Totman by 5:40.',ids:[]}];
@@ -2658,6 +2734,62 @@ blocks:[
 {try:{q:'Find the volume of the ice cream cone 0 ≤ ρ ≤ 3, 0 ≤ φ ≤ π/3.',type:'num',ans:9*Math.PI,sol:['2π · (1 − cos π/3) · 27/3 = 2π · ½ · 9 = <b>9π</b>']}},
 {try:{q:'Evaluate ∭<sub>B</sub> (x² + y² + z²) dV over the ball of radius 1.',type:'num',ans:4*Math.PI/5,sol:['∫∫∫ ρ⁴ sin φ dρ dφ dθ = 2π · 2 · 1/5 = <b>4π/5</b>']}},
 {try:{q:'In spherical coordinates, ρ sin φ = 3 is a:',type:'mc',opts:['Cylinder','Sphere','Cone','Plane'],ans:0,sol:['ρ sin φ = r, so this is r = 3: a <b>cylinder</b>']}}
+]};
+
+/* ---------- 15.3 figure ---------- */
+FIGS.polarrect=el=>{const id=fid();const R=3.2;
+ const ui=figShell(el,{controls:slider(id+'-a','Inner radius a',0,2.5,0.05,0.5)+slider(id+'-b','Outer radius b',0.5,3,0.05,2.5)+slider(id+'-t','Angle β (θ from 0 to β)',0.2,6.28,0.01,6.28)+slider(id+'-r','Small piece: r',0.3,2.8,0.01,1.8)});ui.cv.classList.add('flat');
+ function redraw(){let a=+$(id+'-a').value,b=+$(id+'-b').value;if(b<=a+0.05)b=a+0.05;const be=+$(id+'-t').value,r0=Math.min(Math.max(+$(id+'-r').value,a),b-0.3);['a','b','t','r'].forEach(k=>$(id+'-'+k+'-o').textContent=Nd(+$(id+'-'+k).value,2));
+  const pl=plane(ui.cv,340,R),{c,P}=pl,ac=tok('--accent'),hl=tok('--hl'),sk=tok('--sky');
+  for(let k=1;k<=6;k++){const pts=[];for(let i=0;i<=96;i++){const t=2*Math.PI*i/96;pts.push(P(k*0.5*Math.cos(t),k*0.5*Math.sin(t)))}pline(c,pts,tok('--line'),1,0.8)}
+  for(let j=0;j<16;j++){const t=j*Math.PI/8;ln(c,P(0,0),P(3*Math.cos(t),3*Math.sin(t)),tok('--line'),1,0.8)}
+  const reg=[];for(let i=0;i<=80;i++){const t=be*i/80;reg.push(P(b*Math.cos(t),b*Math.sin(t)))}for(let i=80;i>=0;i--){const t=be*i/80;reg.push(P(a*Math.cos(t),a*Math.sin(t)))}
+  polyf(c,reg,ac,0.25);pline(c,[...reg,reg[0]],ac,1.6);
+  const dr=0.3,dt=0.35,t0=Math.min(0.5,be-dt),cell=[];for(let i=0;i<=12;i++){const t=t0+dt*i/12;cell.push(P((r0+dr)*Math.cos(t),(r0+dr)*Math.sin(t)))}for(let i=12;i>=0;i--){const t=t0+dt*i/12;cell.push(P(r0*Math.cos(t),r0*Math.sin(t)))}
+  polyf(c,cell,hl,0.5);pline(c,[...cell,cell[0]],hl,2);
+  txt(c,'r dθ',P((r0+dr+0.35)*Math.cos(t0+dt/2),(r0+dr+0.35)*Math.sin(t0+dt/2)),hl,BFONT);txt(c,'dr',P((r0+dr/2)*Math.cos(t0-0.12),(r0+dr/2)*Math.sin(t0-0.12)),sk,BFONT);
+  const area=0.5*(b*b-a*a)*be;
+  ui.read.innerHTML=`<span>region: ${Nd(a,2)} ≤ r ≤ ${Nd(b,2)}, 0 ≤ θ ≤ ${Nd(be,2)}: constant limits</span><span>white piece: sides dr and r dθ, so its area ≈ r dr dθ = ${Nd(r0*dr*dt,3)} (exact ${Nd(0.5*((r0+dr)**2-r0*r0)*dt,3)})</span><span>move it outward: the same dr and dθ give a bigger piece, because of the r</span><span>area of region = ∫∫ r dr dθ = ½(b² − a²)β = <b>${Nd(area,3)}</b></span>`}
+ ['a','b','t','r'].forEach(k=>$(id+'-'+k).oninput=redraw);redraw();return{redraw}};
+
+/* ---------- 15.3 and 15.5 lessons ---------- */
+LESSON2['15.3']={
+lead:'When the region D is a disk, a ring, or a slice of one, switch to polar. The limits become constants and x² + y² becomes r².',
+watch:['Forgetting the r in dA = r dr dθ.','Using θ from 0 to 2π for a half or quarter disk.','Not converting the integrand: x = r cos θ, y = r sin θ.'],
+blocks:[
+{fx:{n:'Polar double integral',f:'∬<sub>D</sub> f dA = ∫<sub>α</sub><sup>β</sup>∫<sub>a</sub><sup>b</sup> f(r cos θ, r sin θ) r dr dθ',terms:[['x = r cos θ, y = r sin θ','convert the integrand'],['x² + y² = r²','the most common substitution'],['r dr dθ','the area of a tiny polar piece']]}},
+{tbl:{head:['Region','r limits','θ limits'],rows:[['disk radius R','0 to R','0 to 2π'],['ring a ≤ r ≤ b','a to b','0 to 2π'],['upper half disk (y ≥ 0)','0 to R','0 to π'],['first-quadrant quarter disk','0 to R','0 to π/2']]}},
+{fig:'polarrect',cap:'The blue region has constant polar limits. The white piece has sides dr and r dθ, so its area is r dr dθ. Move the “Small piece: r” slider outward and it grows: that’s why the extra r is there.'},
+{ex:{q:'Evaluate ∬<sub>D</sub> (x² + y²) dA, D the disk x² + y² ≤ 4.',steps:[
+ ['Limits: 0 ≤ r ≤ 2, 0 ≤ θ ≤ 2π','A disk of radius 2.'],
+ ['x² + y² = r², dA = r dr dθ','Convert.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> r³ dr dθ','r² times the extra r.'],
+ ['Inner: [r⁴/4]<sub>0</sub><sup>2</sup> = 4','Plug in 2.'],
+ ['Outer: 4 × 2π = 8π','Nothing depends on θ.']]}},
+{ex:{q:'Evaluate ∬<sub>D</sub> e<sup>−(x² + y²)</sup> dA, D the disk x² + y² ≤ 1.',steps:[
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>1</sup> e<sup>−r²</sup> r dr dθ','Convert. Without polar this can’t be done.'],
+ ['u = r², du = 2r dr, so r dr = du/2','The extra r makes the substitution work.'],
+ ['Inner: ∫<sub>0</sub><sup>1</sup> e<sup>−u</sup> du/2 = (1 − e<sup>−1</sup>)/2','r from 0 to 1 means u from 0 to 1.'],
+ ['Outer: × 2π = π(1 − 1/e) ≈ 1.986','']]}},
+{try:{q:'Evaluate ∬<sub>D</sub> 3 dA, D the ring 1 ≤ x² + y² ≤ 4.',type:'num',ans:9*Math.PI,sol:['Limits: 1 ≤ r ≤ 2, 0 ≤ θ ≤ 2π','∫<sub>0</sub><sup>2π</sup>∫<sub>1</sub><sup>2</sup> 3r dr dθ','Inner: 3[r²/2]<sub>1</sub><sup>2</sup> = 3(4 − 1)/2 = 9/2','Outer: × 2π = <b>9π</b>']}}
+]};
+LESSON2['15.5']={
+lead:'Surface area of z = f(x, y) over a region D: integrate the stretch factor √(f<sub>x</sub>² + f<sub>y</sub>² + 1) over D.',
+watch:['Forgetting the +1 under the root.','Integrating over the surface instead of the flat region D.','Not using polar when D is a disk.'],
+blocks:[
+{fx:{n:'Surface area',f:'A(S) = ∬<sub>D</sub> √(f<sub>x</sub>² + f<sub>y</sub>² + 1) dA',terms:[['√(f<sub>x</sub>² + f<sub>y</sub>² + 1)','how much a tiny square of D is stretched when lifted onto the surface (it is the length of the normal ⟨−f<sub>x</sub>, −f<sub>y</sub>, 1⟩)'],['flat surface (f constant)','the root is 1, so the area is just the area of D']],note:'Plane: the root is a constant k, so A = k × area of D.'}},
+{fig:'patch3d',cap:'Keep the graph surface selected. The white patch sits above a dx × dy square in D. Its area is |N| dx dy = √(f<sub>x</sub>² + f<sub>y</sub>² + 1) dx dy, and the readout compares that with the true area. Near the top the surface is flat and the factor is close to 1; on the steep sides it is bigger.'},
+{ex:{q:'Area of the part of the plane z = 2x + 2y + 1 above the disk x² + y² ≤ 4.',steps:[
+ ['f<sub>x</sub> = 2, f<sub>y</sub> = 2','Partials.'],
+ ['√(4 + 4 + 1) = 3','A constant, because it’s a plane.'],
+ ['A = 3 × area of D = 3 × 4π = 12π','∬ k dA = k × area.']]}},
+{ex:{q:'Area of the part of z = x² + y² below z = 4.',steps:[
+ ['f<sub>x</sub> = 2x, f<sub>y</sub> = 2y, root = √(4x² + 4y² + 1) = √(4r² + 1)','Partials, then x² + y² = r².'],
+ ['D: r ≤ 2','The surface reaches z = 4 when r² = 4. A disk, so polar.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup> √(4r² + 1) r dr dθ','Extra r from dA.'],
+ ['u = 4r² + 1, du = 8r dr: ∫<sub>1</sub><sup>17</sup> √u du/8 = (17<sup>3/2</sup> − 1)/12','r from 0 to 2 means u from 1 to 17.'],
+ ['× 2π = π(17√17 − 1)/6 ≈ 36.18','']]}},
+{try:{q:'Area of the part of z = 3x + 5 above the rectangle 0 ≤ x ≤ 2, 0 ≤ y ≤ 1. (Decimal is fine.)',type:'num',ans:2*Math.sqrt(10),sol:['f<sub>x</sub> = 3, f<sub>y</sub> = 0','Root: √(9 + 0 + 1) = √10','A = √10 × 2 = <b>2√10 ≈ 6.325</b>']}}
 ]};
 
 window.addEventListener('resize',()=>{if(curModel)curModel.redraw();curFigs.forEach(f=>{try{f.redraw()}catch(e){}})});
