@@ -1145,38 +1145,68 @@ G.s152=[
 ];
 G.s156=[
 ()=>{const k=rnz(-3,4),p=rint(1,3),q=rint(1,3),r=rint(1,3),ex=[rint(0,2),rint(0,2),rint(0,1)],ans=Rq(k*p**(ex[0]+1)*q**(ex[1]+1)*r**(ex[2]+1),(ex[0]+1)*(ex[1]+1)*(ex[2]+1));
- const f=polyS([PT(k,{x:ex[0],y:ex[1],z:ex[2]})]);
+ const f=polyS([PT(k,{x:ex[0],y:ex[1],z:ex[2]})]),one=(v,e,L)=>`∫<sub>0</sub><sup>${L}</sup> ${powS(v,e)} d${v} = [${v}${e+1>1?'<sup>'+(e+1)+'</sup>':''}${e+1>1?'/'+(e+1):''}]<sub>0</sub><sup>${L}</sup> = ${fr(L**(e+1),e+1)}`;
  return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∭<sub>B</sub> '+f+' dV')}, where B is the box ${m('0 ≤ x ≤ '+p+', 0 ≤ y ≤ '+q+', 0 ≤ z ≤ '+r)}.`,hint:'On a box with a product integrand, the triple integral splits into three single integrals multiplied together.',
- sol:[`= ${N(k)} · ∫<sub>0</sub><sup>${p}</sup> ${powS('x',ex[0])} dx · ∫<sub>0</sub><sup>${q}</sup> ${powS('y',ex[1])} dy · ∫<sub>0</sub><sup>${r}</sup> ${powS('z',ex[2])} dz`,`= ${N(k)} · ${fr(p**(ex[0]+1),ex[0]+1)} · ${fr(q**(ex[1]+1),ex[1]+1)} · ${fr(r**(ex[2]+1),ex[2]+1)}`,`= <b>${Rs(ans)}</b>`]}},
+ sol:[`<b>Why it splits:</b> every limit is a number (it's a box), and the integrand is a product of an x-part, a y-part and a z-part. So the triple integral is the product of three single integrals`,
+  `${f} dV = ${N(k)} · ${powS('x',ex[0])} · ${powS('y',ex[1])} · ${powS('z',ex[2])} dz dy dx`,
+  `<b>x:</b> ${one('x',ex[0],p)}`,`<b>y:</b> ${one('y',ex[1],q)}`,`<b>z:</b> ${one('z',ex[2],r)}`,
+  `<b>Multiply:</b> ${N(k)} · ${fr(p**(ex[0]+1),ex[0]+1)} · ${fr(q**(ex[1]+1),ex[1]+1)} · ${fr(r**(ex[2]+1),ex[2]+1)} = <b>${Rs(ans)}</b>`]}},
 ()=>{const a=rint(1,4),b=rint(1,4),c=rint(1,4),ans=Rq(a*b*c,6);
  return{type:'num',ans:Rv(ans),prompt:`Find the volume of the tetrahedron in the first octant bounded by the coordinate planes and the plane ${m('x/'+a+' + y/'+b+' + z/'+c+' = 1')}.`,hint:'z runs from 0 up to the plane. The shadow in the xy-plane is the triangle under the line x/'+a+' + y/'+b+' = 1.',
- sol:[`z: 0 to ${c}(1 − x/${a} − y/${b}); y: 0 to ${b}(1 − x/${a}); x: 0 to ${a}`,`Doing the integrals gives abc/6 for any tetrahedron cut off this way`,`= ${a}·${b}·${c}/6 = <b>${Rs(ans)}</b>`]}},
+ sol:[`<b>z-limits (floor to roof):</b> floor z = 0. Roof: solve the plane for z: z = ${c}(1 − x/${a} − y/${b})`,
+  `<b>Shadow D:</b> where the roof hits z = 0: x/${a} + y/${b} = 1, so y = ${b}(1 − x/${a}). D is the triangle 0 ≤ x ≤ ${a}, 0 ≤ y ≤ ${b}(1 − x/${a})`,
+  `V = ∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${b}(1 − x/${a})</sup>∫<sub>0</sub><sup>${c}(1 − x/${a} − y/${b})</sup> 1 dz dy dx`,
+  `<b>z:</b> ∫ 1 dz = z, from 0 to the roof: ${c}(1 − x/${a} − y/${b})`,
+  `<b>y:</b> write w = 1 − x/${a} (a constant while integrating in y). ∫<sub>0</sub><sup>${b}w</sup> ${c}(w − y/${b}) dy = ${c}[wy − y²/${2*b}]<sub>0</sub><sup>${b}w</sup> = ${c}(${b}w² − ${b}w²/2) = ${fr(b*c,2)}w²`,
+  `<b>x:</b> ∫<sub>0</sub><sup>${a}</sup> ${fr(b*c,2)}(1 − x/${a})² dx. With u = 1 − x/${a}, dx = −${a} du, and x: 0 → ${a} means u: 1 → 0: = ${fr(b*c,2)} · ${a} ∫<sub>0</sub><sup>1</sup> u² du = ${fr(a*b*c,2)} · ⅓`,
+  `V = ${a}·${b}·${c}/6 = <b>${Rs(ans)}</b> (the general rule: abc/6)`]}},
 ()=>{const a=rint(1,3),k=rint(1,4),w=pick(['1','x','z']),ans=w==='1'?Rq(k*a**3,6):Rq(k*a**4,24);
- return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∭<sub>E</sub> '+(w==='1'?N(k):cf(k,w))+' dV')}, where E is the tetrahedron ${m('x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ '+a)}.`,hint:w==='1'?'This is '+k+' times the volume, a³/6.':'Set up dz dy dx: z from 0 to '+a+' − x − y. By symmetry ∭ x dV = ∭ z dV.',
- sol:w==='1'?[`Volume = ${a}³/6 = ${fr(a**3,6)}`,`× ${k} = <b>${Rs(ans)}</b>`]:[`∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a}−x</sup>∫<sub>0</sub><sup>${a}−x−y</sup> ${w} dz dy dx`,`Working it out gives ${a}⁴/24 = ${fr(a**4,24)}`,`× ${k} = <b>${Rs(ans)}</b>`]}},
+ const head=[`<b>Limits:</b> floor z = 0, roof z = ${a} − x − y. Shadow: the triangle x ≥ 0, y ≥ 0, x + y ≤ ${a}, so y from 0 to ${a} − x and x from 0 to ${a}`];
+ const sol1=[...head,`∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a}−x</sup>∫<sub>0</sub><sup>${a}−x−y</sup> ${k} dz dy dx`,
+  `<b>z:</b> ${k}(${a} − x − y)`,`<b>y:</b> ${k}[(${a} − x)y − y²/2]<sub>0</sub><sup>${a}−x</sup> = ${k}((${a} − x)² − (${a} − x)²/2) = ${fr(k,2)}(${a} − x)²`,
+  `<b>x:</b> ∫<sub>0</sub><sup>${a}</sup> ${fr(k,2)}(${a} − x)² dx = ${fr(k,2)}[−(${a} − x)³/3]<sub>0</sub><sup>${a}</sup> = ${fr(k,2)} · ${a**3}/3`,`= <b>${Rs(ans)}</b>`];
+ const solx=[...head,`∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a}−x</sup>∫<sub>0</sub><sup>${a}−x−y</sup> ${cf(k,'x')} dz dy dx`+(w==='z'?` (<b>symmetry:</b> the tetrahedron looks the same if you swap x and z, so ∭ z dV = ∭ x dV; we compute ∭ x dV)`:''),
+  `<b>z:</b> x doesn't depend on z, so ∫ ${cf(k,'x')} dz = ${cf(k,'x')}(${a} − x − y)`,
+  `<b>y:</b> ${cf(k,'x')}[(${a} − x)y − y²/2]<sub>0</sub><sup>${a}−x</sup> = ${cf(k,'x')}(${a} − x)²/2`,
+  `<b>x:</b> ∫<sub>0</sub><sup>${a}</sup> ${fr(k,2)} x(${a} − x)² dx. Let u = ${a} − x, so x = ${a} − u, dx = −du, and x: 0 → ${a} means u: ${a} → 0`,
+  `= ${fr(k,2)} ∫<sub>0</sub><sup>${a}</sup> (${a} − u)u² du = ${fr(k,2)}[${a}u³/3 − u⁴/4]<sub>0</sub><sup>${a}</sup> = ${fr(k,2)}(${fr(a**4,3)} − ${fr(a**4,4)}) = ${fr(k,2)} · ${fr(a**4,12)}`,`= <b>${Rs(ans)}</b>`];
+ return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∭<sub>E</sub> '+(w==='1'?N(k):cf(k,w))+' dV')}, where E is the tetrahedron ${m('x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ '+a)}.`,hint:'z from 0 to '+a+' − x − y, then y from 0 to '+a+' − x, then x from 0 to '+a+'.',sol:w==='1'?sol1:solx}},
 ()=>{const h=pick([4,9]),s=Math.sqrt(h),O=[`0 ≤ z ≤ ${h} − x² − y²`,`0 ≤ z ≤ ${h}`,`${h} − x² − y² ≤ z ≤ ${h}`,`0 ≤ z ≤ √(${h} − x² − y²)`];
  return{type:'mc',...mc(O,O[0]),prompt:`E is the solid under ${m('z = '+h+' − x² − y²')} and above ${m('z = 0')}. Setting up ${m('∭<sub>E</sub> f dV')} in the order dz dy dx, what are the z-limits?`,hint:'Stand at a point (x, y) in the shadow and look up: where does the solid start and end?',
- sol:['The solid starts at the floor z = 0',`and ends at the roof z = ${h} − x² − y²`,`(the shadow is the disk x² + y² ≤ ${h}, radius ${s})`,`Answer: <b>${O[0]}</b>`]}},
-()=>{const a=rint(1,3),k=rint(1,3);if(Math.random()<0.5){const ans=Rq(k*a**3,6);return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>y</sup> '+N(k)+' dz dy dx')}.`,hint:'Inside out: dz first, then dy, then dx.',sol:[`∫<sub>0</sub><sup>y</sup> ${k} dz = ${cf(k,'y')}`,`∫<sub>0</sub><sup>x</sup> ${cf(k,'y')} dy = ${fr(k,2)}x²`,`∫<sub>0</sub><sup>${a}</sup> ${fr(k,2)}x² dx = <b>${Rs(ans)}</b>`]}}
- const ans=Rq(k*a**3,2);return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>x + y</sup> '+N(k)+' dz dy dx')}.`,hint:'Inside out: dz first, then dy, then dx.',sol:[`∫<sub>0</sub><sup>x+y</sup> ${k} dz = ${N(k)}(x + y)`,`∫<sub>0</sub><sup>x</sup> ${N(k)}(x + y) dy = ${N(k)}(x² + x²/2) = ${fr(3*k,2)}x²`,`∫<sub>0</sub><sup>${a}</sup> ${fr(3*k,2)}x² dx = <b>${Rs(ans)}</b>`]}}
+ sol:['<b>Idea:</b> the z-limits are where a vertical stick through (x, y) enters and leaves the solid','It enters at the floor: z = 0 ("above z = 0")',`It leaves at the roof: z = ${h} − x² − y² ("under the paraboloid")`,`The roof depends on (x, y), so the upper limit is a formula, not a number. (The shadow is the disk x² + y² ≤ ${h}, radius ${s}, which sets the x- and y-limits.)`,`Answer: <b>${O[0]}</b>`]}},
+()=>{const a=rint(1,3),k=rint(1,3);if(Math.random()<0.5){const ans=Rq(k*a**3,6);return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>y</sup> '+N(k)+' dz dy dx')}.`,hint:'Inside out: dz first, then dy, then dx.',sol:[`<b>Work inside out.</b> The innermost integral is dz, with z from 0 to y`,`<b>z:</b> ∫<sub>0</sub><sup>y</sup> ${k} dz = [${k}z]<sub>0</sub><sup>y</sup> = ${cf(k,'y')}`,`<b>y:</b> ∫<sub>0</sub><sup>x</sup> ${cf(k,'y')} dy = [${fr(k,2)}y²]<sub>0</sub><sup>x</sup> = ${fr(k,2)}x²`,`<b>x:</b> ∫<sub>0</sub><sup>${a}</sup> ${fr(k,2)}x² dx = [${fr(k,6)}x³]<sub>0</sub><sup>${a}</sup> = ${fr(k,6)} · ${a**3}`,`= <b>${Rs(ans)}</b>`]}}
+ const ans=Rq(k*a**3,2);return{type:'num',ans:Rv(ans),prompt:`Evaluate ${m('∫<sub>0</sub><sup>'+a+'</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>x + y</sup> '+N(k)+' dz dy dx')}.`,hint:'Inside out: dz first, then dy, then dx.',sol:[`<b>Work inside out.</b> The innermost integral is dz, with z from 0 to x + y`,`<b>z:</b> ∫<sub>0</sub><sup>x+y</sup> ${k} dz = [${k}z]<sub>0</sub><sup>x+y</sup> = ${N(k)}(x + y)`,`<b>y:</b> ∫<sub>0</sub><sup>x</sup> ${N(k)}(x + y) dy = ${N(k)}[xy + y²/2]<sub>0</sub><sup>x</sup> = ${N(k)}(x² + x²/2) = ${fr(3*k,2)}x²`,`<b>x:</b> ∫<sub>0</sub><sup>${a}</sup> ${fr(3*k,2)}x² dx = [${fr(k,2)}x³]<sub>0</sub><sup>${a}</sup> = ${fr(k,2)} · ${a**3}`,`= <b>${Rs(ans)}</b>`]}}
 ];
 G.s157=[
 ()=>{const r=rint(1,6),[t,ts]=pick(ANG),z=rint(-4,4),ans=[r*Math.cos(t),r*Math.sin(t),z].map(cln);
  return{type:'vec',ans,prompt:`Convert the cylindrical point ${m('(r, θ, z) = ('+r+', '+ts+', '+z+')')} to rectangular coordinates.`,hint:'x = r cos θ, y = r sin θ, z stays z.',
- sol:[`x = ${r} cos(${ts}) = ${Nd(ans[0],3)}`,`y = ${r} sin(${ts}) = ${Nd(ans[1],3)}`,`z = ${z}`,`Answer: <b>(${Nd(ans[0],3)}, ${Nd(ans[1],3)}, ${z})</b>`]}},
-()=>{const k=rint(2,5),c=rint(1,5),it=pick([{e:`z = ${k}r`,a:'Cone with vertical axis',w:`z = ${k}√(x² + y²): the height grows in proportion to the distance from the z-axis`},{e:`r = ${c}`,a:'Cylinder with vertical axis',w:`x² + y² = ${c*c}: every point is ${c} from the z-axis`},{e:`z = r²`,a:'Paraboloid',w:'z = x² + y²'},{e:`θ = π/${k}`,a:'Half-plane',w:'all points at one fixed angle, any r ≥ 0 and any z'},{e:`r² + z² = ${c*c}`,a:'Sphere',w:`x² + y² + z² = ${c*c}`}]),O=['Cone with vertical axis','Cylinder with vertical axis','Paraboloid','Half-plane','Sphere'];
+ sol:[`<b>Formulas:</b> x = r cos θ, y = r sin θ, z = z`,`cos(${ts}) = ${Nd(Math.cos(t),4)}, sin(${ts}) = ${Nd(Math.sin(t),4)}`,`x = ${r} · ${Nd(Math.cos(t),4)} = ${Nd(ans[0],3)}`,`y = ${r} · ${Nd(Math.sin(t),4)} = ${Nd(ans[1],3)}`,`z = ${z} (unchanged)`,`Answer: <b>(${Nd(ans[0],3)}, ${Nd(ans[1],3)}, ${z})</b>`]}},
+()=>{const k=rint(2,5),c=rint(1,5),it=pick([{e:`z = ${k}r`,a:'Cone with vertical axis',w:[`r = √(x² + y²), so z = ${k}√(x² + y²)`,`At height z the cross-section is a circle of radius z/${k}: the radius grows in proportion to the height`,'Circles that grow linearly with height make a cone']},{e:`r = ${c}`,a:'Cylinder with vertical axis',w:[`r = √(x² + y²), so x² + y² = ${c*c}`,`Every point is ${c} from the z-axis, at any height`,'That is a cylinder around the z-axis']},{e:`z = r²`,a:'Paraboloid',w:['r² = x² + y², so z = x² + y²','Cross-sections are circles, and the height grows like the radius squared','That is a paraboloid']},{e:`θ = π/${k}`,a:'Half-plane',w:['θ is fixed, but r ≥ 0 and z can be anything','All points at one angle from the x-axis, any distance out, any height','That is a half-plane hinged on the z-axis']},{e:`r² + z² = ${c*c}`,a:'Sphere',w:['r² = x² + y²',`so x² + y² + z² = ${c*c}`,`A sphere of radius ${c} centered at the origin`]}]),O=['Cone with vertical axis','Cylinder with vertical axis','Paraboloid','Half-plane','Sphere'];
  return{type:'mc',opts:O,ans:O.indexOf(it.a),prompt:`Describe the surface whose equation in cylindrical coordinates is ${m(it.e)}.`,hint:'Replace r with √(x² + y²) (or r² with x² + y²) and recognize the shape.',
- sol:[it.w,`Answer: <b>${it.a}</b>`]}},
+ sol:[...it.w,`Answer: <b>${it.a}</b>`]}},
 ()=>{if(Math.random()<0.5){const a=rint(1,3),ans=Rq(a**4,2);return{type:'num',ans:RvP(ans),prompt:`Find the volume of the solid under ${m('z = '+a*a+' − x² − y²')} and above ${m('z = 0')}.`,hint:'Cylindrical: z from 0 to '+a*a+' − r², r from 0 to '+a+', and don’t forget the r in r dz dr dθ.',
-  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a*a} − r²</sup> r dz dr dθ`,`= 2π ∫<sub>0</sub><sup>${a}</sup> (${a*a}r − r³) dr = 2π(${fr(a**4,2)} − ${fr(a**4,4)})`,`= <b>${piR(ans)}</b>`]}}
- const k=rint(1,3),H=k*rint(1,2),ans=Rq(H**3,3*k*k);return{type:'num',ans:RvP(ans),prompt:`Find the volume of the solid inside the cone ${m('z = '+cf(k,'r'))} and below the plane ${m('z = '+H)}.`,hint:'Cylindrical: z from '+cf(k,'r')+' up to '+H+', and the cone meets the plane at r = '+fr(H,k)+'.',
-  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${fr(H,k)}</sup>∫<sub>${cf(k,'r')}</sub><sup>${H}</sup> r dz dr dθ`,`= 2π ∫<sub>0</sub><sup>${fr(H,k)}</sup> (${H}r − ${cf(k,'r²')}) dr`,`= <b>${piR(ans)}</b>`]}},
+  sol:[`<b>Why cylindrical:</b> the surface has x² + y² in it, which is r². So z = ${a*a} − r²`,
+   `<b>z-limits:</b> floor z = 0, roof z = ${a*a} − r²`,
+   `<b>r-limit:</b> the roof meets the floor where ${a*a} − r² = 0, so r = ${a}. Then 0 ≤ r ≤ ${a}, 0 ≤ θ ≤ 2π`,
+   `V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${a}</sup>∫<sub>0</sub><sup>${a*a} − r²</sup> r dz dr dθ (dV = r dz dr dθ)`,
+   `<b>z:</b> r doesn't depend on z, so ∫ r dz = r · (${a*a} − r²) = ${a*a}r − r³`,
+   `<b>r:</b> ∫<sub>0</sub><sup>${a}</sup> (${a*a}r − r³) dr = [${fr(a*a,2)}r² − r⁴/4]<sub>0</sub><sup>${a}</sup> = ${fr(a**4,2)} − ${fr(a**4,4)} = ${fr(a**4,4)}`,
+   `<b>θ:</b> nothing depends on θ, so multiply by 2π: ${fr(a**4,4)} · 2π = <b>${piR(ans)}</b>`]}}
+ const k=rint(1,3),H=k*rint(1,2),R=H/k,ans=Rq(H**3,3*k*k);return{type:'num',ans:RvP(ans),prompt:`Find the volume of the solid inside the cone ${m('z = '+cf(k,'r'))} and below the plane ${m('z = '+H)}.`,hint:'Cylindrical: z from '+cf(k,'r')+' up to '+H+', and the cone meets the plane at r = '+fr(H,k)+'.',
+  sol:[`<b>z-limits:</b> the floor is the cone z = ${cf(k,'r')}, the roof is the plane z = ${H}. (Inside the cone means above it.)`,
+   `<b>r-limit:</b> cone meets plane where ${cf(k,'r')} = ${H}, so r = ${fr(H,k)}. Then 0 ≤ r ≤ ${fr(H,k)}, 0 ≤ θ ≤ 2π`,
+   `V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${fr(H,k)}</sup>∫<sub>${cf(k,'r')}</sub><sup>${H}</sup> r dz dr dθ`,
+   `<b>z:</b> ∫ r dz = r(${H} − ${cf(k,'r')}) = ${cf(H,'r')} − ${cf(k,'r²')}`,
+   `<b>r:</b> ∫<sub>0</sub><sup>${fr(H,k)}</sup> (${cf(H,'r')} − ${cf(k,'r²')}) dr = [${fr(H,2)}r² − ${fr(k,3)}r³]<sub>0</sub><sup>${fr(H,k)}</sup> = ${fr(H**3,2*k*k)} − ${fr(H**3,3*k*k)} = ${fr(H**3,6*k*k)}`,
+   `<b>θ:</b> × 2π = <b>${piR(ans)}</b>`]}},
 ()=>{const R=rint(1,3),H=rint(1,4),ans=Rq(H*R**4,2);
  return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> (x² + y²) dV')}, where E is the cylinder ${m('x² + y² ≤ '+R*R+', 0 ≤ z ≤ '+H)}.`,hint:'x² + y² = r², and dV = r dz dr dθ.',
- sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup>∫<sub>0</sub><sup>${H}</sup> r² · r dz dr dθ`,`= 2π · ${H} · ${R}⁴/4`,`= <b>${piR(ans)}</b>`]}},
+ sol:[`<b>Limits:</b> the cylinder of radius ${R}: 0 ≤ r ≤ ${R}, 0 ≤ θ ≤ 2π, and 0 ≤ z ≤ ${H}`,`<b>Convert:</b> x² + y² = r², and dV = r dz dr dθ`,`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup>∫<sub>0</sub><sup>${H}</sup> r² · r dz dr dθ = ∫∫∫ r³ dz dr dθ`,
+  `All limits are constants, so split: (∫<sub>0</sub><sup>${H}</sup> dz)(∫<sub>0</sub><sup>${R}</sup> r³ dr)(∫<sub>0</sub><sup>2π</sup> dθ)`,`<b>z:</b> ${H}`,`<b>r:</b> [r⁴/4]<sub>0</sub><sup>${R}</sup> = ${fr(R**4,4)}`,`<b>θ:</b> 2π`,`<b>Multiply:</b> ${H} · ${fr(R**4,4)} · 2π = <b>${piR(ans)}</b>`]}},
 ()=>{const R=rint(1,3),H=rint(1,4),ans=Rq(R*R*H*H,2);
  return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> z dV')}, where E is the solid cylinder ${m('x² + y² ≤ '+R*R+', 0 ≤ z ≤ '+H)}.`,hint:'In cylindrical coordinates the integral splits: ∫ dθ · ∫ r dr · ∫ z dz.',
- sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup>∫<sub>0</sub><sup>${H}</sup> z · r dz dr dθ`,`= 2π · ${fr(R*R,2)} · ${fr(H*H,2)}`,`= <b>${piR(ans)}</b>`]}}
+ sol:[`<b>Limits:</b> 0 ≤ r ≤ ${R}, 0 ≤ θ ≤ 2π, 0 ≤ z ≤ ${H}`,`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup>∫<sub>0</sub><sup>${H}</sup> z · r dz dr dθ (z stays z; dV = r dz dr dθ)`,
+  `Constant limits and a product z · r, so split: (∫<sub>0</sub><sup>${H}</sup> z dz)(∫<sub>0</sub><sup>${R}</sup> r dr)(∫<sub>0</sub><sup>2π</sup> dθ)`,`<b>z:</b> [z²/2]<sub>0</sub><sup>${H}</sup> = ${fr(H*H,2)}`,`<b>r:</b> [r²/2]<sub>0</sub><sup>${R}</sup> = ${fr(R*R,2)}`,`<b>θ:</b> 2π`,`<b>Multiply:</b> ${fr(H*H,2)} · ${fr(R*R,2)} · 2π = <b>${piR(ans)}</b>`]}}
 ];
 G.s158=[
 ()=>{const a=rint(1,3),[p0,ps,c0]=pick([[Math.PI/3,'π/3','½'],[Math.PI/2,'π/2','0'],[Math.PI/4,'π/4','√2/2'],[Math.PI/6,'π/6','√3/2']]),ans=2*Math.PI/3*a**3*(1-Math.cos(p0));
@@ -1184,23 +1214,34 @@ G.s158=[
  sol:[`<b>Limits:</b> ρ from 0 to ${a} (inside the sphere), φ from 0 to ${ps} (inside the cone, near the z-axis), θ from 0 to 2π (all the way around)`,
   `V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${ps}</sup>∫<sub>0</sub><sup>${a}</sup> ρ² sin φ dρ dφ dθ (volume = ∭ 1 dV)`,
   `All limits are constants, so do the three integrals separately and multiply`,
-  `ρ: ∫<sub>0</sub><sup>${a}</sup> ρ² dρ = [ρ³/3]<sub>0</sub><sup>${a}</sup> = ${fr(a**3,3)}`,
-  `φ: ∫<sub>0</sub><sup>${ps}</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>${ps}</sup> = −cos(${ps}) + cos 0 = 1 − ${c0}`,
-  `θ: ∫<sub>0</sub><sup>2π</sup> dθ = 2π`,
-  `V = 2π · (1 − ${c0}) · ${fr(a**3,3)} ≈ <b>${Nd(ans,4)}</b>`]}},
+  `<b>ρ:</b> ∫<sub>0</sub><sup>${a}</sup> ρ² dρ = [ρ³/3]<sub>0</sub><sup>${a}</sup> = ${fr(a**3,3)}`,
+  `<b>φ:</b> ∫<sub>0</sub><sup>${ps}</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>${ps}</sup> = −cos(${ps}) + cos 0 = 1 − ${c0}`,
+  `<b>θ:</b> ∫<sub>0</sub><sup>2π</sup> dθ = 2π`,
+  `<b>Multiply:</b> 2π · (1 − ${c0}) · ${fr(a**3,3)} ≈ <b>${Nd(ans,4)}</b>`]}},
 ()=>{const a=rint(1,2);if(Math.random()<0.5){const ans=Rq(4*a**5,5);return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> (x² + y² + z²) dV')}, where E is the ball ${m('x² + y² + z² ≤ '+a*a)}.`,hint:'x² + y² + z² = ρ², and dV = ρ² sin φ dρ dφ dθ.',
-  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>${a}</sup> ρ² · ρ² sin φ dρ dφ dθ`,`= 2π · 2 · ${a**5}/5`,`= <b>${piR(ans)}</b>`]}}
+  sol:[`<b>Limits:</b> the whole ball of radius ${a}: 0 ≤ ρ ≤ ${a}, 0 ≤ φ ≤ π (top to bottom), 0 ≤ θ ≤ 2π`,`<b>Convert:</b> x² + y² + z² = ρ² (ρ is the distance from the origin), and dV = ρ² sin φ dρ dφ dθ`,
+   `∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>${a}</sup> ρ² · ρ² sin φ dρ dφ dθ = ∫∫∫ ρ⁴ sin φ dρ dφ dθ`,`Constant limits, so split into three integrals`,
+   `<b>ρ:</b> ∫<sub>0</sub><sup>${a}</sup> ρ⁴ dρ = [ρ⁵/5]<sub>0</sub><sup>${a}</sup> = ${fr(a**5,5)}`,`<b>φ:</b> ∫<sub>0</sub><sup>π</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>π</sup> = −cos π + cos 0 = 1 + 1 = 2`,`<b>θ:</b> 2π`,
+   `<b>Multiply:</b> ${fr(a**5,5)} · 2 · 2π = <b>${piR(ans)}</b>`]}}
  const ans=Rq(a**4,4);return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> z dV')}, where E is the upper half of the ball ${m('x² + y² + z² ≤ '+a*a)}.`,hint:'z = ρ cos φ, and the upper half means 0 ≤ φ ≤ π/2.',
-  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>${a}</sup> ρ cos φ · ρ² sin φ dρ dφ dθ`,`= 2π · ∫<sub>0</sub><sup>π/2</sup> sin φ cos φ dφ · ${a**4}/4 = 2π · ½ · ${fr(a**4,4)}`,`= <b>${piR(ans)}</b>`]}},
+  sol:[`<b>Limits:</b> 0 ≤ ρ ≤ ${a}; upper half means z ≥ 0, which is 0 ≤ φ ≤ π/2 (φ = π/2 is the xy-plane); 0 ≤ θ ≤ 2π`,`<b>Convert:</b> z = ρ cos φ, dV = ρ² sin φ dρ dφ dθ`,
+   `∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>${a}</sup> ρ cos φ · ρ² sin φ dρ dφ dθ = ∫∫∫ ρ³ sin φ cos φ dρ dφ dθ`,`Constant limits, so split into three integrals`,
+   `<b>ρ:</b> ∫<sub>0</sub><sup>${a}</sup> ρ³ dρ = [ρ⁴/4]<sub>0</sub><sup>${a}</sup> = ${fr(a**4,4)}`,`<b>φ:</b> ∫<sub>0</sub><sup>π/2</sup> sin φ cos φ dφ. Let u = sin φ, du = cos φ dφ, u: 0 → 1: ∫<sub>0</sub><sup>1</sup> u du = ½`,`<b>θ:</b> 2π`,
+   `<b>Multiply:</b> ${fr(a**4,4)} · ½ · 2π = <b>${piR(ans)}</b>`]}},
 ()=>{const k=rint(1,3),ans=4*Math.PI*k*(Math.E-1)/3;
  return{type:'num',ans,prompt:`Evaluate ${m('∭<sub>B</sub> '+cR(k)+'e<sup>(x² + y² + z²)<sup>3/2</sup></sup> dV')}, where B is the unit ball.`,hint:'(x² + y² + z²)^{3/2} = ρ³. Then ρ² dρ is exactly what u = ρ³ needs.',
- sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> ${cR(k)}e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ`,`ρ-integral: [e<sup>ρ³</sup>/3]<sub>0</sub><sup>1</sup> = (e − 1)/3`,`× 2 × 2π × ${k} = <b>${k===1?'':k}4π(e − 1)/3</b> ≈ ${Nd(ans,4)}`]}},
-()=>{const c=rint(1,4),it=pick([{e:'φ = π/4',a:'Cone',w:'Every point makes the angle π/4 with the positive z-axis. With z = ρ cos φ and r = ρ sin φ, φ = π/4 means z = r, which is z = √(x² + y²): a cone opening upward'},{e:`ρ = ${c}`,a:'Sphere centered at the origin',w:`every point is ${c} from the origin`},{e:'φ = π/2',a:'The xy-plane',w:'an angle of π/2 from the z-axis means z = 0'},{e:`ρ sin φ = ${c}`,a:'Cylinder',w:`ρ sin φ is r, the distance from the z-axis, so this is x² + y² = ${c*c}`},{e:`ρ = ${2*c} cos φ`,a:'Sphere through the origin',w:`multiply by ρ: x² + y² + z² = ${2*c}z, a sphere of radius ${c} centered at (0, 0, ${c})`}]),O=['Cone','Sphere centered at the origin','The xy-plane','Cylinder','Sphere through the origin'];
+ sol:[`<b>Limits:</b> unit ball: 0 ≤ ρ ≤ 1, 0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π`,`<b>Convert:</b> x² + y² + z² = ρ², so (x² + y² + z²)<sup>3/2</sup> = (ρ²)<sup>3/2</sup> = ρ³`,
+  `∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> ${cR(k)}e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ`,`Constant limits, so split into three integrals`,
+  `<b>ρ:</b> ∫<sub>0</sub><sup>1</sup> e<sup>ρ³</sup> ρ² dρ. Let u = ρ³, du = 3ρ² dρ, so ρ² dρ = du/3, and ρ: 0 → 1 means u: 0 → 1`,`= ∫<sub>0</sub><sup>1</sup> e<sup>u</sup> du/3 = [e<sup>u</sup>/3]<sub>0</sub><sup>1</sup> = (e − 1)/3`,
+  `<b>φ:</b> ∫<sub>0</sub><sup>π</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>π</sup> = 1 + 1 = 2`,`<b>θ:</b> 2π`,
+  `<b>Multiply:</b> ${k===1?'':k+' · '}(e − 1)/3 · 2 · 2π = ${k===1?'':k}4π(e − 1)/3 ≈ <b>${Nd(ans,4)}</b>`]}},
+()=>{const c=rint(1,4),it=pick([{e:'φ = π/4',a:'Cone',w:['φ is the angle from the positive z-axis. Fixing it at π/4 means every point is 45° from the z-axis','In the r–z triangle: z = ρ cos φ and r = ρ sin φ, and cos(π/4) = sin(π/4), so z = r','z = r = √(x² + y²): a cone opening upward']},{e:`ρ = ${c}`,a:'Sphere centered at the origin',w:['ρ is the distance from the origin',`Every point is ${c} from the origin: x² + y² + z² = ${c*c}`,`A sphere of radius ${c} centered at the origin`]},{e:'φ = π/2',a:'The xy-plane',w:['φ = π/2 means 90° from the z-axis','z = ρ cos(π/2) = 0 for every point','z = 0 is the xy-plane']},{e:`ρ sin φ = ${c}`,a:'Cylinder',w:['In the r–z triangle, ρ sin φ is the horizontal leg: r, the distance from the z-axis',`So r = ${c}, which is x² + y² = ${c*c}`,`A cylinder of radius ${c} around the z-axis`]},{e:`ρ = ${2*c} cos φ`,a:'Sphere through the origin',w:[`Multiply both sides by ρ: ρ² = ${2*c}ρ cos φ`,`ρ² = x² + y² + z² and ρ cos φ = z, so x² + y² + z² = ${2*c}z`,`Complete the square: x² + y² + (z − ${c})² = ${c*c}: a sphere of radius ${c} centered at (0, 0, ${c}), which passes through the origin`]}]),O=['Cone','Sphere centered at the origin','The xy-plane','Cylinder','Sphere through the origin'];
  return{type:'mc',opts:O,ans:O.indexOf(it.a),prompt:`Describe the surface whose equation in spherical coordinates is ${m(it.e)}.`,hint:'ρ is the distance from the origin, φ the angle down from the positive z-axis, and ρ sin φ = r, ρ cos φ = z.',
- sol:[it.w,`Answer: <b>${it.a}</b>`]}},
+ sol:[...it.w,`Answer: <b>${it.a}</b>`]}},
 ()=>{const rho=rint(1,4)*2,[ph,phs]=pick([[Math.PI/6,'π/6'],[Math.PI/4,'π/4'],[Math.PI/3,'π/3'],[Math.PI/2,'π/2'],[2*Math.PI/3,'2π/3']]),[th,ths]=pick([[0,'0'],[Math.PI/2,'π/2'],[Math.PI,'π'],[Math.PI/4,'π/4']]),ans=[rho*Math.sin(ph)*Math.cos(th),rho*Math.sin(ph)*Math.sin(th),rho*Math.cos(ph)].map(cln);
  return{type:'vec',ans,prompt:`Convert the spherical point ${m('(ρ, θ, φ) = ('+rho+', '+ths+', '+phs+')')} to rectangular coordinates.`,hint:'x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ.',
- sol:[`x = ${rho} sin(${phs}) cos(${ths}) = ${Nd(ans[0],3)}`,`y = ${rho} sin(${phs}) sin(${ths}) = ${Nd(ans[1],3)}`,`z = ${rho} cos(${phs}) = ${Nd(ans[2],3)}`]}}
+ sol:[`<b>Step 1, height:</b> z = ρ cos φ = ${rho} cos(${phs}) = ${rho} · ${Nd(Math.cos(ph),4)} = ${Nd(ans[2],3)}`,`<b>Step 2, distance from the z-axis:</b> r = ρ sin φ = ${rho} sin(${phs}) = ${rho} · ${Nd(Math.sin(ph),4)} = ${Nd(rho*Math.sin(ph),3)}`,
+  `<b>Step 3, split r with θ:</b> x = r cos θ = ${Nd(rho*Math.sin(ph),3)} · cos(${ths}) = ${Nd(ans[0],3)}, y = r sin θ = ${Nd(rho*Math.sin(ph),3)} · sin(${ths}) = ${Nd(ans[1],3)}`,`Answer: <b>(${Nd(ans[0],3)}, ${Nd(ans[1],3)}, ${Nd(ans[2],3)})</b>`]}}
 ];
 NEWSECS.push(
 {id:'15.2',title:'Double integrals over regions',blurb:'Type I and II regions, reversing the order',gens:G.s152,L:{
@@ -2698,7 +2739,7 @@ blocks:[
 {ex:{q:'Find the volume of the tetrahedron bounded by the coordinate planes and x + y + z = 2.',steps:[['Floor z = 0, roof z = 2 − x − y','Solve the plane for z.'],['Shadow: x ≥ 0, y ≥ 0, x + y ≤ 2','Where the roof hits z = 0.'],['∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>2−x</sup> (2 − x − y) dy dx = ∫<sub>0</sub><sup>2</sup> (2 − x)²/2 dx','The inner integral gives (2 − x)² − (2 − x)²/2.'],['= [−(2 − x)³/6]<sub>0</sub><sup>2</sup> = 8/6 = 4/3','This matches a³/6 with a = 2.']]}},
 {ex:{q:'Evaluate ∭<sub>E</sub> z dV, where E is under z = 1 − x², above z = 0, with 0 ≤ y ≤ 2.',steps:[['∫<sub>−1</sub><sup>1</sup>∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>1−x²</sup> z dz dy dx','The shadow is the rectangle −1 ≤ x ≤ 1, 0 ≤ y ≤ 2.'],['Inner: (1 − x²)²/2',''],['× 2 for y: ∫<sub>−1</sub><sup>1</sup> (1 − x²)² dx = ∫ (1 − 2x² + x⁴) dx = 2 − 4/3 + 2/5 = 16/15','']]}},
 {ex:{q:'Evaluate ∭<sub>B</sub> 6xy²z dV over the box 0 ≤ x ≤ 1, 0 ≤ y ≤ 2, 0 ≤ z ≤ 3.',steps:[['6 · ∫<sub>0</sub><sup>1</sup> x dx · ∫<sub>0</sub><sup>2</sup> y² dy · ∫<sub>0</sub><sup>3</sup> z dz','A product on a box factors.'],['= 6 · ½ · 8/3 · 9/2 = 36','']]}},
-{try:{q:'Find the volume of the tetrahedron x/2 + y/3 + z/4 ≤ 1 in the first octant.',type:'num',ans:4,sol:['abc/6 = 2 · 3 · 4/6 = <b>4</b>']}},
+{try:{q:'Find the volume of the tetrahedron x/2 + y/3 + z/4 ≤ 1 in the first octant.',type:'num',ans:4,sol:['<b>Roof:</b> z = 4(1 − x/2 − y/3); floor z = 0','<b>Shadow:</b> the triangle 0 ≤ x ≤ 2, 0 ≤ y ≤ 3(1 − x/2)','Doing the three integrals (as in the challenge solution) always gives abc/6 for this shape: a = 2, b = 3, c = 4','V = 2 · 3 · 4/6 = <b>4</b>']}},
 {try:{q:'Evaluate ∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>x</sup>∫<sub>0</sub><sup>y</sup> 3 dz dy dx.',type:'num',ans:4,sol:['∫<sub>0</sub><sup>y</sup> 3 dz = 3y','∫<sub>0</sub><sup>x</sup> 3y dy = 3x²/2','∫<sub>0</sub><sup>2</sup> 3x²/2 dx = <b>4</b>']}},
 {try:{q:'In the "Between z = y and z = 2" solid (0 ≤ x ≤ 1, 0 ≤ y ≤ 2), what is the volume?',type:'num',ans:2,sol:['∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>2</sup> (2 − y) dy dx = 1 · (4 − 2) = <b>2</b>']}}
 ]};
@@ -2719,7 +2760,7 @@ blocks:[
 {ex:{q:'Evaluate ∭<sub>E</sub> √(x² + y²) dV, where E is the region inside x² + y² = 9 between z = 0 and z = 2.',steps:[['√(x² + y²) = r',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>3</sup>∫<sub>0</sub><sup>2</sup> r · r dz dr dθ','The integrand r times the extra r.'],['= 2π · 9 · 2 = 36π','∫r² dr = 9.']]}},
 {ex:{q:'Find the volume between the paraboloids z = x² + y² and z = 8 − x² − y².',steps:[['In cylindrical: z from r² to 8 − r²',''],['They meet where r² = 8 − r², so r = 2',''],['2π ∫<sub>0</sub><sup>2</sup> (8 − 2r²) r dr = 2π(16 − 8) = 16π','']]}},
 {try:{q:'Convert (r, θ, z) = (4, π/3, −2) to rectangular coordinates. Enter x, y, z.',type:'vec',ans:[2,2*Math.sqrt(3),-2],sol:['x = 4 cos(π/3) = 2','y = 4 sin(π/3) = 2√3 ≈ 3.464','z = −2']}},
-{try:{q:'Find the volume under z = 4 − x² − y² and above z = 0.',type:'num',ans:8*Math.PI,sol:['2π ∫<sub>0</sub><sup>2</sup> (4 − r²) r dr = 2π(8 − 4) = <b>8π</b>']}},
+{try:{q:'Find the volume under z = 4 − x² − y² and above z = 0.',type:'num',ans:8*Math.PI,sol:['<b>Convert:</b> z = 4 − r², floor z = 0','<b>r-limit:</b> 4 − r² = 0 at r = 2, so 0 ≤ r ≤ 2, 0 ≤ θ ≤ 2π','V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>2</sup>∫<sub>0</sub><sup>4−r²</sup> r dz dr dθ','<b>z:</b> r(4 − r²) = 4r − r³','<b>r:</b> [2r² − r⁴/4]<sub>0</sub><sup>2</sup> = 8 − 4 = 4','<b>θ:</b> × 2π = <b>8π</b>']}},
 {try:{q:'In cylindrical coordinates, z = r is a:',type:'mc',opts:['Cone','Plane','Cylinder','Paraboloid'],ans:0,sol:['z = √(x² + y²): a <b>cone</b> with a 45° slope']}}
 ]};
 LESSON2['15.8']={
@@ -2768,8 +2809,8 @@ blocks:[
  ['φ: ∫<sub>0</sub><sup>π/2</sup> sin φ cos φ dφ = [sin²φ/2]<sub>0</sub><sup>π/2</sup> = ½','u = sin φ, du = cos φ dφ.'],
  ['θ: 2π',''],
  ['= 4 · ½ · 2π = 4π','']]}},
-{try:{q:'Find the volume of the ice cream cone 0 ≤ ρ ≤ 3, 0 ≤ φ ≤ π/3.',type:'num',ans:9*Math.PI,sol:['2π · (1 − cos π/3) · 27/3 = 2π · ½ · 9 = <b>9π</b>']}},
-{try:{q:'Evaluate ∭<sub>B</sub> (x² + y² + z²) dV over the ball of radius 1.',type:'num',ans:4*Math.PI/5,sol:['∫∫∫ ρ⁴ sin φ dρ dφ dθ = 2π · 2 · 1/5 = <b>4π/5</b>']}},
+{try:{q:'Find the volume of the ice cream cone 0 ≤ ρ ≤ 3, 0 ≤ φ ≤ π/3.',type:'num',ans:9*Math.PI,sol:['<b>Limits:</b> 0 ≤ ρ ≤ 3, 0 ≤ φ ≤ π/3, 0 ≤ θ ≤ 2π','V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/3</sup>∫<sub>0</sub><sup>3</sup> ρ² sin φ dρ dφ dθ, constant limits so split','<b>ρ:</b> [ρ³/3]<sub>0</sub><sup>3</sup> = 27/3 = 9','<b>φ:</b> [−cos φ]<sub>0</sub><sup>π/3</sup> = −½ + 1 = ½','<b>θ:</b> 2π','<b>Multiply:</b> 9 · ½ · 2π = <b>9π</b>']}},
+{try:{q:'Evaluate ∭<sub>B</sub> (x² + y² + z²) dV over the ball of radius 1.',type:'num',ans:4*Math.PI/5,sol:['<b>Convert:</b> x² + y² + z² = ρ², dV = ρ² sin φ dρ dφ dθ, so the integrand is ρ⁴ sin φ','<b>Limits:</b> 0 ≤ ρ ≤ 1, 0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π','<b>ρ:</b> [ρ⁵/5]<sub>0</sub><sup>1</sup> = 1/5','<b>φ:</b> [−cos φ]<sub>0</sub><sup>π</sup> = 1 + 1 = 2','<b>θ:</b> 2π','<b>Multiply:</b> 1/5 · 2 · 2π = <b>4π/5</b>']}},
 {try:{q:'In spherical coordinates, ρ sin φ = 3 is a:',type:'mc',opts:['Cylinder','Sphere','Cone','Plane'],ans:0,sol:['ρ sin φ = r, so this is r = 3: a <b>cylinder</b>']}}
 ]};
 
