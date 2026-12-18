@@ -1181,7 +1181,13 @@ G.s157=[
 G.s158=[
 ()=>{const a=rint(1,3),[p0,ps,c0]=pick([[Math.PI/3,'π/3','½'],[Math.PI/2,'π/2','0'],[Math.PI/4,'π/4','√2/2'],[Math.PI/6,'π/6','√3/2']]),ans=2*Math.PI/3*a**3*(1-Math.cos(p0));
  return{type:'num',ans,prompt:`Find the volume of the "ice cream cone" ${m('0 ≤ ρ ≤ '+a+', 0 ≤ φ ≤ '+ps)}: inside the sphere of radius ${a} and inside the cone ${m('φ = '+ps)}.`,hint:'∫∫∫ ρ² sin φ dρ dφ dθ. The three integrals separate.',
- sol:[`∫<sub>0</sub><sup>2π</sup> dθ · ∫<sub>0</sub><sup>${ps}</sup> sin φ dφ · ∫<sub>0</sub><sup>${a}</sup> ρ² dρ`,`= 2π · (1 − cos ${ps}) · ${a**3}/3 = 2π(1 − ${c0}) · ${fr(a**3,3)}`,`≈ <b>${Nd(ans,4)}</b>`]}},
+ sol:[`<b>Limits:</b> ρ from 0 to ${a} (inside the sphere), φ from 0 to ${ps} (inside the cone, near the z-axis), θ from 0 to 2π (all the way around)`,
+  `V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${ps}</sup>∫<sub>0</sub><sup>${a}</sup> ρ² sin φ dρ dφ dθ (volume = ∭ 1 dV)`,
+  `All limits are constants, so do the three integrals separately and multiply`,
+  `ρ: ∫<sub>0</sub><sup>${a}</sup> ρ² dρ = [ρ³/3]<sub>0</sub><sup>${a}</sup> = ${fr(a**3,3)}`,
+  `φ: ∫<sub>0</sub><sup>${ps}</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>${ps}</sup> = −cos(${ps}) + cos 0 = 1 − ${c0}`,
+  `θ: ∫<sub>0</sub><sup>2π</sup> dθ = 2π`,
+  `V = 2π · (1 − ${c0}) · ${fr(a**3,3)} ≈ <b>${Nd(ans,4)}</b>`]}},
 ()=>{const a=rint(1,2);if(Math.random()<0.5){const ans=Rq(4*a**5,5);return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> (x² + y² + z²) dV')}, where E is the ball ${m('x² + y² + z² ≤ '+a*a)}.`,hint:'x² + y² + z² = ρ², and dV = ρ² sin φ dρ dφ dθ.',
   sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>${a}</sup> ρ² · ρ² sin φ dρ dφ dθ`,`= 2π · 2 · ${a**5}/5`,`= <b>${piR(ans)}</b>`]}}
  const ans=Rq(a**4,4);return{type:'num',ans:RvP(ans),prompt:`Evaluate ${m('∭<sub>E</sub> z dV')}, where E is the upper half of the ball ${m('x² + y² + z² ≤ '+a*a)}.`,hint:'z = ρ cos φ, and the upper half means 0 ≤ φ ≤ π/2.',
@@ -1189,7 +1195,7 @@ G.s158=[
 ()=>{const k=rint(1,3),ans=4*Math.PI*k*(Math.E-1)/3;
  return{type:'num',ans,prompt:`Evaluate ${m('∭<sub>B</sub> '+cR(k)+'e<sup>(x² + y² + z²)<sup>3/2</sup></sup> dV')}, where B is the unit ball.`,hint:'(x² + y² + z²)^{3/2} = ρ³. Then ρ² dρ is exactly what u = ρ³ needs.',
  sol:[`∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> ${cR(k)}e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ`,`ρ-integral: [e<sup>ρ³</sup>/3]<sub>0</sub><sup>1</sup> = (e − 1)/3`,`× 2 × 2π × ${k} = <b>${k===1?'':k}4π(e − 1)/3</b> ≈ ${Nd(ans,4)}`]}},
-()=>{const c=rint(1,4),it=pick([{e:'φ = π/4',a:'Cone',w:'every point makes the same angle π/4 with the positive z-axis'},{e:`ρ = ${c}`,a:'Sphere centered at the origin',w:`every point is ${c} from the origin`},{e:'φ = π/2',a:'The xy-plane',w:'an angle of π/2 from the z-axis means z = 0'},{e:`ρ sin φ = ${c}`,a:'Cylinder',w:`ρ sin φ is r, the distance from the z-axis, so this is x² + y² = ${c*c}`},{e:`ρ = ${2*c} cos φ`,a:'Sphere through the origin',w:`multiply by ρ: x² + y² + z² = ${2*c}z, a sphere of radius ${c} centered at (0, 0, ${c})`}]),O=['Cone','Sphere centered at the origin','The xy-plane','Cylinder','Sphere through the origin'];
+()=>{const c=rint(1,4),it=pick([{e:'φ = π/4',a:'Cone',w:'Every point makes the angle π/4 with the positive z-axis. With z = ρ cos φ and r = ρ sin φ, φ = π/4 means z = r, which is z = √(x² + y²): a cone opening upward'},{e:`ρ = ${c}`,a:'Sphere centered at the origin',w:`every point is ${c} from the origin`},{e:'φ = π/2',a:'The xy-plane',w:'an angle of π/2 from the z-axis means z = 0'},{e:`ρ sin φ = ${c}`,a:'Cylinder',w:`ρ sin φ is r, the distance from the z-axis, so this is x² + y² = ${c*c}`},{e:`ρ = ${2*c} cos φ`,a:'Sphere through the origin',w:`multiply by ρ: x² + y² + z² = ${2*c}z, a sphere of radius ${c} centered at (0, 0, ${c})`}]),O=['Cone','Sphere centered at the origin','The xy-plane','Cylinder','Sphere through the origin'];
  return{type:'mc',opts:O,ans:O.indexOf(it.a),prompt:`Describe the surface whose equation in spherical coordinates is ${m(it.e)}.`,hint:'ρ is the distance from the origin, φ the angle down from the positive z-axis, and ρ sin φ = r, ρ cos φ = z.',
  sol:[it.w,`Answer: <b>${it.a}</b>`]}},
 ()=>{const rho=rint(1,4)*2,[ph,phs]=pick([[Math.PI/6,'π/6'],[Math.PI/4,'π/4'],[Math.PI/3,'π/3'],[Math.PI/2,'π/2'],[2*Math.PI/3,'2π/3']]),[th,ths]=pick([[0,'0'],[Math.PI/2,'π/2'],[Math.PI,'π'],[Math.PI/4,'π/4']]),ans=[rho*Math.sin(ph)*Math.cos(th),rho*Math.sin(ph)*Math.sin(th),rho*Math.cos(ph)].map(cln);
@@ -2728,9 +2734,40 @@ blocks:[
 {tbl:{head:['Equation','Shape'],rows:[['ρ = c','sphere of radius c centered at the origin'],['φ = c (c ≠ π/2)','cone with its tip at the origin'],['φ = π/2','the xy-plane'],['θ = c','half-plane'],['ρ sin φ = c','cylinder of radius c (because ρ sin φ = r)'],['ρ = 2c cos φ','sphere of radius c centered at (0, 0, c)']]}},
 {fig:'sphsolid',cap:'An ice cream cone: inside the sphere of radius a and inside the cone φ = φ₀. The three integrals separate, so the volume is 2π · (1 − cos φ₀) · a³/3. At φ₀ = π/2 you get the upper half of the ball, and at φ₀ = π the whole ball.'},
 {h:'3. Examples'},
-{ex:{q:'Find the volume of the solid above the cone z = √(x² + y²) and below the sphere x² + y² + z² = 4.',steps:[['The cone z = r is φ = π/4','A 45° angle from the z-axis.'],['The sphere is ρ = 2',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/4</sup>∫<sub>0</sub><sup>2</sup> ρ² sin φ dρ dφ dθ = 2π · (1 − √2/2) · 8/3','The integrals separate.'],['= (16π/3)(1 − √2/2) ≈ 4.91','']]}},
-{ex:{q:'Evaluate ∭<sub>B</sub> e<sup>(x² + y² + z²)<sup>3/2</sup></sup> dV over the unit ball.',steps:[['(x² + y² + z²)<sup>3/2</sup> = ρ³',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ','The ρ² from dV is exactly what u = ρ³ needs.'],['= 2π · 2 · (e − 1)/3 = 4π(e − 1)/3','']]}},
-{ex:{q:'Evaluate ∭<sub>E</sub> z dV over the upper half of the ball of radius 2.',steps:[['z = ρ cos φ, 0 ≤ φ ≤ π/2',''],['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>2</sup> ρ³ cos φ sin φ dρ dφ dθ',''],['= 2π · ½ · 4 = 4π','∫ sin φ cos φ dφ from 0 to π/2 is ½, and ∫ρ³ dρ = 4.']]}},
+{h:'r, z and ρ: one right triangle'},
+{box:{t:'Don’t mix up r and ρ',html:'<b>ρ</b> = distance from the <b>origin</b>. <b>r</b> = distance from the <b>z-axis</b> (sideways). <b>z</b> = height.<br>They form a right triangle: r is the horizontal leg, z the vertical leg, ρ the hypotenuse, and φ the angle between ρ and the z-axis. So<br>z = ρ cos φ (leg next to φ), r = ρ sin φ (leg opposite φ), ρ² = r² + z².<br>Example: the point with r = 2, z = 2 has ρ = √(4 + 4) = 2√2, not 2. Equal legs mean a 45° angle, so φ = π/4.'}},
+{ex:{q:'Why is the cone z = √(x² + y²) the same as φ = π/4?',steps:[
+ ['z = √(x² + y²) = r','√(x² + y²) is the distance from the z-axis, which is r.'],
+ ['ρ cos φ = ρ sin φ','Replace z with ρ cos φ and r with ρ sin φ.'],
+ ['cos φ = sin φ, so tan φ = 1','Divide both sides by ρ (ρ ≠ 0), then divide by cos φ.'],
+ ['φ = π/4 (45°)','The angle between 0 and π whose tangent is 1. Every point on the cone makes this same angle with the z-axis, at every height.'],
+ ['Check: z = 2 gives r = 2 and ρ = 2√2','cos φ = z/ρ = 2/(2√2) = √2/2, and that is the cosine of π/4. ✓'],
+ ['Other cones: z = √3 r gives tan φ = 1/√3, so φ = π/6 (narrow). z = r/√3 gives φ = π/3 (wide)','In general tan φ = r/z.']]}},
+{ex:{q:'Find the volume of the solid above the cone z = √(x² + y²) and below the sphere x² + y² + z² = 4.',steps:[
+ ['Cone: φ = π/4','From the example above. "Above the cone" means inside it, near the z-axis: 0 ≤ φ ≤ π/4.'],
+ ['Sphere: x² + y² + z² = 4 means ρ² = 4, so ρ = 2','ρ² = x² + y² + z². "Below the sphere" means 0 ≤ ρ ≤ 2.'],
+ ['θ: 0 to 2π','The solid goes all the way around the z-axis.'],
+ ['V = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/4</sup>∫<sub>0</sub><sup>2</sup> ρ² sin φ dρ dφ dθ','Volume = ∭ 1 dV, with dV = ρ² sin φ dρ dφ dθ.'],
+ ['ρ: ∫<sub>0</sub><sup>2</sup> ρ² dρ = [ρ³/3]<sub>0</sub><sup>2</sup> = 8/3','Every limit is a constant, so the three integrals can be done separately and multiplied.'],
+ ['φ: ∫<sub>0</sub><sup>π/4</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>π/4</sup> = −√2/2 + 1 = 1 − √2/2','−cos(π/4) − (−cos 0) = −√2/2 + 1.'],
+ ['θ: ∫<sub>0</sub><sup>2π</sup> dθ = 2π',''],
+ ['V = 2π · (1 − √2/2) · 8/3 = (16π/3)(1 − √2/2) ≈ 4.91','Multiply the three results.']]}},
+{ex:{q:'Evaluate ∭<sub>B</sub> e<sup>(x² + y² + z²)<sup>3/2</sup></sup> dV over the unit ball.',steps:[
+ ['x² + y² + z² = ρ², so (x² + y² + z²)<sup>3/2</sup> = (ρ²)<sup>3/2</sup> = ρ³','Convert the integrand.'],
+ ['Unit ball: 0 ≤ ρ ≤ 1, 0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π','The whole ball: φ goes all the way from the top (0) to the bottom (π).'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π</sup>∫<sub>0</sub><sup>1</sup> e<sup>ρ³</sup> ρ² sin φ dρ dφ dθ','dV = ρ² sin φ dρ dφ dθ.'],
+ ['ρ: u = ρ³, du = 3ρ² dρ, so ρ² dρ = du/3: ∫<sub>0</sub><sup>1</sup> e<sup>u</sup> du/3 = (e − 1)/3','The ρ² from dV is exactly what this substitution needs.'],
+ ['φ: ∫<sub>0</sub><sup>π</sup> sin φ dφ = [−cos φ]<sub>0</sub><sup>π</sup> = 1 + 1 = 2','−cos π = 1, and −(−cos 0) = 1.'],
+ ['θ: 2π',''],
+ ['= 2π · 2 · (e − 1)/3 = 4π(e − 1)/3 ≈ 7.20','Multiply.']]}},
+{ex:{q:'Evaluate ∭<sub>E</sub> z dV over the upper half of the ball of radius 2.',steps:[
+ ['z = ρ cos φ','The vertical leg of the triangle.'],
+ ['Upper half: 0 ≤ φ ≤ π/2, 0 ≤ ρ ≤ 2, 0 ≤ θ ≤ 2π','φ = π/2 is the xy-plane, so stopping there keeps z ≥ 0.'],
+ ['∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>π/2</sup>∫<sub>0</sub><sup>2</sup> ρ cos φ · ρ² sin φ dρ dφ dθ','The integrand times dV.'],
+ ['ρ: ∫<sub>0</sub><sup>2</sup> ρ³ dρ = 16/4 = 4',''],
+ ['φ: ∫<sub>0</sub><sup>π/2</sup> sin φ cos φ dφ = [sin²φ/2]<sub>0</sub><sup>π/2</sup> = ½','u = sin φ, du = cos φ dφ.'],
+ ['θ: 2π',''],
+ ['= 4 · ½ · 2π = 4π','']]}},
 {try:{q:'Find the volume of the ice cream cone 0 ≤ ρ ≤ 3, 0 ≤ φ ≤ π/3.',type:'num',ans:9*Math.PI,sol:['2π · (1 − cos π/3) · 27/3 = 2π · ½ · 9 = <b>9π</b>']}},
 {try:{q:'Evaluate ∭<sub>B</sub> (x² + y² + z²) dV over the ball of radius 1.',type:'num',ans:4*Math.PI/5,sol:['∫∫∫ ρ⁴ sin φ dρ dφ dθ = 2π · 2 · 1/5 = <b>4π/5</b>']}},
 {try:{q:'In spherical coordinates, ρ sin φ = 3 is a:',type:'mc',opts:['Cylinder','Sphere','Cone','Plane'],ans:0,sol:['ρ sin φ = r, so this is r = 3: a <b>cylinder</b>']}}
