@@ -159,7 +159,7 @@ sup{font-size:.72em;line-height:0}
 .hint b{color:var(--ink)}
 .sol{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
 .sol h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-.sol ol{margin:0;padding-left:22px;font-family:var(--f-mono);font-size:14.5px;overflow-x:auto}
+.sol ol{margin:0;padding-left:36px;font-family:var(--f-mono);font-size:14.5px;overflow-x:auto}
 .next{margin-top:18px}
 .score{font-family:var(--f-display);font-size:60px;font-weight:600;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums}
 .score span{font-size:28px;color:var(--muted)}
@@ -970,7 +970,13 @@ const NEWSECS=[
 ];
 
 /* ---------- 16.4 to 16.9 generators ---------- */
-const piR=r=>r[0]===0?'0':r[1]===1?piS(r[0]):`${N(r[0])}π/${r[1]}`;
+const piR=r=>r[0]===0?'0':r[1]===1?piS(r[0]):`${r[0]===1?'':r[0]===-1?'−':N(r[0])}π/${r[1]}`;
+const diskSq=R=>[`<b>Polar on the disk r ≤ ${R}:</b> x = r cos θ, y = r sin θ, dA = r dr dθ, with r from 0 to ${R} and θ from 0 to 2π`,
+ `∬ x² dA = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> (r cos θ)² · r dr dθ = (∫<sub>0</sub><sup>${R}</sup> r³ dr) · (∫<sub>0</sub><sup>2π</sup> cos²θ dθ)`,
+ `∫<sub>0</sub><sup>${R}</sup> r³ dr = [r⁴/4]<sub>0</sub><sup>${R}</sup> = ${fr(R**4,4)}`,
+ `∫<sub>0</sub><sup>2π</sup> cos²θ dθ = ∫<sub>0</sub><sup>2π</sup> (1 + cos 2θ)/2 dθ = [θ/2 + sin 2θ/4]<sub>0</sub><sup>2π</sup> = π`,
+ `So ∬ x² dA = ${piR(Rq(R**4,4))}. ∬ y² dA is the same with sin²θ, and ∫<sub>0</sub><sup>2π</sup> sin²θ dθ = π too, so ∬ y² dA = ${piR(Rq(R**4,4))}`];
+
 const RvP=r=>r[0]*Math.PI/r[1];
 const cz=(c,v)=>c===0?'0':cf(c,v);
 const randTerms=(vars)=>{const out=[];const n=rint(1,2);for(let i=0;i<n;i++){const p={x:0,y:0,z:0};vars.forEach(v=>{p[v]=rint(0,2)});if(p.x+p.y+p.z===0)p[pick(vars)]=1;out.push(PT(rnz(-3,3),p))}return out};
@@ -1017,8 +1023,8 @@ G.s167=[
   `<b>Step 2, the normal:</b> N = ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ⟨2x, 2y, 1⟩, which points up`+(down?'. The problem wants downward, so use −N at the end (flip the sign)':''),
   `<b>Step 3, the dot product:</b> F · N = (${cz(a,'x')})(2x) + (${cz(b,'y')})(2y) + (${N(c)})(1) = ${polyS([PT(2*a,{x:2}),PT(2*b,{y:2}),PT(c,{})])||'0'}`,
   `<b>Step 4, the shadow:</b> z = 0 when x² + y² = ${R*R}, so D is the disk r ≤ ${R}`,
-  `<b>Step 5, polar</b> (D is a disk, so polar gives constant limits r: 0 to ${R}, θ: 0 to 2π; x = r cos θ, dA = r dr dθ): ∬ x² dA = ∫<sub>0</sub><sup>2π</sup>∫<sub>0</sub><sup>${R}</sup> r² cos²θ · r dr dθ = π · ${fr(R**4,4)}, the same for y², and ∬ 1 dA = area of the disk = ${piS(R*R)}`,
-  `<b>Step 6, add:</b> ${2*a} · ${piR(Rq(R**4,4))} + ${2*b} · ${piR(Rq(R**4,4))} + ${c} · ${piS(R*R)} = ${piR(up)} (upward)`,
+  ...diskSq(R),`and ∬ 1 dA = area of the disk = ${piS(R*R)}`,
+  `<b>Step 5, add:</b> ${2*a} · ${piR(Rq(R**4,4))} + ${2*b} · ${piR(Rq(R**4,4))} + ${c} · ${piS(R*R)} = ${piR(up)} (upward)`,
   `Flux = <b>${piR(r)}</b>`]}},
 ()=>{const p=rint(-3,3),q=rint(-3,3),h=rint(0,3),u=rint(-3,3),v=rint(-3,3),w=rint(-3,3),L=rint(1,3),M=rint(1,3),k=-u*p-v*q+w,ans=k*L*M;
  return{type:'num',ans,prompt:`Find the flux of the constant field ${m('F = '+V([u,v,w]))} upward through the part of the plane ${m('z = '+polyS([PT(p,{x:1}),PT(q,{y:1}),PT(h,{})]))} above the rectangle ${m('0 ≤ x ≤ '+L+', 0 ≤ y ≤ '+M)}.`,hint:'The plane is a graph. N = ⟨−g_x, −g_y, 1⟩ is constant, and so is F, so F · N is one number.',
@@ -1054,7 +1060,13 @@ G.s168=[
  sol:[`curl F = ⟨x − 1, 2z − y, ${2*a}⟩`,`S: the disk x² + y² ≤ ${R*R} at z = ${k}, normal ⟨0, 0, 1⟩ (upward matches counterclockwise)`,`curl F · ⟨0, 0, 1⟩ = ${2*a}`,`∬ ${2*a} dA = ${2*a} × ${piS(R*R)} = <b>${piS(2*a*R*R)}</b>`]}},
 ()=>{const a=rint(1,3),b=rint(1,3),R=rint(1,3),d=rint(1,5),r=Rq((a+b)*R**4,4);
  return{type:'num',ans:RvP(r),prompt:`Evaluate ${m('∮<sub>C</sub> F · dr')} for ${m('F = ⟨'+cf(a,'x²z')+', '+cf(b,'xy²')+', z²⟩')}, where C is where the plane ${m('x + y + z = '+d)} meets the cylinder ${m('x² + y² = '+R*R)}, counterclockwise as seen from above.`,hint:'Stokes over the piece of the plane inside the cylinder: z = '+d+' − x − y, upward normal ⟨1, 1, 1⟩.',
- sol:[`curl F = ⟨0, ${cf(a,'x²')}, ${cf(b,'y²')}⟩`,`S: z = ${d} − x − y over the disk r ≤ ${R}, upward normal ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ⟨1, 1, 1⟩`,`curl F · ⟨1, 1, 1⟩ = ${polyS([PT(a,{x:2}),PT(b,{y:2})])}`,`∬ x² dA = ∬ y² dA = π(${R})⁴/4, so the total is ${a+b} · ${piR(Rq(R**4,4))}`,`= <b>${piR(r)}</b>`]}},
+ sol:[`<b>Why Stokes:</b> the curve C is a tilted ellipse, hard to parametrize. Stokes lets you integrate curl F over any surface with edge C instead. Use the flat piece of the plane inside the cylinder`,
+ `<b>curl F</b> = ⟨R<sub>y</sub> − Q<sub>z</sub>, P<sub>z</sub> − R<sub>x</sub>, Q<sub>x</sub> − P<sub>y</sub>⟩ = ⟨0 − 0, ${cf(a,'x²')} − 0, ${cf(b,'y²')} − 0⟩ = ⟨0, ${cf(a,'x²')}, ${cf(b,'y²')}⟩`,
+ `<b>Surface:</b> z = ${d} − x − y, so g<sub>x</sub> = −1, g<sub>y</sub> = −1, and the upward normal is ⟨−g<sub>x</sub>, −g<sub>y</sub>, 1⟩ = ⟨1, 1, 1⟩ (counterclockwise from above goes with upward)`,
+ `<b>Shadow D:</b> inside the cylinder, so the disk x² + y² ≤ ${R*R}, radius ${R}`,
+ `<b>Dot:</b> curl F · ⟨1, 1, 1⟩ = 0 + ${cf(a,'x²')} + ${cf(b,'y²')}, so the answer is ${N(a)}∬ x² dA + ${N(b)}∬ y² dA`,
+ ...diskSq(R),
+ `<b>Total:</b> ${N(a)} · ${piR(Rq(R**4,4))} + ${N(b)} · ${piR(Rq(R**4,4))} = <b>${piR(r)}</b>`]}},
 ()=>{const a=rint(1,3),R=rint(1,3);
  return{type:'num',ans:2*a*R*R*Math.PI,prompt:`Evaluate ${m('∬<sub>S</sub> curl F · dS')} for ${m('F = ⟨'+cf(-a,'y')+', '+cf(a,'x')+', z³⟩')}, where S is the upper half of the sphere ${m('x² + y² + z² = '+R*R)}, oriented upward.`,hint:'Stokes backwards: the answer is ∮ F · dr around the boundary circle x² + y² = '+R*R+' in the plane z = 0, counterclockwise.',
  sol:[`Boundary: r(t) = ⟨${cR(R)} cos t, ${cR(R)} sin t, 0⟩, counterclockwise (matches upward)`,`On it F = ⟨${cf(-a,'y')}, ${cf(a,'x')}, 0⟩ and F · r′ = ${a*R*R}(sin²t + cos²t) = ${a*R*R}`,`∫₀^{2π} ${a*R*R} dt = <b>${piS(2*a*R*R)}</b>`]}},
